@@ -3,7 +3,9 @@
 A home screen with a few large apps that you choose. To leave, touch and hold the
 lock 🔒 in the corner and enter the PIN. That takes you back to the regular phone.
 
-The app is available in **English**, **Portuguese** and **Spanish**, and follows the device language.
+The app is available in 11 languages (English, Portuguese, Spanish, French, German, Italian, Russian,
+Japanese, Simplified Chinese, Hindi and Indonesian) and follows the device language. On Android 13 or
+newer it can also be chosen just for this app, under **App languages** in the phone settings.
 
 ## Screenshots
 
@@ -122,8 +124,18 @@ Strings live in `app/src/main/res/values*/strings.xml`:
 | `values/` | English (default) |
 | `values-pt/` | Portuguese |
 | `values-es/` | Spanish |
+| `values-fr/` | French |
+| `values-de/` | German |
+| `values-it/` | Italian |
+| `values-ru/` | Russian |
+| `values-ja/` | Japanese |
+| `values-zh-rCN/` | Chinese (Simplified) |
+| `values-hi/` | Hindi |
+| `values-in/` | Indonesian |
 
-To add a language, copy `values/strings.xml` to `values-<code>/strings.xml` and translate it.
+To add a language, copy `values/strings.xml` to `values-<code>/strings.xml` and translate it. The
+list of languages shown in Android's app language setting is generated from these folders
+(`generateLocaleConfig`), and the build fails if any string is missing in a language.
 
 ## Project structure
 
