@@ -155,6 +155,59 @@ object Look {
         }
     }
 
+    // ---------- Tela de bloqueio ----------
+
+    /** Uma aplicação por vez, na ordem dos toques (trocar rápido de fundo não embaralha). */
+    private val lockExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
+
+    /** O aparelho deixa este app trocar o fundo da tela de bloqueio? */
+    fun lockScreenSupported(ctx: Context): Boolean {
+        val wm = android.app.WallpaperManager.getInstance(ctx)
+        return wm.isWallpaperSupported && wm.isSetWallpaperAllowed
+    }
+
+    /**
+     * Coloca o fundo escolhido (sem a película escura) na tela de bloqueio, em segundo plano.
+     * [onDone] roda na thread principal com true se deu certo.
+     */
+    fun applyToLockScreen(ctx: Context, prefs: Prefs, onDone: (Boolean) -> Unit) {
+        val app = ctx.applicationContext
+        val choice = prefs.wallpaper
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        lockExecutor.execute {
+            val ok = try {
+                val bmp = renderFullScreen(app, choice)
+                android.app.WallpaperManager.getInstance(app)
+                    .setBitmap(bmp, null, true, android.app.WallpaperManager.FLAG_LOCK) != 0
+            } catch (e: Exception) {
+                false
+            }
+            main.post { onDone(ok) }
+        }
+    }
+
+    /** O fundo [choice] desenhado no tamanho real da tela (foto cortada ao centro). */
+    private fun renderFullScreen(ctx: Context, choice: String): Bitmap {
+        val dm = android.util.DisplayMetrics()
+        @Suppress("DEPRECATION")
+        (ctx.getSystemService(Context.WINDOW_SERVICE) as android.view.WindowManager).defaultDisplay.getRealMetrics(dm)
+        val w = minOf(dm.widthPixels, dm.heightPixels)
+        val h = max(dm.widthPixels, dm.heightPixels)
+        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        val photo = if (choice == "image") wallpaperFile(ctx).takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.path) } else null
+        if (photo != null) {
+            val s = max(w.toFloat() / photo.width, h.toFloat() / photo.height)
+            canvas.translate((w - photo.width * s) / 2f, (h - photo.height * s) / 2f)
+            canvas.scale(s, s)
+            canvas.drawBitmap(photo, 0f, 0f, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+        } else {
+            val idx = (choice.removePrefix("preset:").toIntOrNull() ?: 1).coerceIn(PRESETS.indices)
+            presetDrawable(idx).apply { setBounds(0, 0, w, h) }.draw(canvas)
+        }
+        return out
+    }
+
     // ---------- Cores dos apps ----------
 
     private val colorCache = HashMap<String, Int>()

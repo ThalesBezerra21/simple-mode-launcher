@@ -68,6 +68,8 @@
     <string name="arrange_order">Ordenar las apps</string>
     <string name="your_photo">Tu foto</string>
     <string name="choose_photo">Elegir foto</string>
+    <string name="lock_screen_too">Usar también en la pantalla de bloqueo</string>
+    <string name="could_not_set_lock_screen">No se pudo cambiar la pantalla de bloqueo</string>
     <string name="selected">seleccionado</string>
     <string name="system_default">Predeterminado del sistema</string>
     <string name="no_icon_packs">No hay paquetes de iconos instalados. Instala uno desde la tienda de apps (busca \"icon pack\") y aparecerá aquí.</string>

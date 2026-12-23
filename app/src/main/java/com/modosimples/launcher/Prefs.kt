@@ -50,6 +50,11 @@ class Prefs(ctx: Context) {
         get() = sp.getString(KEY_WALLPAPER, "preset:1")!!
         set(v) = sp.edit().putString(KEY_WALLPAPER, v).apply()
 
+    /** Usar o fundo escolhido também na tela de bloqueio do aparelho. */
+    var lockScreenWallpaper: Boolean
+        get() = sp.getBoolean(KEY_LOCK_WALLPAPER, false)
+        set(v) = sp.edit().putBoolean(KEY_LOCK_WALLPAPER, v).apply()
+
     /** 0 = pequeno (3 por linha), 1 = médio (2 por linha), 2 = grande (lista). */
     var iconSize: Int
         get() = sp.getInt(KEY_ICON_SIZE, 1)
@@ -118,6 +123,7 @@ class Prefs(ctx: Context) {
         private const val KEY_MODE_SINCE = "mode_since"
         private const val KEY_NORMAL_LAUNCHER = "normal_launcher"
         private const val KEY_WALLPAPER = "wallpaper"
+        private const val KEY_LOCK_WALLPAPER = "lock_screen_wallpaper"
         private const val KEY_ICON_SIZE = "icon_size"
         private const val KEY_TILE_STYLE = "tile_style"
         private const val KEY_SHOW_LABELS = "show_labels"

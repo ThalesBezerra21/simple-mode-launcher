@@ -72,6 +72,8 @@
     <string name="arrange_order">Arrange app order</string>
     <string name="your_photo">Your photo</string>
     <string name="choose_photo">Choose photo</string>
+    <string name="lock_screen_too">Use on lock screen too</string>
+    <string name="could_not_set_lock_screen">Couldn\'t change the lock screen</string>
     <string name="selected">selected</string>
     <string name="system_default">System default</string>
     <string name="no_icon_packs">No icon packs installed. Install one from the app store (search for \"icon pack\") and it will show up here.</string>

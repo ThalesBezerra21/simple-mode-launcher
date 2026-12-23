@@ -2,6 +2,7 @@ package com.modosimples.launcher
 
 import android.app.Activity
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.Typeface
@@ -17,6 +18,7 @@ import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import com.modosimples.launcher.Ui.dp
@@ -72,6 +74,7 @@ class AppearanceActivity : Activity() {
 
         section(getString(R.string.background))
         content.addView(wallpaperPicker())
+        if (Look.lockScreenSupported(this)) content.addView(lockScreenSwitch())
 
         section(getString(R.string.icon_size))
         content.addView(segmented(
@@ -122,6 +125,36 @@ class AppearanceActivity : Activity() {
         prefs.wallpaper = value
         preview.applyWallpaper(prefs)
         for ((key, sw) in swatches) markSwatch(sw, key == value)
+        syncLockScreen()
+    }
+
+    /** Com a opção ligada, leva o fundo atual para a tela de bloqueio. */
+    private fun syncLockScreen() {
+        if (!prefs.lockScreenWallpaper || !Look.lockScreenSupported(this)) return
+        Look.applyToLockScreen(this, prefs) { ok ->
+            if (!ok) Toast.makeText(this, getString(R.string.could_not_set_lock_screen), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** "Usar também na tela de bloqueio": vale para o fundo atual e para as próximas trocas. */
+    private fun lockScreenSwitch(): View = Switch(this).apply {
+        text = getString(R.string.lock_screen_too)
+        setTextColor(Ui.TEXT)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+        background = Ui.rounded(this@AppearanceActivity, Ui.TILE, 16)
+        setPadding(dp(16), dp(14), dp(16), dp(14))
+        thumbTintList = ColorStateList.valueOf(Color.WHITE)
+        trackTintList = ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+            intArrayOf(Ui.ACCENT, Color.argb(90, 255, 255, 255))
+        )
+        isChecked = prefs.lockScreenWallpaper
+        setOnCheckedChangeListener { _, on ->
+            prefs.lockScreenWallpaper = on
+            syncLockScreen()
+        }
+        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            .apply { topMargin = dp(12) }
     }
 
     private fun markSwatch(sw: Swatch, selected: Boolean) {
@@ -355,7 +388,7 @@ class AppearanceActivity : Activity() {
         thread {
             val ok = Look.saveWallpaper(this, uri)
             runOnUiThread {
-                if (ok) prefs.wallpaper = "image"
+                if (ok) { prefs.wallpaper = "image"; syncLockScreen() }
                 else Toast.makeText(this, getString(R.string.could_not_use_image), Toast.LENGTH_LONG).show()
                 build()
             }
