@@ -15,7 +15,7 @@ import com.modosimples.launcher.Ui.dp
 import com.modosimples.launcher.Ui.padForSystemBars
 
 /** Teclado numérico para criar ou verificar o PIN. */
-class PinActivity : Activity() {
+class PinActivity : ThemedActivity() {
 
     private lateinit var prefs: Prefs
     private lateinit var title: TextView
@@ -47,9 +47,10 @@ class PinActivity : Activity() {
         for (k in keys) {
             pad.addView(Button(this).apply {
                 text = k
-                setTextColor(Ui.TEXT)
+                val keyBg = if (k == "OK") Ui.ACCENT else Ui.TILE
+                setTextColor(Ui.onColor(keyBg))
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 28f)
-                background = Ui.rounded(this@PinActivity, if (k == "OK") Ui.ACCENT else Ui.TILE, 40)
+                background = Ui.rounded(this@PinActivity, keyBg, 40)
                 stateListAnimator = null
                 contentDescription = if (k == "⌫") getString(R.string.delete) else k
                 setOnClickListener { onKey(k) }

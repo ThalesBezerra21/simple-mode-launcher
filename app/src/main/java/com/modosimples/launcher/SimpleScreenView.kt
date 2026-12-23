@@ -40,6 +40,8 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
     val actionButton = ImageView(ctx)
     val settingsButton = ImageView(ctx)
     val emptyText = TextView(ctx)
+    private val clock = TextClock(ctx)
+    private val date = TextClock(ctx)
 
     /** Barra de pesquisa (só na lista de todos os apps do modo normal). */
     val searchBox = EditText(ctx).apply {
@@ -76,20 +78,18 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
             gravity = Gravity.TOP
         }
         val clockCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        clockCol.addView(TextClock(ctx).apply {
+        clockCol.addView(clock.apply {
             format24Hour = "HH:mm"; format12Hour = "h:mm"
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 68f)
-            typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
             includeFontPadding = false
             setShadowLayer(dp(8).toFloat(), 0f, dp(2).toFloat(), Color.argb(90, 0, 0, 0))
         })
-        clockCol.addView(TextClock(ctx).apply {
+        clockCol.addView(date.apply {
             val pattern = android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEEdMMMM")
             format24Hour = pattern; format12Hour = pattern
             setTextColor(Color.argb(220, 255, 255, 255))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f)
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setPadding(dp(2), dp(4), 0, 0)
             setShadowLayer(dp(6).toFloat(), 0f, dp(1).toFloat(), Color.argb(90, 0, 0, 0))
         })
@@ -135,7 +135,19 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
     /** Na prévia, nada é clicável. */
     override fun onInterceptTouchEvent(ev: MotionEvent) = !interactive || super.onInterceptTouchEvent(ev)
 
-    fun applyWallpaper(prefs: Prefs) = Look.applyWallpaper(context, prefs, wallpaper, scrim)
+    fun applyWallpaper(prefs: Prefs) {
+        Look.applyWallpaper(context, prefs, wallpaper, scrim)
+        applyFont(prefs.labelFont)
+    }
+
+    /** Relógio, data e textos da tela com a fonte escolhida para os nomes dos apps. */
+    private fun applyFont(id: String) {
+        val chosen = Fonts.typeface(context, id)
+        clock.typeface = chosen ?: Typeface.create("sans-serif-light", Typeface.NORMAL)
+        date.typeface = chosen ?: Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        emptyText.typeface = chosen ?: Typeface.DEFAULT
+        searchBox.typeface = chosen ?: Typeface.DEFAULT
+    }
 
     private class Request(
         val apps: List<AppEntry>, val size: Int, val style: Int, val showLabels: Boolean,

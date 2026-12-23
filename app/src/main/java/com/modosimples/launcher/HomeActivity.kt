@@ -1,5 +1,7 @@
 package com.modosimples.launcher
 
+import android.view.ContextThemeWrapper
+import android.content.Context
 import android.app.Activity
 import android.app.Dialog
 import android.content.Intent
@@ -209,10 +211,14 @@ class HomeActivity : Activity() {
         menu?.dismiss()
         val simple = !prefs.unlocked
         val dialog = Dialog(this)
+        Theme.refresh(this, prefs) // o menu usa as cores do tema do app
+        // ... e a fonte escolhida para o app
+        val ui: Context = Fonts.get(prefs.appFont).style?.let { ContextThemeWrapper(this, it) } ?: this
 
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = Ui.rounded(this@HomeActivity, Color.rgb(22, 22, 24), 28)
+            background = Ui.rounded(this@HomeActivity,
+                Theme.current.let { if (it.light) it.bg else Palette.blend(it.bg, it.surface, 0.75f) }, 28)
             setPadding(dp(20), dp(20), dp(20), dp(16))
         }
         val header = LinearLayout(this).apply {
@@ -222,7 +228,7 @@ class HomeActivity : Activity() {
         }
         header.addView(ImageView(this).apply { setImageDrawable(app.icon(this@HomeActivity)) },
             LinearLayout.LayoutParams(dp(52), dp(52)))
-        header.addView(Ui.text(this, app.label, 22f, bold = true).apply {
+        header.addView(Ui.text(ui, app.label, 22f, bold = true).apply {
             setPadding(dp(16), 0, 0, 0)
             maxLines = 2
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -230,7 +236,7 @@ class HomeActivity : Activity() {
 
         /** [locked]: pede o PIN no modo simples (mostra o cadeado pequeno). */
         fun item(text: String, color: Int = Ui.TILE, locked: Boolean = false, action: () -> Unit) =
-            box.addView(Ui.button(this, text, color) { dialog.dismiss(); action() }.apply {
+            box.addView(Ui.button(ui, text, color) { dialog.dismiss(); action() }.apply {
                 if (locked && simple) Ui.markLocked(this)
             })
 
@@ -239,7 +245,7 @@ class HomeActivity : Activity() {
             withPin(simple) { openExternal(Apps.appInfoIntent(app)) { Apps.openAppInfo(this, app) } }
         }
         if (Apps.canUninstall(app)) {
-            item(getString(R.string.uninstall), Color.rgb(90, 28, 26), locked = true) {
+            item(getString(R.string.uninstall), Theme.current.dangerSurface, locked = true) {
                 withPin(simple) {
                     val intent = Apps.uninstallIntent(app)
                     openExternal(intent) { startActivity(intent) }
@@ -258,7 +264,7 @@ class HomeActivity : Activity() {
                     Toast.LENGTH_SHORT).show()
             }
         }
-        box.addView(Ui.button(this, getString(R.string.cancel), Color.TRANSPARENT) { dialog.dismiss() }.apply {
+        box.addView(Ui.button(ui, getString(R.string.cancel), Color.TRANSPARENT) { dialog.dismiss() }.apply {
             gravity = Gravity.CENTER
         })
 

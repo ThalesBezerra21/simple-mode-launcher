@@ -30,12 +30,15 @@ object Look {
 
     /**
      * Fundo pronto: gradiente simples ([colors]) ou desenho em código ([art]).
+     * [theme] = cores do app no tema "Do fundo". É OBRIGATÓRIO (sem valor padrão): um fundo
+     * novo sem tema próprio não compila.
      * [light] = fundo claro (pastel): a película escura por cima fica mais forte, para o
      * relógio e os nomes brancos continuarem legíveis.
      * A posição na lista é salva nas preferências ("preset:N"): só acrescente no fim.
      */
     class Preset(
         val name: Int, // R.string.wp_*
+        val theme: Palette,
         val colors: IntArray = intArrayOf(),
         val art: ArtWallpaper.Art? = null,
         val light: Boolean = false,
@@ -45,40 +48,40 @@ object Look {
     private fun blob(x: Float, y: Float, r: Float, color: Long) = ArtWallpaper.Blob(x, y, r, c(color))
 
     val PRESETS = listOf(
-        Preset(R.string.wp_black, intArrayOf(c(0xFF000000), c(0xFF000000))),
-        Preset(R.string.wp_midnight, intArrayOf(c(0xFF0F2027), c(0xFF203A43), c(0xFF2C5364))),
-        Preset(R.string.wp_ocean, intArrayOf(c(0xFF1A2980), c(0xFF26D0CE))),
-        Preset(R.string.wp_amethyst, intArrayOf(c(0xFF41295A), c(0xFF2F0743))),
-        Preset(R.string.wp_sunset, intArrayOf(c(0xFFFF7E5F), c(0xFF6A3093))),
-        Preset(R.string.wp_forest, intArrayOf(c(0xFF134E5E), c(0xFF71B280))),
-        Preset(R.string.wp_graphite, intArrayOf(c(0xFF232526), c(0xFF414345))),
+        Preset(R.string.wp_black, theme = Palette.DARK, colors = intArrayOf(c(0xFF000000), c(0xFF000000))),
+        Preset(R.string.wp_midnight, theme = Palette.of(0xFF0B1A20, 0xFF16303A, 0xFFFFFFFF, 0xFF9DB6C0, 0xFF5CC8E6, light = false), colors = intArrayOf(c(0xFF0F2027), c(0xFF203A43), c(0xFF2C5364))),
+        Preset(R.string.wp_ocean, theme = Palette.of(0xFF0C1440, 0xFF18245E, 0xFFFFFFFF, 0xFFA4B4E0, 0xFF26D0CE, light = false), colors = intArrayOf(c(0xFF1A2980), c(0xFF26D0CE))),
+        Preset(R.string.wp_amethyst, theme = Palette.of(0xFF1C0F26, 0xFF2E1A3C, 0xFFFFFFFF, 0xFFBBA6CC, 0xFFB57EDC, light = false), colors = intArrayOf(c(0xFF41295A), c(0xFF2F0743))),
+        Preset(R.string.wp_sunset, theme = Palette.of(0xFF24121F, 0xFF3A1E33, 0xFFFFFFFF, 0xFFD9B0B8, 0xFFFF7E5F, light = false), colors = intArrayOf(c(0xFFFF7E5F), c(0xFF6A3093))),
+        Preset(R.string.wp_forest, theme = Palette.of(0xFF0C1E20, 0xFF173234, 0xFFFFFFFF, 0xFFA3C4B4, 0xFF71B280, light = false), colors = intArrayOf(c(0xFF134E5E), c(0xFF71B280))),
+        Preset(R.string.wp_graphite, theme = Palette.of(0xFF161718, 0xFF2A2C2E, 0xFFFFFFFF, 0xFFA8AAAD, 0xFFB0B6BE, light = false), colors = intArrayOf(c(0xFF232526), c(0xFF414345))),
         // ---- "Aesthetic": desenhados em código (ArtWallpaper) ----
-        Preset(R.string.wp_peach, light = true, art = ArtWallpaper.Art.Mesh(c(0xFFFFD9C7), c(0xFFF6B8B8), listOf(
+        Preset(R.string.wp_peach, theme = Palette.of(0xFFFFF4EE, 0xFFFFFFFF, 0xFF3A2420, 0xFF8A6A62, 0xFFD9644A, light = true), light = true, art = ArtWallpaper.Art.Mesh(c(0xFFFFD9C7), c(0xFFF6B8B8), listOf(
             blob(0.1f, 0.12f, 0.55f, 0xFFFFC3A0), blob(0.95f, 0.3f, 0.5f, 0xFFF7A8C4),
             blob(0.2f, 0.75f, 0.55f, 0xFFC9B6F2), blob(0.9f, 0.95f, 0.45f, 0xFFFFE3B8),
         ))),
-        Preset(R.string.wp_lavender, light = true, art = ArtWallpaper.Art.Mesh(c(0xFFD9C8F5), c(0xFFB9C9F2), listOf(
+        Preset(R.string.wp_lavender, theme = Palette.of(0xFFF5F0FD, 0xFFFFFFFF, 0xFF2A2140, 0xFF746A8C, 0xFF7B5CD6, light = true), light = true, art = ArtWallpaper.Art.Mesh(c(0xFFD9C8F5), c(0xFFB9C9F2), listOf(
             blob(0.0f, 0.05f, 0.55f, 0xFFF2C4E3), blob(1.0f, 0.35f, 0.55f, 0xFFA7C7F2),
             blob(0.15f, 0.7f, 0.5f, 0xFFC4B0F0), blob(0.85f, 1.0f, 0.5f, 0xFFF0D6F5),
         ))),
-        Preset(R.string.wp_mint, light = true, art = ArtWallpaper.Art.Mesh(c(0xFFC8EEDF), c(0xFFA9DCE6), listOf(
+        Preset(R.string.wp_mint, theme = Palette.of(0xFFEEF9F4, 0xFFFFFFFF, 0xFF15332B, 0xFF5D7D74, 0xFF1F8A70, light = true), light = true, art = ArtWallpaper.Art.Mesh(c(0xFFC8EEDF), c(0xFFA9DCE6), listOf(
             blob(0.05f, 0.1f, 0.55f, 0xFFE5F5C8), blob(1.0f, 0.4f, 0.5f, 0xFF9AD6E8),
             blob(0.1f, 0.85f, 0.55f, 0xFFB8E6CF), blob(0.95f, 0.95f, 0.4f, 0xFFD5F0F5),
         ))),
-        Preset(R.string.wp_cotton_candy, light = true, art = ArtWallpaper.Art.Mesh(c(0xFFFBD3E9), c(0xFFBBD6FB), listOf(
+        Preset(R.string.wp_cotton_candy, theme = Palette.of(0xFFFDF1F7, 0xFFFFFFFF, 0xFF33213A, 0xFF7E6A86, 0xFFD6457F, light = true), light = true, art = ArtWallpaper.Art.Mesh(c(0xFFFBD3E9), c(0xFFBBD6FB), listOf(
             blob(0.9f, 0.08f, 0.5f, 0xFFFFC1DC), blob(0.05f, 0.45f, 0.55f, 0xFFC7D8FF),
             blob(0.95f, 0.7f, 0.5f, 0xFFE2C6FF), blob(0.3f, 1.0f, 0.5f, 0xFFA8E0FF),
         ))),
-        Preset(R.string.wp_aurora, art = ArtWallpaper.Art.Mesh(c(0xFF070B1E), c(0xFF0B1026), listOf(
+        Preset(R.string.wp_aurora, theme = Palette.of(0xFF070B1E, 0xFF121A36, 0xFFFFFFFF, 0xFF9AA6C8, 0xFF1FC8A0, light = false), art = ArtWallpaper.Art.Mesh(c(0xFF070B1E), c(0xFF0B1026), listOf(
             blob(0.15f, 0.2f, 0.6f, 0xAA1FC8A0), blob(0.95f, 0.35f, 0.55f, 0x997B5CFF),
             blob(0.3f, 0.85f, 0.6f, 0x881E90FF), blob(1.0f, 1.0f, 0.45f, 0x66FF6FD8),
         ))),
-        Preset(R.string.wp_terracotta, light = true, art = ArtWallpaper.Art.Boho(
+        Preset(R.string.wp_terracotta, theme = Palette.of(0xFFF7EEE4, 0xFFFFFCF8, 0xFF3B2419, 0xFF866657, 0xFFB8573A, light = true), light = true, art = ArtWallpaper.Art.Boho(
             sky = intArrayOf(c(0xFFF3E6D6), c(0xFFE9D2BC)),
             sun = c(0xFFD98C6A),
             hills = intArrayOf(c(0xFFC9A184), c(0xFFB8735A), c(0xFF8E5A47)),
         )),
-        Preset(R.string.wp_dunes, art = ArtWallpaper.Art.Dunes(
+        Preset(R.string.wp_dunes, theme = Palette.of(0xFF1C1428, 0xFF2E2140, 0xFFFFFFFF, 0xFFC4A9C0, 0xFFF4A988, light = false), art = ArtWallpaper.Art.Dunes(
             sky = intArrayOf(c(0xFF2B1E3F), c(0xFF8A4F7D), c(0xFFF4A988)),
             layers = intArrayOf(c(0xFFE58C7A), c(0xFFB5617A), c(0xFF6E3B6E), c(0xFF35224A)),
         )),
@@ -87,6 +90,25 @@ object Look {
     fun presetDrawable(index: Int): Drawable {
         val p = PRESETS[index.coerceIn(PRESETS.indices)]
         return p.art?.let { ArtWallpaper(it) } ?: GradientDrawable(GradientDrawable.Orientation.TL_BR, p.colors)
+    }
+
+    private var photoPalette: Palette? = null
+    private var photoPaletteStamp = -1L
+
+    /** Paleta do tema "Do fundo": a do fundo pronto, ou gerada a partir da foto. */
+    fun wallpaperPalette(ctx: Context, prefs: Prefs): Palette {
+        if (prefs.wallpaper == "image") {
+            val bmp = wallpaperBitmap(ctx)
+            if (bmp != null) {
+                if (photoPalette == null || photoPaletteStamp != cachedStamp) {
+                    photoPalette = Palette.fromBitmap(bmp)
+                    photoPaletteStamp = cachedStamp
+                }
+                return photoPalette!!
+            }
+        }
+        val idx = (prefs.wallpaper.removePrefix("preset:").toIntOrNull() ?: 1).coerceIn(PRESETS.indices)
+        return PRESETS[idx].theme
     }
 
     private fun wallpaperFile(ctx: Context) = File(ctx.filesDir, "wallpaper.jpg")
@@ -326,7 +348,9 @@ object Look {
             text = app.label
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, textSp)
-            typeface = if (size == SIZE_MINI) Typeface.DEFAULT else Typeface.create("sans-serif-medium", Typeface.BOLD)
+            val style = if (size == SIZE_MINI) Typeface.NORMAL else Typeface.BOLD
+            typeface = Fonts.typeface(ctx, Prefs(ctx).labelFont, style)
+                ?: if (size == SIZE_MINI) Typeface.DEFAULT else Typeface.create("sans-serif-medium", Typeface.BOLD)
             maxLines = 2
             ellipsize = android.text.TextUtils.TruncateAt.END
             setShadowLayer(ctx.dp(3).toFloat(), 0f, ctx.dp(1).toFloat(), Color.argb(120, 0, 0, 0))

@@ -13,7 +13,7 @@ import com.modosimples.launcher.Ui.dp
 import com.modosimples.launcher.Ui.padForSystemBars
 
 /** Muda a ordem dos apps da tela simples com botões ▲ / ▼. */
-class OrderActivity : Activity() {
+class OrderActivity : ThemedActivity() {
 
     private lateinit var prefs: Prefs
     private lateinit var list: LinearLayout
@@ -60,7 +60,7 @@ class OrderActivity : Activity() {
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(14), dp(10), dp(10), dp(10))
                 background = Ui.rounded(this@OrderActivity,
-                    if (app.key == lastMoved) Color.rgb(30, 52, 92) else Ui.TILE, 18)
+                    if (app.key == lastMoved) palette.accentSoft else Ui.TILE, 18)
             }
             row.addView(Ui.text(this, "${i + 1}", 18f, Ui.MUTED, bold = true).apply {
                 minWidth = dp(28)
@@ -81,11 +81,11 @@ class OrderActivity : Activity() {
         Button(this).apply {
             text = symbol
             textSize = 18f
-            setTextColor(Color.WHITE)
+            setTextColor(Ui.TEXT)
             contentDescription = desc
             isEnabled = enabled
             alpha = if (enabled) 1f else 0.25f
-            background = Ui.rounded(this@OrderActivity, Color.rgb(58, 58, 62), 14)
+            background = Ui.rounded(this@OrderActivity, Palette.blend(Ui.TILE, Ui.TEXT, 0.18f), 14)
             stateListAnimator = null
             setPadding(0, 0, 0, 0)
             setOnClickListener { onClick() }

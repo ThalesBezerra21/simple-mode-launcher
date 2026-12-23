@@ -26,7 +26,7 @@ import com.modosimples.launcher.Ui.padForSystemBars
 import kotlin.concurrent.thread
 
 /** Fundo, tamanho e estilo dos blocos, com prévia ao vivo da tela simples. */
-class AppearanceActivity : Activity() {
+class AppearanceActivity : ThemedActivity() {
 
     private lateinit var prefs: Prefs
     private lateinit var scroll: ScrollView
@@ -35,14 +35,21 @@ class AppearanceActivity : Activity() {
     /** Moldura da prévia: criada uma vez e reaproveitada, para não piscar a cada mudança. */
     private var previewWrapper: View? = null
     private var wallpaperRow: HorizontalScrollView? = null
+    /** Borda da moldura da prévia (muda de cor com o tema). */
+    private var previewBorder: GradientDrawable? = null
     /** Miniaturas de fundo pelo valor salvo ("preset:N", "image"), para marcar a escolhida sem refazer a tela. */
     private val swatches = LinkedHashMap<String, Swatch>()
     private class Swatch(val col: View, val ring: GradientDrawable, val label: TextView, val name: String)
     private var packs: List<IconPacks.Info> = emptyList()
+    /** Rolagem a restaurar depois de refazer a tela (troca da fonte do app). */
+    private var restoreScrollY: Int? = null
+    /** Fileiras de fontes ("app", "labels"), para manter a rolagem lateral ao refazer a tela. */
+    private val fontRows = HashMap<String, HorizontalScrollView>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
+        restoreScrollY = savedInstanceState?.getInt(STATE_SCROLL)
 
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content.padForSystemBars(dp(20), dp(20), dp(20), dp(32))
@@ -63,14 +70,32 @@ class AppearanceActivity : Activity() {
         build()
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_SCROLL, scroll.scrollY)
+    }
+
     private fun build() {
-        val y = scroll.scrollY
+        val y = restoreScrollY ?: scroll.scrollY
+        restoreScrollY = null
         val x = wallpaperRow?.scrollX // null na primeira vez: rola até o fundo escolhido
         content.removeAllViews()
 
         content.addView(Ui.text(this, getString(R.string.appearance), 30f, bold = true))
         content.addView(previewWrapper ?: previewFrame().also { previewWrapper = it })
+        previewBorder?.setStroke(dp(2), palette.line)
         refreshPreview()
+
+        section(getString(R.string.theme))
+        content.addView(segmented(
+            listOf(
+                getString(R.string.theme_dark) to getString(R.string.theme_dark_sub),
+                getString(R.string.theme_light) to getString(R.string.theme_light_sub),
+                getString(R.string.theme_system) to getString(R.string.theme_system_sub),
+                getString(R.string.theme_wallpaper) to getString(R.string.theme_wallpaper_sub),
+            ),
+            prefs.themeMode
+        ) { prefs.themeMode = it; applyTheme() })
 
         section(getString(R.string.background))
         content.addView(wallpaperPicker())
@@ -96,6 +121,15 @@ class AppearanceActivity : Activity() {
             listOf(getString(R.string.show) to getString(R.string.with_name), getString(R.string.hide) to getString(R.string.icon_only)),
             if (prefs.showLabels) 0 else 1
         ) { prefs.showLabels = it == 0; build() })
+
+        section(getString(R.string.font_labels))
+        content.addView(fontPicker("labels", prefs.labelFont) { prefs.labelFont = it; build() })
+
+        section(getString(R.string.font_app))
+        content.addView(fontPicker("app", prefs.appFont) {
+            prefs.appFont = it
+            recreate() // as telas do app pegam a fonte pelo tema: refaz esta para mostrar já
+        })
 
         section(getString(R.string.order))
         content.addView(Ui.button(this, getString(R.string.arrange_order)) {
@@ -126,6 +160,15 @@ class AppearanceActivity : Activity() {
         preview.applyWallpaper(prefs)
         for ((key, sw) in swatches) markSwatch(sw, key == value)
         syncLockScreen()
+        // Tema "Do fundo": as cores do app acompanham o fundo novo.
+        if (prefs.themeMode == Theme.MODE_WALLPAPER) applyTheme()
+    }
+
+    /** Aplica o tema escolhido nesta tela na hora, sem fechá-la. */
+    private fun applyTheme() {
+        reapplyTheme()
+        scroll.setBackgroundColor(Ui.BG)
+        build()
     }
 
     /** Com a opção ligada, leva o fundo atual para a tela de bloqueio. */
@@ -143,10 +186,14 @@ class AppearanceActivity : Activity() {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
         background = Ui.rounded(this@AppearanceActivity, Ui.TILE, 16)
         setPadding(dp(16), dp(14), dp(16), dp(14))
-        thumbTintList = ColorStateList.valueOf(Color.WHITE)
+        // Desligado no tema claro: bolinha cinza, senão some no fundo branco.
+        thumbTintList = ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+            intArrayOf(Color.WHITE, if (palette.light) Palette.blend(Ui.TILE, Ui.TEXT, 0.3f) else Color.WHITE)
+        )
         trackTintList = ColorStateList(
             arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-            intArrayOf(Ui.ACCENT, Color.argb(90, 255, 255, 255))
+            intArrayOf(Ui.ACCENT, Palette.withAlpha(Ui.MUTED, 110))
         )
         isChecked = prefs.lockScreenWallpaper
         setOnCheckedChangeListener { _, on ->
@@ -159,7 +206,7 @@ class AppearanceActivity : Activity() {
 
     private fun markSwatch(sw: Swatch, selected: Boolean) {
         // Escolhido: contorno azul por cima da borda da miniatura; senão, a borda clara fininha.
-        if (selected) sw.ring.setStroke(dp(3), Ui.ACCENT) else sw.ring.setStroke(dp(1), Color.argb(60, 255, 255, 255))
+        if (selected) sw.ring.setStroke(dp(3), Ui.ACCENT) else sw.ring.setStroke(dp(1), palette.line)
         sw.label.setTextColor(if (selected) Ui.TEXT else Ui.MUTED)
         sw.col.contentDescription = sw.name + if (selected) ", " + getString(R.string.selected) else ""
     }
@@ -182,9 +229,9 @@ class AppearanceActivity : Activity() {
             }
             clipToOutline = true
             foreground = GradientDrawable().apply {
-                setStroke(dp(2), Color.argb(70, 255, 255, 255))
+                setStroke(dp(2), palette.line)
                 cornerRadius = dp(22).toFloat()
-            }
+            }.also { previewBorder = it }
         }
         preview = SimpleScreenView(this, interactive = false).apply {
             pivotX = 0f; pivotY = 0f
@@ -222,7 +269,7 @@ class AppearanceActivity : Activity() {
         row.addView(swatch(getString(R.string.choose_photo), null, TextView(this).apply {
             text = "+"
             gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
+            setTextColor(Ui.TEXT)
             textSize = 30f
             setBackgroundColor(Ui.TILE)
         }) { pickImage() })
@@ -266,7 +313,7 @@ class AppearanceActivity : Activity() {
             r.addView(ImageView(this).apply {
                 if (icon != null) setImageDrawable(icon) else setImageResource(android.R.drawable.sym_def_app_icon)
             }, LinearLayout.LayoutParams(dp(36), dp(36)))
-            r.addView(Ui.text(this, label, 17f, bold = selected).apply {
+            r.addView(Ui.text(this, label, 17f, if (selected) Ui.onColor(Ui.ACCENT) else Ui.TEXT, bold = selected).apply {
                 setPadding(dp(14), 0, 0, 0)
                 maxLines = 2
                 ellipsize = android.text.TextUtils.TruncateAt.END
@@ -284,6 +331,52 @@ class AppearanceActivity : Activity() {
         return list
     }
 
+    /** Fileira com as fontes, cada uma escrita nela mesma. */
+    private fun fontPicker(key: String, selected: String, onSelect: (String) -> Unit): View {
+        val oldX = fontRows[key]?.scrollX
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, dp(8), 0, 0)
+        }
+        for (f in Fonts.ALL) {
+            val on = f.id == Fonts.get(selected).id
+            val name = getString(f.name)
+            val face = Fonts.typeface(this, f.id) ?: Typeface.DEFAULT
+            row.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                background = Ui.rounded(this@AppearanceActivity, if (on) Ui.ACCENT else Ui.TILE, 16)
+                setPadding(dp(8), dp(12), dp(8), dp(12))
+                contentDescription = name + if (on) ", " + getString(R.string.selected) else ""
+                setOnClickListener { if (!on) onSelect(f.id) }
+                addView(Ui.text(this@AppearanceActivity, "Aa", 30f, Ui.onColor(if (on) Ui.ACCENT else Ui.TILE)).apply {
+                    typeface = face
+                    gravity = Gravity.CENTER
+                })
+                addView(oneLine(Ui.text(this@AppearanceActivity, name, 13f,
+                    if (on) Ui.onColor(Ui.ACCENT) else Ui.MUTED), 13, 9).apply { typeface = face },
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            }, LinearLayout.LayoutParams(dp(96), ViewGroup.LayoutParams.MATCH_PARENT).apply {
+                setMargins(dp(4), 0, dp(4), 0)
+            })
+        }
+        return HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(row)
+            fontRows[key] = this
+            // Mesma rolagem de antes; na primeira vez, deixa a fonte escolhida à vista.
+            val i = Fonts.ALL.indexOf(Fonts.get(selected))
+            val x = oldX ?: ((i - 1) * dp(104)).coerceAtLeast(0)
+            viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
+                override fun onPreDraw(): Boolean {
+                    viewTreeObserver.removeOnPreDrawListener(this)
+                    scrollTo(x, 0)
+                    return true
+                }
+            })
+        }
+    }
+
     /** Miniatura de um fundo. [value] é o valor salvo ao tocar; null = ação ([onClick]). */
     private fun swatch(label: String, value: String?, inner: View, onClick: (() -> Unit)? = null): View {
         val col = LinearLayout(this).apply {
@@ -297,7 +390,7 @@ class AppearanceActivity : Activity() {
         // exatamente na borda, sem sobrar fundo entre o contorno e a imagem.
         val ringShape = GradientDrawable().apply {
             cornerRadius = dp(14).toFloat()
-            setStroke(dp(1), Color.argb(60, 255, 255, 255))
+            setStroke(dp(1), palette.line)
         }
         val ring = FrameLayout(this).apply { setPadding(dp(4), dp(4), dp(4), dp(4)) }
         val clip = FrameLayout(this).apply {
@@ -336,10 +429,11 @@ class AppearanceActivity : Activity() {
                 setPadding(dp(6), dp(14), dp(6), dp(14))
                 contentDescription = "$title, $subtitle" + if (on) ", " + getString(R.string.selected) else ""
                 setOnClickListener { onSelect(i) }
-                addView(oneLine(Ui.text(this@AppearanceActivity, title, 17f, bold = true), 17, 11),
+                val fg = if (on) Ui.onColor(Ui.ACCENT) else Ui.TEXT
+                addView(oneLine(Ui.text(this@AppearanceActivity, title, 17f, fg, bold = true), 17, 11),
                     LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
                 addView(oneLine(Ui.text(this@AppearanceActivity, subtitle, 13f,
-                    if (on) Color.argb(220, 255, 255, 255) else Ui.MUTED), 13, 9),
+                    if (on) Palette.withAlpha(fg, 220) else Ui.MUTED), 13, 9),
                     LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             // MATCH_PARENT na altura: todos os blocos da linha ficam com a altura do maior.
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
@@ -359,7 +453,6 @@ class AppearanceActivity : Activity() {
     private fun section(title: String) {
         content.addView(Ui.text(this, title.uppercase(), 13f, Ui.MUTED, bold = true).apply {
             setPadding(dp(4), dp(26), 0, 0)
-            typeface = Typeface.DEFAULT_BOLD
         })
     }
 
@@ -397,5 +490,6 @@ class AppearanceActivity : Activity() {
 
     companion object {
         private const val REQ_IMAGE = 1
+        private const val STATE_SCROLL = "scroll_y"
     }
 }

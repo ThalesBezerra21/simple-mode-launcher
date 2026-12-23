@@ -42,6 +42,15 @@
     </plurals>
 
     <string name="appearance">Aparência</string>
+    <string name="theme">Tema do app</string>
+    <string name="theme_dark">Escuro</string>
+    <string name="theme_dark_sub">preto</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_light_sub">branco</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_system_sub">igual ao celular</string>
+    <string name="theme_wallpaper">Do fundo</string>
+    <string name="theme_wallpaper_sub">cores do fundo</string>
     <string name="background">Fundo</string>
     <string name="icon_size">Tamanho dos ícones</string>
     <string name="size_small">Pequeno</string>
@@ -160,4 +169,13 @@
     <string name="disable_full_lock_q">Desativar bloqueio total?</string>
     <string name="disable_full_lock_msg">O modo simples continuará funcionando, mas será possível sair dele pela barra de notificações. Para reativar será preciso usar o adb de novo. Necessário para desinstalar o app.</string>
     <string name="disable">Desativar</string>
+    <string name="font_labels">Fonte dos nomes dos apps</string>
+    <string name="font_app">Fonte do app</string>
+    <string name="font_default">Padrão</string>
+    <string name="font_legible">Fácil de ler</string>
+    <string name="font_serif">Clássica</string>
+    <string name="font_condensed">Estreita</string>
+    <string name="font_casual">Manuscrita</string>
+    <string name="font_cursive">Cursiva</string>
+    <string name="font_mono">Máquina de escrever</string>
 </resources>

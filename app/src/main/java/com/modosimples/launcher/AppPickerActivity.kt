@@ -20,7 +20,7 @@ import com.modosimples.launcher.Ui.dp
 import com.modosimples.launcher.Ui.padForSystemBars
 
 /** Lista de todos os apps com caixas de seleção. A ordem de seleção define a ordem na tela. */
-class AppPickerActivity : Activity() {
+class AppPickerActivity : ThemedActivity() {
 
     private lateinit var prefs: Prefs
     private lateinit var selected: LinkedHashSet<String>
@@ -123,6 +123,7 @@ class AppPickerActivity : Activity() {
                     LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 addView(CheckBox(ctx).apply {
                     tag = "check"; isClickable = false; isFocusable = false
+                    Theme.tint(this)
                 })
             }
             val app = apps[position]

@@ -50,6 +50,11 @@ class Prefs(ctx: Context) {
         get() = sp.getString(KEY_WALLPAPER, "preset:1")!!
         set(v) = sp.edit().putString(KEY_WALLPAPER, v).apply()
 
+    /** Tema das telas do app: [Theme.MODE_DARK], _LIGHT, _SYSTEM ou _WALLPAPER (cores do fundo). */
+    var themeMode: Int
+        get() = sp.getInt(KEY_THEME, Theme.MODE_DARK)
+        set(v) = sp.edit().putInt(KEY_THEME, v).apply()
+
     /** Usar o fundo escolhido também na tela de bloqueio do aparelho. */
     var lockScreenWallpaper: Boolean
         get() = sp.getBoolean(KEY_LOCK_WALLPAPER, false)
@@ -74,6 +79,16 @@ class Prefs(ctx: Context) {
     var iconPack: String?
         get() = sp.getString(KEY_ICON_PACK, null)
         set(v) = sp.edit().putString(KEY_ICON_PACK, v).apply()
+
+    /** Fonte das telas do app (id de [Fonts.ALL]). */
+    var appFont: String
+        get() = sp.getString(KEY_APP_FONT, Fonts.DEFAULT)!!
+        set(v) = sp.edit().putString(KEY_APP_FONT, v).apply()
+
+    /** Fonte dos nomes dos apps e do relógio na tela simples (id de [Fonts.ALL]). */
+    var labelFont: String
+        get() = sp.getString(KEY_LABEL_FONT, Fonts.DEFAULT)!!
+        set(v) = sp.edit().putString(KEY_LABEL_FONT, v).apply()
 
     // ---------- PIN ----------
 
@@ -123,11 +138,14 @@ class Prefs(ctx: Context) {
         private const val KEY_MODE_SINCE = "mode_since"
         private const val KEY_NORMAL_LAUNCHER = "normal_launcher"
         private const val KEY_WALLPAPER = "wallpaper"
+        private const val KEY_THEME = "theme_mode"
         private const val KEY_LOCK_WALLPAPER = "lock_screen_wallpaper"
         private const val KEY_ICON_SIZE = "icon_size"
         private const val KEY_TILE_STYLE = "tile_style"
         private const val KEY_SHOW_LABELS = "show_labels"
         private const val KEY_ICON_PACK = "icon_pack"
+        private const val KEY_APP_FONT = "app_font"
+        private const val KEY_LABEL_FONT = "label_font"
         private const val KEY_AUTOLOCK = "autolock_screen_off"
         private const val KEY_PIN_HASH = "pin_hash"
         private const val KEY_PIN_SALT = "pin_salt"

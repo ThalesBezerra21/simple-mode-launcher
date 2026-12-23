@@ -5,7 +5,21 @@
         <item name="android:statusBarColor">#000000</item>
         <item name="android:navigationBarColor">#000000</item>
     </style>
+    <!-- Base clara das telas com tema claro (as cores finas vêm da Palette, em Theme.kt) -->
+    <style name="AppTheme.Light" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#0066E6</item>
+        <item name="android:windowBackground">#F2F2F7</item>
+        <item name="android:statusBarColor">#F2F2F7</item>
+        <item name="android:navigationBarColor">#F2F2F7</item>
+    </style>
     <style name="AppTheme.Home">
         <item name="android:windowShowWallpaper">false</item>
     </style>
+    <!-- Fontes do app: aplicadas por cima do tema (ver Fonts.kt) -->
+    <style name="Font.Legible" parent=""><item name="android:fontFamily">@font/atkinson</item></style>
+    <style name="Font.Serif" parent=""><item name="android:fontFamily">serif</item></style>
+    <style name="Font.Condensed" parent=""><item name="android:fontFamily">sans-serif-condensed</item></style>
+    <style name="Font.Casual" parent=""><item name="android:fontFamily">casual</item></style>
+    <style name="Font.Cursive" parent=""><item name="android:fontFamily">cursive</item></style>
+    <style name="Font.Mono" parent=""><item name="android:fontFamily">monospace</item></style>
 </resources>

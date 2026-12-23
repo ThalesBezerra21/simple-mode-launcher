@@ -32,7 +32,7 @@ import java.util.Date
  * Configurações. Abrem em qualquer modo. Com o modo simples ativo, as mudanças
  * importantes (apps, PIN, launcher, sair do modo simples…) pedem o PIN; a aparência não.
  */
-class AdminActivity : Activity() {
+class AdminActivity : ThemedActivity() {
 
     private lateinit var prefs: Prefs
     private lateinit var scroll: ScrollView
@@ -153,6 +153,7 @@ class AdminActivity : Activity() {
             text = getString(R.string.autolock)
             if (locked && !pinOk) Ui.markLocked(this)
             setTextColor(Ui.TEXT)
+            Theme.tint(this)
             textSize = 17f
             isChecked = prefs.autoLockOnScreenOff
             setPadding(dp(8), dp(16), 0, dp(16))
@@ -256,10 +257,11 @@ class AdminActivity : Activity() {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(32, 38, 56), Color.rgb(22, 24, 32))
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Palette.blend(Ui.TILE, Ui.ACCENT, 0.12f), Ui.TILE)
             ).apply {
                 cornerRadius = dp(24).toFloat()
-                setStroke(dp(1), Color.argb(40, 255, 255, 255))
+                setStroke(dp(1), palette.line)
             }
             setPadding(dp(22), dp(20), dp(22), dp(22))
             layoutParams = LinearLayout.LayoutParams(
@@ -308,7 +310,7 @@ class AdminActivity : Activity() {
         val total = (day.simpleMs + day.normalMs).coerceAtLeast(1)
         card.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            background = GradientDrawable().apply { cornerRadius = dp(6).toFloat(); setColor(Color.argb(30, 255, 255, 255)) }
+            background = GradientDrawable().apply { cornerRadius = dp(6).toFloat(); setColor(palette.line) }
             clipToOutline = true
             outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
             if (day.simpleMs > 0) addView(View(context).apply { setBackgroundColor(SIMPLE_COLOR) },
