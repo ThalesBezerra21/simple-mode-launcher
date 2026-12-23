@@ -129,50 +129,41 @@
 
     <!-- Settings -->
     <string name="exit_simple_mode">Exit simple mode</string>
-    <string name="activate_now">▶  Turn on simple mode now</string>
+    <string name="activate_now">Turn on simple mode</string>
     <string name="simple_screen">Simple screen</string>
-    <plurals name="apps_shown">
-        <item quantity="one">Apps shown  ·  %d selected</item>
-        <item quantity="other">Apps shown  ·  %d selected</item>
-    </plurals>
-    <string name="appearance_button">Appearance: background, size and icon order</string>
-    <string name="normal_mode_security">Normal mode and security</string>
-    <string name="normal_launcher_button">Normal mode launcher  ·  %1$s</string>
-    <string name="autolock">Return to simple mode when the screen turns off</string>
+    <string name="autolock">Re-enable simple mode on screen off</string>
     <string name="change_pin">Change PIN</string>
     <string name="default_launcher">Default launcher</string>
-    <string name="is_default_launcher">✓ This app is the default launcher.</string>
-    <string name="not_default_launcher">⚠ This app is not the default launcher yet. Without it, the Home button won\'t go to simple mode.</string>
-    <string name="set_default_launcher">Set as default launcher</string>
+    <string name="not_default_launcher">The Home button won\'t open simple mode yet.</string>
     <string name="full_lock">Full lock</string>
-    <string name="full_lock_on">✓ On. In simple mode, the notification shade, the recent apps screen and launcher switching are blocked; only the chosen apps (and the phone app) can be opened.</string>
+    <string name="full_lock_on">In simple mode, the notification shade, the recent apps screen and launcher switching are blocked; only the chosen apps (and the phone app) can be opened.</string>
     <string name="disable_full_lock">Turn off full lock</string>
-    <string name="full_lock_off">Off. Without it, someone can leave simple mode through the notification shade or the recent apps.\n\nTo turn it on, connect the phone to a computer and run (you need to remove the device accounts first and add them back afterwards):</string>
-    <string name="recents_protection">Recent apps protection</string>
-    <string name="recents_protection_on">✓ On. In simple mode, the recent apps screen and any app outside the simple screen close instantly. To turn it off, exit simple mode and disable \"%1$s\" in Settings → Accessibility.</string>
+    <string name="full_lock_off">Without it, someone can leave simple mode through the notification shade or the recent apps.\n\nTo turn it on, connect the phone to a computer and run (you need to remove the device accounts first and add them back afterwards):</string>
+    <string name="recents_protection">Recents protection</string>
+    <string name="recents_protection_on">In simple mode, the recent apps screen and any app outside the simple screen close instantly. To turn it off, exit simple mode and disable \"%1$s\" in Settings → Accessibility.</string>
     <string name="recents_protection_off">Without full lock, the recent apps screen (drawn by the system launcher, with its wallpaper) lets other apps be opened. This protection closes that screen instantly in simple mode.\n\nIn Accessibility, turn on \"%1$s\". If the option is greyed out, open Settings → Apps → %2$s → ⋮ → \"Allow restricted settings\" and try again.</string>
-    <string name="enable_protection">Turn on protection</string>
-    <string name="lock_legend">🔒 = asks for the PIN while simple mode is on.</string>
+    <string name="enable_protection">Turn on</string>
+    <string name="lock_legend">🔒 asks for the PIN</string>
     <string name="status_since">%1$s since %2$s</string>
     <string name="today">TODAY</string>
     <plurals name="exits_label">
-        <item quantity="one">time simple mode\nwas turned off</item>
-        <item quantity="other">times simple mode\nwas turned off</item>
+        <item quantity="one">exit from simple mode</item>
+        <item quantity="other">exits from simple mode</item>
     </plurals>
     <string name="usage_needs_p">Usage time needs Android 9 or newer.</string>
-    <string name="usage_needs_access">To show the usage time in each mode (only while the screen is on and unlocked), allow access to usage data.</string>
-    <string name="allow_usage_access">Allow access to usage data</string>
+    <string name="usage_needs_access">Allow usage access to see the time spent in each mode.</string>
+    <string name="allow_usage_access">Allow access</string>
     <plurals name="stats_desc_exits">
         <item quantity="one">Today: simple mode was turned off %d time.</item>
         <item quantity="other">Today: simple mode was turned off %d times.</item>
     </plurals>
     <string name="stats_desc_no_access">Usage time unavailable: access to usage data has not been allowed.</string>
     <string name="stats_desc_times">Usage time in simple mode: %1$s. Usage time in normal mode: %2$s.</string>
-    <string name="usage_header">USAGE TIME · SCREEN ON AND UNLOCKED</string>
+    <string name="usage_header">USAGE TIME</string>
     <string name="choose_one_app">Choose at least one app first</string>
     <string name="available_in_normal_mode">Available in normal mode</string>
-    <string name="this_app_list">this app\'s list</string>
-    <string name="this_launcher_app_list">This launcher\'s app list</string>
+    <string name="this_app_list">Full launcher</string>
+    <string name="this_launcher_app_list">Full launcher</string>
     <string name="on_exit_open">When leaving simple mode, open:</string>
     <string name="disable_full_lock_q">Turn off full lock?</string>
     <string name="disable_full_lock_msg">Simple mode will keep working, but it will be possible to leave it through the notification shade. To turn it back on you will need adb again. Required to uninstall the app.</string>
@@ -186,4 +177,15 @@
     <string name="font_casual">Handwritten</string>
     <string name="font_cursive">Cursive</string>
     <string name="font_mono">Typewriter</string>
+    <string name="security">Security</string>
+    <string name="system">System</string>
+    <string name="apps">Apps</string>
+    <string name="on_exit_label">On exit, open</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
+    <string name="close">Close</string>
+    <string name="copy_command">Copy command</string>
+    <string name="copied">Copied</string>
 </resources>

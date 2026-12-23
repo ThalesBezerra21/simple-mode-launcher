@@ -121,50 +121,41 @@
     <string name="pin_changed">PIN cambiado</string>
 
     <string name="exit_simple_mode">Salir del modo sencillo</string>
-    <string name="activate_now">▶  Activar el modo sencillo ahora</string>
+    <string name="activate_now">Activar modo sencillo</string>
     <string name="simple_screen">Pantalla sencilla</string>
-    <plurals name="apps_shown">
-        <item quantity="one">Apps mostradas  ·  %d seleccionada</item>
-        <item quantity="other">Apps mostradas  ·  %d seleccionadas</item>
-    </plurals>
-    <string name="appearance_button">Apariencia: fondo, tamaño y orden de los iconos</string>
-    <string name="normal_mode_security">Modo normal y seguridad</string>
-    <string name="normal_launcher_button">Launcher del modo normal  ·  %1$s</string>
-    <string name="autolock">Volver al modo sencillo cuando se apague la pantalla</string>
+    <string name="autolock">Reactivar modo sencillo al apagar la pantalla</string>
     <string name="change_pin">Cambiar PIN</string>
     <string name="default_launcher">Launcher predeterminado</string>
-    <string name="is_default_launcher">✓ Esta app es el launcher predeterminado.</string>
-    <string name="not_default_launcher">⚠ Esta app todavía no es el launcher predeterminado. Sin eso, el botón de inicio no lleva al modo sencillo.</string>
-    <string name="set_default_launcher">Establecer como launcher predeterminado</string>
+    <string name="not_default_launcher">El botón de inicio aún no lleva al modo sencillo.</string>
     <string name="full_lock">Bloqueo total</string>
-    <string name="full_lock_on">✓ Activo. En el modo sencillo, la barra de notificaciones, la pantalla de apps recientes y el cambio de launcher están bloqueados; solo se pueden abrir las apps elegidas (y el teléfono).</string>
+    <string name="full_lock_on">En el modo sencillo, la barra de notificaciones, la pantalla de apps recientes y el cambio de launcher están bloqueados; solo se pueden abrir las apps elegidas (y el teléfono).</string>
     <string name="disable_full_lock">Desactivar el bloqueo total</string>
-    <string name="full_lock_off">Inactivo. Sin él, alguien puede salir del modo sencillo desde la barra de notificaciones o las apps recientes.\n\nPara activarlo, conecta el móvil al ordenador y ejecuta (antes hay que quitar las cuentas del dispositivo y volver a añadirlas después):</string>
-    <string name="recents_protection">Protección de apps recientes</string>
-    <string name="recents_protection_on">✓ Activa. En el modo sencillo, la pantalla de apps recientes y cualquier app fuera de la pantalla sencilla se cierran al instante. Para desactivarla, sal del modo sencillo y desactiva \"%1$s\" en Ajustes → Accesibilidad.</string>
+    <string name="full_lock_off">Sin él, alguien puede salir del modo sencillo desde la barra de notificaciones o las apps recientes.\n\nPara activarlo, conecta el móvil al ordenador y ejecuta (antes hay que quitar las cuentas del dispositivo y volver a añadirlas después):</string>
+    <string name="recents_protection">Protección de recientes</string>
+    <string name="recents_protection_on">En el modo sencillo, la pantalla de apps recientes y cualquier app fuera de la pantalla sencilla se cierran al instante. Para desactivarla, sal del modo sencillo y desactiva \"%1$s\" en Ajustes → Accesibilidad.</string>
     <string name="recents_protection_off">Sin el bloqueo total, la pantalla de apps recientes (del launcher del sistema, con su fondo de pantalla) permite abrir otras apps. Esta protección cierra esa pantalla al instante en el modo sencillo.\n\nEn Accesibilidad, activa \"%1$s\". Si la opción está en gris, abre Ajustes → Apps → %2$s → ⋮ → \"Permitir ajustes restringidos\" e inténtalo de nuevo.</string>
-    <string name="enable_protection">Activar protección</string>
-    <string name="lock_legend">🔒 = pide el PIN mientras el modo sencillo esté activo.</string>
+    <string name="enable_protection">Activar</string>
+    <string name="lock_legend">🔒 pide el PIN</string>
     <string name="status_since">%1$s desde las %2$s</string>
     <string name="today">HOY</string>
     <plurals name="exits_label">
-        <item quantity="one">vez que se desactivó\nel modo sencillo</item>
-        <item quantity="other">veces que se desactivó\nel modo sencillo</item>
+        <item quantity="one">salida del modo sencillo</item>
+        <item quantity="other">salidas del modo sencillo</item>
     </plurals>
     <string name="usage_needs_p">El tiempo de uso requiere Android 9 o posterior.</string>
-    <string name="usage_needs_access">Para mostrar el tiempo de uso en cada modo (solo con la pantalla encendida y desbloqueada), permite el acceso a los datos de uso.</string>
-    <string name="allow_usage_access">Permitir acceso a los datos de uso</string>
+    <string name="usage_needs_access">Permite el acceso de uso para ver el tiempo en cada modo.</string>
+    <string name="allow_usage_access">Permitir acceso</string>
     <plurals name="stats_desc_exits">
         <item quantity="one">Hoy: el modo sencillo se desactivó %d vez.</item>
         <item quantity="other">Hoy: el modo sencillo se desactivó %d veces.</item>
     </plurals>
     <string name="stats_desc_no_access">Tiempo de uso no disponible: falta permitir el acceso a los datos de uso.</string>
     <string name="stats_desc_times">Tiempo de uso en modo sencillo: %1$s. Tiempo de uso en modo normal: %2$s.</string>
-    <string name="usage_header">TIEMPO DE USO · PANTALLA ENCENDIDA Y DESBLOQUEADA</string>
+    <string name="usage_header">TIEMPO DE USO</string>
     <string name="choose_one_app">Elige al menos una app primero</string>
     <string name="available_in_normal_mode">Disponible en el modo normal</string>
-    <string name="this_app_list">lista de esta app</string>
-    <string name="this_launcher_app_list">Lista de apps de este launcher</string>
+    <string name="this_app_list">Launcher completo</string>
+    <string name="this_launcher_app_list">Launcher completo</string>
     <string name="on_exit_open">Al salir del modo sencillo, abrir:</string>
     <string name="disable_full_lock_q">¿Desactivar el bloqueo total?</string>
     <string name="disable_full_lock_msg">El modo sencillo seguirá funcionando, pero se podrá salir de él desde la barra de notificaciones. Para reactivarlo habrá que usar adb otra vez. Necesario para desinstalar la app.</string>
@@ -178,4 +169,15 @@
     <string name="font_casual">Manuscrita</string>
     <string name="font_cursive">Cursiva</string>
     <string name="font_mono">Máquina de escribir</string>
+    <string name="security">Seguridad</string>
+    <string name="system">Sistema</string>
+    <string name="apps">Apps</string>
+    <string name="on_exit_label">Al salir, abrir</string>
+    <string name="yes">Sí</string>
+    <string name="no">No</string>
+    <string name="state_on">Activado</string>
+    <string name="state_off">Desactivado</string>
+    <string name="close">Cerrar</string>
+    <string name="copy_command">Copiar comando</string>
+    <string name="copied">Copiado</string>
 </resources>

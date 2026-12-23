@@ -121,50 +121,41 @@
     <string name="pin_changed">PIN alterado</string>
 
     <string name="exit_simple_mode">Sair do modo simples</string>
-    <string name="activate_now">▶  Ativar modo simples agora</string>
+    <string name="activate_now">Ativar modo simples</string>
     <string name="simple_screen">Tela simples</string>
-    <plurals name="apps_shown">
-        <item quantity="one">Apps mostrados  ·  %d selecionado</item>
-        <item quantity="other">Apps mostrados  ·  %d selecionados</item>
-    </plurals>
-    <string name="appearance_button">Aparência: fundo, tamanho e ordem dos ícones</string>
-    <string name="normal_mode_security">Modo normal e segurança</string>
-    <string name="normal_launcher_button">Launcher do modo normal  ·  %1$s</string>
-    <string name="autolock">Voltar ao modo simples quando a tela desligar</string>
+    <string name="autolock">Reativar modo simples ao apagar a tela</string>
     <string name="change_pin">Alterar PIN</string>
     <string name="default_launcher">Launcher padrão</string>
-    <string name="is_default_launcher">✓ Este app é o launcher padrão.</string>
-    <string name="not_default_launcher">⚠ Este app ainda não é o launcher padrão. Sem isso o botão Home não leva ao modo simples.</string>
-    <string name="set_default_launcher">Definir como launcher padrão</string>
+    <string name="not_default_launcher">O botão Home ainda não leva ao modo simples.</string>
     <string name="full_lock">Bloqueio total</string>
-    <string name="full_lock_on">✓ Ativo. No modo simples, a barra de notificações, a tela de apps recentes e a troca de launcher ficam bloqueadas; só os apps escolhidos (e o telefone) podem ser abertos.</string>
+    <string name="full_lock_on">No modo simples, a barra de notificações, a tela de apps recentes e a troca de launcher ficam bloqueadas; só os apps escolhidos (e o telefone) podem ser abertos.</string>
     <string name="disable_full_lock">Desativar bloqueio total</string>
-    <string name="full_lock_off">Inativo. Sem ele, alguém pode sair do modo simples pela barra de notificações ou pelos apps recentes.\n\nPara ativar, conecte o celular ao computador e rode (é preciso remover as contas do aparelho antes e adicioná-las depois):</string>
-    <string name="recents_protection">Proteção dos apps recentes</string>
-    <string name="recents_protection_on">✓ Ativa. No modo simples, a tela de apps recentes e qualquer app fora da tela simples fecham na hora. Para desligar, saia do modo simples e desative \"%1$s\" em Configurações → Acessibilidade.</string>
+    <string name="full_lock_off">Sem ele, alguém pode sair do modo simples pela barra de notificações ou pelos apps recentes.\n\nPara ativar, conecte o celular ao computador e rode (é preciso remover as contas do aparelho antes e adicioná-las depois):</string>
+    <string name="recents_protection">Proteção dos recentes</string>
+    <string name="recents_protection_on">No modo simples, a tela de apps recentes e qualquer app fora da tela simples fecham na hora. Para desligar, saia do modo simples e desative \"%1$s\" em Configurações → Acessibilidade.</string>
     <string name="recents_protection_off">Sem o bloqueio total, a tela de apps recentes (do launcher do sistema, com o papel de parede dele) deixa abrir outros apps. Esta proteção fecha essa tela na hora no modo simples.\n\nEm Acessibilidade, ative \"%1$s\". Se a opção estiver cinza, abra Configurações → Apps → %2$s → ⋮ → \"Permitir configurações restritas\" e tente de novo.</string>
-    <string name="enable_protection">Ativar proteção</string>
-    <string name="lock_legend">🔒 = pede o PIN enquanto o modo simples estiver ativo.</string>
+    <string name="enable_protection">Ativar</string>
+    <string name="lock_legend">🔒 pede o PIN</string>
     <string name="status_since">%1$s desde %2$s</string>
     <string name="today">HOJE</string>
     <plurals name="exits_label">
-        <item quantity="one">vez que o modo simples\nfoi desativado</item>
-        <item quantity="other">vezes que o modo simples\nfoi desativado</item>
+        <item quantity="one">saída do modo simples</item>
+        <item quantity="other">saídas do modo simples</item>
     </plurals>
     <string name="usage_needs_p">O tempo de uso precisa do Android 9 ou mais recente.</string>
-    <string name="usage_needs_access">Para mostrar o tempo de uso em cada modo (só com a tela ligada e desbloqueada), permita o acesso aos dados de uso.</string>
-    <string name="allow_usage_access">Permitir acesso aos dados de uso</string>
+    <string name="usage_needs_access">Permita o acesso de uso para ver o tempo em cada modo.</string>
+    <string name="allow_usage_access">Permitir acesso</string>
     <plurals name="stats_desc_exits">
         <item quantity="one">Hoje: o modo simples foi desativado %d vez.</item>
         <item quantity="other">Hoje: o modo simples foi desativado %d vezes.</item>
     </plurals>
     <string name="stats_desc_no_access">Tempo de uso indisponível: falta permitir o acesso aos dados de uso.</string>
     <string name="stats_desc_times">Tempo de uso no modo simples: %1$s. Tempo de uso no modo normal: %2$s.</string>
-    <string name="usage_header">TEMPO DE USO · TELA LIGADA E DESBLOQUEADA</string>
+    <string name="usage_header">TEMPO DE USO</string>
     <string name="choose_one_app">Escolha pelo menos um app primeiro</string>
     <string name="available_in_normal_mode">Disponível no modo normal</string>
-    <string name="this_app_list">lista deste app</string>
-    <string name="this_launcher_app_list">Lista de apps deste launcher</string>
+    <string name="this_app_list">Launcher completo</string>
+    <string name="this_launcher_app_list">Launcher completo</string>
     <string name="on_exit_open">Ao sair do modo simples, abrir:</string>
     <string name="disable_full_lock_q">Desativar bloqueio total?</string>
     <string name="disable_full_lock_msg">O modo simples continuará funcionando, mas será possível sair dele pela barra de notificações. Para reativar será preciso usar o adb de novo. Necessário para desinstalar o app.</string>
@@ -178,4 +169,15 @@
     <string name="font_casual">Manuscrita</string>
     <string name="font_cursive">Cursiva</string>
     <string name="font_mono">Máquina de escrever</string>
+    <string name="security">Segurança</string>
+    <string name="system">Sistema</string>
+    <string name="apps">Apps</string>
+    <string name="on_exit_label">Ao sair, abrir</string>
+    <string name="yes">Sim</string>
+    <string name="no">Não</string>
+    <string name="state_on">Ligado</string>
+    <string name="state_off">Desligado</string>
+    <string name="close">Fechar</string>
+    <string name="copy_command">Copiar comando</string>
+    <string name="copied">Copiado</string>
 </resources>

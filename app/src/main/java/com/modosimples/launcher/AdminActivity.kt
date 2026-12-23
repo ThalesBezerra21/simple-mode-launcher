@@ -4,24 +4,32 @@ import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.app.admin.DevicePolicyManager
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.text.format.DateFormat
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
-import android.widget.CheckBox
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import com.modosimples.launcher.Ui.dp
@@ -123,112 +131,73 @@ class AdminActivity : ThemedActivity() {
         val y = scroll.scrollY
         content.removeAllViews()
 
-        content.addView(Ui.text(this, getString(R.string.app_name), 30f, bold = true))
+        content.addView(heading(Ui.text(this, getString(R.string.app_name), 30f, bold = true)))
         content.addView(statusLine())
 
         statsCard = buildStatsCard()
         content.addView(statsCard)
 
-        if (locked) {
-            content.addView(Ui.button(this, getString(R.string.exit_simple_mode), Ui.ACCENT) { exitSimpleMode() }
-                .withLock())
-        } else {
-            content.addView(Ui.button(this, getString(R.string.activate_now), Ui.ACCENT) { activateSimpleMode() })
-        }
+        content.addView(
+            if (locked) Ui.button(this, getString(R.string.exit_simple_mode), Ui.ACCENT) { exitSimpleMode() }.withLock()
+            else Ui.button(this, getString(R.string.activate_now), Ui.ACCENT) { activateSimpleMode() }
+        )
 
         section(getString(R.string.simple_screen))
-        val n = prefs.allowedApps.size
-        content.addView(Ui.button(this, resources.getQuantityString(R.plurals.apps_shown, n, n)) {
-            protectedAction { startActivity(Intent(this, AppPickerActivity::class.java)) }
-        }.withLock())
-        content.addView(Ui.button(this, getString(R.string.appearance_button)) {
-            startActivity(Intent(this, AppearanceActivity::class.java))
-        })
+        group(
+            row(getString(R.string.apps), "${prefs.allowedApps.size}", needsPin = true) {
+                protectedAction { startActivity(Intent(this, AppPickerActivity::class.java)) }
+            },
+            row(getString(R.string.appearance)) {
+                startActivity(Intent(this, AppearanceActivity::class.java))
+            },
+        )
 
-        section(getString(R.string.normal_mode_security))
-        content.addView(Ui.button(this, getString(R.string.normal_launcher_button, normalLauncherLabel())) {
-            protectedAction { chooseNormalLauncher() }
-        }.withLock())
-        content.addView(CheckBox(this).apply {
-            text = getString(R.string.autolock)
-            if (locked && !pinOk) Ui.markLocked(this)
-            setTextColor(Ui.TEXT)
-            Theme.tint(this)
-            textSize = 17f
-            isChecked = prefs.autoLockOnScreenOff
-            setPadding(dp(8), dp(16), 0, dp(16))
-            setOnClickListener {
-                isChecked = prefs.autoLockOnScreenOff // só muda depois do PIN
+        section(getString(R.string.security))
+        group(
+            row(getString(R.string.on_exit_label), normalLauncherLabel(), needsPin = true) {
+                protectedAction { chooseNormalLauncher() }
+            },
+            switchRow(getString(R.string.autolock), prefs.autoLockOnScreenOff) {
                 protectedAction { prefs.autoLockOnScreenOff = !prefs.autoLockOnScreenOff; build() }
-            }
-        })
-        content.addView(Ui.button(this, getString(R.string.change_pin)) {
-            protectedAction {
-                @Suppress("DEPRECATION")
-                startActivityForResult(PinActivity.create(this), REQ_NEW_PIN)
-            }
-        }.withLock())
+            },
+            row(getString(R.string.change_pin), needsPin = true) {
+                protectedAction {
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(PinActivity.create(this), REQ_NEW_PIN)
+                }
+            },
+        )
 
-        section(getString(R.string.default_launcher))
-        if (Apps.isDefaultHome(this)) {
-            content.addView(Ui.text(this, getString(R.string.is_default_launcher), 16f, Ui.MUTED))
-        } else {
-            content.addView(Ui.text(this,
-                getString(R.string.not_default_launcher),
-                16f, Ui.DANGER))
-            content.addView(Ui.button(this, getString(R.string.set_default_launcher)) {
+        section(getString(R.string.system))
+        val isDefault = Apps.isDefaultHome(this)
+        val owner = Kiosk.isOwner(this)
+        val rows = mutableListOf(
+            row(getString(R.string.default_launcher),
+                getString(if (isDefault) R.string.yes else R.string.no),
+                valueColor = if (isDefault) Ui.MUTED else Ui.DANGER, needsPin = true) {
                 protectedAction { openOutside(Intent(Settings.ACTION_HOME_SETTINGS)) }
-            }.withLock())
+            },
+            row(getString(R.string.full_lock), onOff(owner)) { showFullLockInfo(owner) },
+        )
+        if (!owner) {
+            val guard = GuardService.isEnabled(this)
+            rows += row(getString(R.string.recents_protection), onOff(guard)) { showRecentsInfo(guard) }
         }
-
-        section(getString(R.string.full_lock))
-        if (Kiosk.isOwner(this)) {
-            content.addView(Ui.text(this,
-                getString(R.string.full_lock_on),
-                16f, Ui.MUTED))
-            content.addView(Ui.button(this, getString(R.string.disable_full_lock), Ui.TILE) {
-                protectedAction { confirmRemoveOwner() }
-            }.withLock())
-        } else {
-            content.addView(Ui.text(this,
-                getString(R.string.full_lock_off),
-                16f, Ui.MUTED))
-            content.addView(Ui.text(this,
-                "adb shell dpm set-device-owner $packageName/.AdminReceiver",
-                15f, Ui.TEXT).apply {
-                    typeface = android.graphics.Typeface.MONOSPACE
-                    setTextIsSelectable(true)
-                    background = Ui.rounded(this@AdminActivity, Ui.TILE, 10)
-                    setPadding(dp(14), dp(12), dp(14), dp(12))
-                    layoutParams = LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-                    ).apply { topMargin = dp(10) }
-                })
-
-            section(getString(R.string.recents_protection))
-            if (GuardService.isEnabled(this)) {
-                content.addView(Ui.text(this,
-                    getString(R.string.recents_protection_on, getString(R.string.guard_label)),
-                    16f, Ui.MUTED))
-            } else {
-                content.addView(Ui.text(this,
-                    getString(R.string.recents_protection_off, getString(R.string.guard_label), getString(R.string.app_name)),
-                    16f, Ui.MUTED))
-                content.addView(Ui.button(this, getString(R.string.enable_protection), Ui.ACCENT) {
-                    protectedAction { openOutside(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-                }.withLock())
-            }
-        }
+        group(*rows.toTypedArray())
+        if (!isDefault) note(getString(R.string.not_default_launcher), Ui.DANGER)
 
         if (locked && !pinOk) {
-            content.addView(Ui.text(this, "", 14f, Ui.MUTED).apply {
+            content.addView(Ui.text(this, "", 13f, Ui.MUTED).apply {
                 text = Ui.withInlineLock(this@AdminActivity, getString(R.string.lock_legend))
-            }
-                .apply { setPadding(dp(4), dp(24), 0, 0) })
+                gravity = Gravity.CENTER
+                setPadding(0, dp(24), 0, 0)
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
 
         scroll.post { scroll.scrollTo(0, y) }
     }
+
+    private fun onOff(on: Boolean) = getString(if (on) R.string.state_on else R.string.state_off)
 
     /** Marca o botão com o cadeado pequeno quando ele vai pedir o PIN. */
     private fun Button.withLock(): Button {
@@ -243,32 +212,26 @@ class AdminActivity : ThemedActivity() {
         return LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(6), 0, dp(4))
+            setPadding(0, dp(4), 0, 0)
             addView(View(context).apply {
                 background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(color) }
-            }, LinearLayout.LayoutParams(dp(10), dp(10)).apply { marginEnd = dp(10) })
-            addView(Ui.text(context, getString(R.string.status_since, label, since), 16f, Ui.MUTED))
+            }, LinearLayout.LayoutParams(dp(8), dp(8)).apply { marginEnd = dp(8) })
+            addView(Ui.text(context, getString(R.string.status_since, label, since), 15f, Ui.MUTED))
         }
     }
 
-    /** Cartão em destaque com os números de hoje. */
+    /** Cartão com os números de hoje. */
     private fun buildStatsCard(): View {
         val day = Stats.today(this, prefs)
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Palette.blend(Ui.TILE, Ui.ACCENT, 0.12f), Ui.TILE)
-            ).apply {
-                cornerRadius = dp(24).toFloat()
-                setStroke(dp(1), palette.line)
-            }
-            setPadding(dp(22), dp(20), dp(22), dp(22))
+            background = Ui.rounded(this@AdminActivity, Ui.TILE, 20)
+            setPadding(dp(20), dp(18), dp(20), dp(20))
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(16); bottomMargin = dp(6) }
+            ).apply { topMargin = dp(20) }
         }
-        card.addView(Ui.text(this, getString(R.string.today), 13f, Ui.MUTED, bold = true))
+        card.addView(heading(Ui.text(this, getString(R.string.today), 12f, Ui.MUTED, bold = true)))
 
         // Saídas do modo simples
         card.addView(LinearLayout(this).apply {
@@ -277,12 +240,12 @@ class AdminActivity : ThemedActivity() {
             // reserva abaixo dos algarismos (na Samsung o texto ficava baixo demais).
             gravity = Gravity.CENTER_VERTICAL
             isBaselineAligned = false
-            setPadding(0, dp(8), 0, dp(14))
+            setPadding(0, dp(4), 0, dp(12))
             // Sem cortar padding da fonte: em fontes como a da Samsung os números são mais altos.
-            addView(Ui.text(context, "${day.exits}", 56f, Ui.TEXT, bold = true))
+            addView(Ui.text(context, "${day.exits}", 44f, Ui.TEXT, bold = true))
             addView(Ui.text(context,
                 resources.getQuantityString(R.plurals.exits_label, day.exits),
-                16f, Ui.MUTED).apply { setPadding(dp(14), 0, 0, 0) })
+                15f, Ui.MUTED).apply { setPadding(dp(12), 0, 0, 0) })
         })
 
         if (!day.hasAccess) {
@@ -292,37 +255,37 @@ class AdminActivity : ThemedActivity() {
                     getString(R.string.usage_needs_p)
                 else
                     getString(R.string.usage_needs_access),
-                16f, Ui.MUTED))
+                15f, Ui.MUTED))
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 card.addView(Ui.button(this, getString(R.string.allow_usage_access), Ui.ACCENT) {
                     protectedAction { openUsageAccessSettings() }
-                }.withLock().apply { gravity = Gravity.CENTER })
+                }.withLock().apply { gravity = Gravity.CENTER; setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f) })
             }
             card.contentDescription = resources.getQuantityString(R.plurals.stats_desc_exits, day.exits, day.exits) + " " +
                 getString(R.string.stats_desc_no_access)
             return card
         }
 
-        card.addView(Ui.text(this, getString(R.string.usage_header), 12f, Ui.MUTED, bold = true)
+        card.addView(heading(Ui.text(this, getString(R.string.usage_header), 12f, Ui.MUTED, bold = true))
             .apply { setPadding(0, 0, 0, dp(8)) })
 
         // Barra de proporção
         val total = (day.simpleMs + day.normalMs).coerceAtLeast(1)
         card.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            background = GradientDrawable().apply { cornerRadius = dp(6).toFloat(); setColor(palette.line) }
+            background = GradientDrawable().apply { cornerRadius = dp(4).toFloat(); setColor(palette.line) }
             clipToOutline = true
             outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
             if (day.simpleMs > 0) addView(View(context).apply { setBackgroundColor(SIMPLE_COLOR) },
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, day.simpleMs.toFloat() / total))
             if (day.normalMs > 0) addView(View(context).apply { setBackgroundColor(NORMAL_COLOR) },
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, day.normalMs.toFloat() / total))
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(12)))
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(8)))
 
         // Tempos
         card.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, dp(14), 0, 0)
+            setPadding(0, dp(12), 0, 0)
             addView(timeColumn(getString(R.string.simple_mode), day.simpleMs, SIMPLE_COLOR),
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             addView(timeColumn(getString(R.string.normal_mode), day.normalMs, NORMAL_COLOR),
@@ -340,18 +303,134 @@ class AdminActivity : ThemedActivity() {
             gravity = Gravity.CENTER_VERTICAL
             addView(View(context).apply {
                 background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(color) }
-            }, LinearLayout.LayoutParams(dp(10), dp(10)).apply { marginEnd = dp(8) })
-            addView(Ui.text(context, label, 15f, Ui.MUTED))
+            }, LinearLayout.LayoutParams(dp(8), dp(8)).apply { marginEnd = dp(8) })
+            addView(Ui.text(context, label, 14f, Ui.MUTED))
         })
-        addView(Ui.text(context, Stats.formatDuration(ms), 22f, Ui.TEXT, bold = true).apply {
-            setPadding(0, dp(4), 0, 0)
+        addView(Ui.text(context, Stats.formatDuration(ms), 20f, Ui.TEXT, bold = true).apply {
+            setPadding(0, dp(2), 0, 0)
         })
     }
 
     private fun section(title: String) {
-        content.addView(Ui.text(this, title.uppercase(), 13f, Ui.MUTED, bold = true).apply {
-            setPadding(dp(4), dp(28), 0, 0)
+        content.addView(heading(Ui.text(this, title.uppercase(), 12f, Ui.MUTED, bold = true)).apply {
+            setPadding(dp(4), dp(28), 0, dp(8))
         })
+    }
+
+    /** Títulos da tela com a fonte escolhida para o launcher (a dos nomes dos apps). */
+    private fun heading(t: TextView): TextView = t.apply {
+        Fonts.typeface(this@AdminActivity, prefs.labelFont, Typeface.BOLD)?.let { typeface = it }
+    }
+
+    /** Linhas agrupadas num só cartão, separadas por um traço fino. */
+    private fun group(vararg rows: View) {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply { setColor(Ui.TILE); cornerRadius = dp(18).toFloat() }
+            clipToOutline = true
+            outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+        }
+        rows.forEachIndexed { i, r ->
+            if (i > 0) box.addView(View(this).apply { setBackgroundColor(palette.line) },
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { marginStart = dp(18) })
+            box.addView(r)
+        }
+        content.addView(box, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    }
+
+    private fun rowBase(title: String, onClick: () -> Unit) = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        minimumHeight = dp(56)
+        setPadding(dp(18), dp(12), dp(14), dp(12))
+        background = RippleDrawable(ColorStateList.valueOf(palette.ripple), null, ColorDrawable(Color.WHITE))
+        isClickable = true
+        setOnClickListener { onClick() }
+        addView(Ui.text(context, title, 17f, Ui.TEXT),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+    }
+
+    /** Linha: título à esquerda; valor, cadeado (se pede PIN) e seta à direita. */
+    private fun row(
+        title: String, value: String? = null, valueColor: Int = Ui.MUTED,
+        needsPin: Boolean = false, onClick: () -> Unit
+    ): View = rowBase(title, onClick).apply {
+        if (value != null) addView(Ui.text(context, value, 15f, valueColor).apply {
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            maxWidth = dp(150)
+            setPadding(dp(12), 0, 0, 0)
+        })
+        if (needsPin && locked && !pinOk) addView(ImageView(context).apply {
+            setImageDrawable(Ui.lockIcon(context, 14, Ui.MUTED))
+        }, LinearLayout.LayoutParams(dp(14), dp(14)).apply { marginStart = dp(10) })
+        addView(Ui.text(context, "›", 22f, Palette.withAlpha(Ui.MUTED, 160)).apply {
+            setPadding(dp(10), 0, 0, dp(2))
+        })
+    }
+
+    /** Linha com interruptor; o toque passa por [onToggle] (que pode pedir o PIN antes). */
+    private fun switchRow(title: String, checked: Boolean, onToggle: () -> Unit): View = rowBase(title, onToggle).apply {
+        if (locked && !pinOk) addView(ImageView(context).apply {
+            setImageDrawable(Ui.lockIcon(context, 14, Ui.MUTED))
+        }, LinearLayout.LayoutParams(dp(14), dp(14)).apply { marginEnd = dp(10) })
+        addView(Switch(context).apply {
+            isChecked = checked
+            isClickable = false
+            isFocusable = false
+            thumbTintList = ColorStateList(
+                arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+                intArrayOf(Color.WHITE, if (palette.light) Palette.blend(Ui.TILE, Ui.TEXT, 0.3f) else Color.WHITE)
+            )
+            trackTintList = ColorStateList(
+                arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+                intArrayOf(Ui.ACCENT, Palette.withAlpha(Ui.MUTED, 110))
+            )
+        })
+    }
+
+    private fun note(text: String, color: Int) {
+        content.addView(Ui.text(this, text, 14f, color).apply { setPadding(dp(4), dp(8), dp(4), 0) })
+    }
+
+    // ---------- Explicações (ficam num diálogo para a tela não encher de texto) ----------
+
+    private fun showFullLockInfo(on: Boolean) {
+        val b = AlertDialog.Builder(this).setTitle(getString(R.string.full_lock))
+        if (on) {
+            b.setMessage(getString(R.string.full_lock_on))
+                .setNegativeButton(getString(R.string.disable_full_lock)) { _, _ -> protectedAction { confirmRemoveOwner() } }
+                .setPositiveButton(getString(R.string.close), null)
+        } else {
+            val cmd = "adb shell dpm set-device-owner $packageName/.AdminReceiver"
+            val msg = getString(R.string.full_lock_off) + "\n\n" + cmd
+            b.setMessage(android.text.SpannableString(msg).apply {
+                setSpan(android.text.style.TypefaceSpan("monospace"), msg.length - cmd.length, msg.length,
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            })
+                .setNeutralButton(getString(R.string.copy_command)) { _, _ ->
+                    getSystemService(ClipboardManager::class.java)
+                        .setPrimaryClip(ClipData.newPlainText("adb", cmd))
+                    Toast.makeText(this, getString(R.string.copied), Toast.LENGTH_SHORT).show()
+                }
+                .setPositiveButton(getString(R.string.close), null)
+        }
+        b.show()
+    }
+
+    private fun showRecentsInfo(on: Boolean) {
+        val b = AlertDialog.Builder(this).setTitle(getString(R.string.recents_protection))
+        if (on) {
+            b.setMessage(getString(R.string.recents_protection_on, getString(R.string.guard_label)))
+                .setPositiveButton(getString(R.string.close), null)
+        } else {
+            b.setMessage(getString(R.string.recents_protection_off, getString(R.string.guard_label), getString(R.string.app_name)))
+                .setNegativeButton(getString(R.string.cancel), null)
+                .setPositiveButton(getString(R.string.enable_protection)) { _, _ ->
+                    protectedAction { openOutside(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                }
+        }
+        b.show()
     }
 
     // ---------- Ações ----------
