@@ -9,23 +9,26 @@ The app is available in **English**, **Portuguese** and **Spanish**, and follows
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/home-medio.png" width="200"><br>Simple screen: medium icons</td>
-    <td align="center"><img src="docs/screenshots/home-pequeno.png" width="200"><br>Small icons, glass style</td>
-    <td align="center"><img src="docs/screenshots/home-grande.png" width="200"><br>Large icons in a list, dark style</td>
+    <td align="center"><img src="docs/screenshots/home-ocean.png" width="200"><br>Ocean · app colors · Delta icons</td>
+    <td align="center"><img src="docs/screenshots/settings-ocean.png" width="200"><br>Settings in the Ocean colors</td>
+    <td align="center"><img src="docs/screenshots/home-lavender.png" width="200"><br>Lavender · small, icon only · Lawnicons</td>
+    <td align="center"><img src="docs/screenshots/settings-lavender.png" width="200"><br>Settings in the Lavender colors</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/configuracoes.png" width="200"><br>Settings with today's summary</td>
-    <td align="center"><img src="docs/screenshots/aparencia.png" width="200"><br>Appearance with live preview</td>
-    <td align="center"><img src="docs/screenshots/apps.png" width="200"><br>Choosing the apps</td>
+    <td align="center"><img src="docs/screenshots/home-dunes.png" width="200"><br>Dunes · large list, dark tiles · Arcticons</td>
+    <td align="center"><img src="docs/screenshots/settings-dunes.png" width="200"><br>Settings in the Dunes colors</td>
+    <td align="center"><img src="docs/screenshots/home-terracotta.png" width="200"><br>Terracotta · glass tiles · serif font</td>
+    <td align="center"><img src="docs/screenshots/settings-terracotta.png" width="200"><br>Settings in the Terracotta colors</td>
   </tr>
   <tr>
+    <td align="center"><img src="docs/screenshots/appearance-light.png" width="200"><br>Appearance with live preview (light theme)</td>
+    <td align="center"><img src="docs/screenshots/appearance-dunes.png" width="200"><br>Theme, background, tiles and icon pack</td>
+    <td align="center"><img src="docs/screenshots/apps.png" width="200"><br>Choosing the apps (Aurora colors)</td>
     <td align="center"><img src="docs/screenshots/pin.png" width="200"><br>PIN to leave simple mode</td>
-    <td></td>
-    <td></td>
   </tr>
 </table>
 
-The apps shown in the screenshots are examples. The screenshots were taken with the device in Portuguese.
+With the **Background** theme, the settings screens take their colors from the chosen background. The screenshots were taken on the Android emulator, with the open-source icon packs [Delta](https://github.com/Delta-Icons/android), [Lawnicons](https://github.com/LawnchairLauncher/lawnicons) and [Arcticons](https://github.com/Donnnno/Arcticons).
 
 ## Prebuilt APK
 
