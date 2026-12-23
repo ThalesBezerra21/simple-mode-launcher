@@ -125,7 +125,8 @@ class AppearanceActivity : Activity() {
     }
 
     private fun markSwatch(sw: Swatch, selected: Boolean) {
-        sw.ring.setStroke(dp(3), if (selected) Ui.ACCENT else Color.TRANSPARENT)
+        // Escolhido: contorno azul por cima da borda da miniatura; senão, a borda clara fininha.
+        if (selected) sw.ring.setStroke(dp(3), Ui.ACCENT) else sw.ring.setStroke(dp(1), Color.argb(60, 255, 255, 255))
         sw.label.setTextColor(if (selected) Ui.TEXT else Ui.MUTED)
         sw.col.contentDescription = sw.name + if (selected) ", " + getString(R.string.selected) else ""
     }
@@ -259,24 +260,20 @@ class AppearanceActivity : Activity() {
             contentDescription = label
             setOnClickListener { if (value != null) selectWallpaper(value) else onClick?.invoke() }
         }
+        // Contorno desenhado na própria miniatura (mesma forma e mesmo recorte): encosta
+        // exatamente na borda, sem sobrar fundo entre o contorno e a imagem.
         val ringShape = GradientDrawable().apply {
-            cornerRadius = dp(18).toFloat()
-            setStroke(dp(3), Color.TRANSPARENT)
+            cornerRadius = dp(14).toFloat()
+            setStroke(dp(1), Color.argb(60, 255, 255, 255))
         }
-        val ring = FrameLayout(this).apply {
-            setPadding(dp(4), dp(4), dp(4), dp(4))
-            background = ringShape
-        }
+        val ring = FrameLayout(this).apply { setPadding(dp(4), dp(4), dp(4), dp(4)) }
         val clip = FrameLayout(this).apply {
             outlineProvider = object : ViewOutlineProvider() {
                 override fun getOutline(view: View, outline: Outline) =
                     outline.setRoundRect(0, 0, view.width, view.height, dp(14).toFloat())
             }
             clipToOutline = true
-            foreground = GradientDrawable().apply {
-                cornerRadius = dp(14).toFloat()
-                setStroke(dp(1), Color.argb(60, 255, 255, 255))
-            }
+            foreground = ringShape
             addView(inner, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         }
         ring.addView(clip, FrameLayout.LayoutParams(dp(64), dp(104)))
