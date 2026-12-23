@@ -12,6 +12,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.WindowInsetsController
 import android.widget.CompoundButton
+import android.widget.Switch
 
 /**
  * Cores das telas do app (configurações, PIN, escolha de apps...).
@@ -167,6 +168,26 @@ object Theme {
         button.buttonTintList = ColorStateList(
             arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
             intArrayOf(p.accent, p.muted)
+        )
+    }
+
+    /**
+     * Interruptor com as cores do tema. No tema claro a trilha do Switch fica bem translúcida,
+     * então uma bolinha branca sobre ela parecia desligada: ali a bolinha ligada usa o destaque,
+     * e a desligada fica cinza para não sumir no fundo branco.
+     */
+    fun tintSwitch(sw: Switch, p: Palette = current) {
+        val checked = intArrayOf(android.R.attr.state_checked)
+        sw.thumbTintList = ColorStateList(
+            arrayOf(checked, intArrayOf()),
+            intArrayOf(
+                if (p.light) p.accent else Color.WHITE,
+                if (p.light) Palette.blend(p.surface, p.text, 0.3f) else Color.WHITE,
+            )
+        )
+        sw.trackTintList = ColorStateList(
+            arrayOf(checked, intArrayOf()),
+            intArrayOf(p.accent, Palette.withAlpha(p.muted, 110))
         )
     }
 }

@@ -378,14 +378,7 @@ class AdminActivity : ThemedActivity() {
             isChecked = checked
             isClickable = false
             isFocusable = false
-            thumbTintList = ColorStateList(
-                arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-                intArrayOf(Color.WHITE, if (palette.light) Palette.blend(Ui.TILE, Ui.TEXT, 0.3f) else Color.WHITE)
-            )
-            trackTintList = ColorStateList(
-                arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-                intArrayOf(Ui.ACCENT, Palette.withAlpha(Ui.MUTED, 110))
-            )
+            Theme.tintSwitch(this, palette)
         })
     }
 

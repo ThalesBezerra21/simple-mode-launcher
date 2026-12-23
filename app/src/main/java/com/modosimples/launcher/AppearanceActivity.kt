@@ -2,7 +2,6 @@ package com.modosimples.launcher
 
 import android.app.Activity
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.Typeface
@@ -186,15 +185,7 @@ class AppearanceActivity : ThemedActivity() {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
         background = Ui.rounded(this@AppearanceActivity, Ui.TILE, 16)
         setPadding(dp(16), dp(14), dp(16), dp(14))
-        // Desligado no tema claro: bolinha cinza, senão some no fundo branco.
-        thumbTintList = ColorStateList(
-            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-            intArrayOf(Color.WHITE, if (palette.light) Palette.blend(Ui.TILE, Ui.TEXT, 0.3f) else Color.WHITE)
-        )
-        trackTintList = ColorStateList(
-            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-            intArrayOf(Ui.ACCENT, Palette.withAlpha(Ui.MUTED, 110))
-        )
+        Theme.tintSwitch(this, palette)
         isChecked = prefs.lockScreenWallpaper
         setOnCheckedChangeListener { _, on ->
             prefs.lockScreenWallpaper = on
