@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Простой режим</string>
+    <string name="guard_label">Простой режим: защита</string>
+    <string name="guard_description">Пока включён простой режим, мгновенно закрывает экран недавних приложений и любое приложение, которого нет на простом экране. Содержимое экрана не считывается.</string>
+
+    <!-- Home -->
+    <string name="exit_hold_desc">Выйти из простого режима. Нажмите и удерживайте.</string>
+    <string name="exit_hold_toast">Нажмите и удерживайте, чтобы выйти из простого режима</string>
+    <string name="home_empty">Приложения не выбраны.\nНажмите на шестерёнку, чтобы настроить.</string>
+    <string name="settings_desc">Настройки простого режима</string>
+    <string name="settings">Настройки</string>
+    <string name="work">рабочее</string>
+    <string name="no_app_found">Приложения не найдены</string>
+    <string name="search_apps">Поиск приложений</string>
+    <string name="page_of">Страница %1$d из %2$d</string>
+    <string name="open">Открыть</string>
+    <string name="app_info">О приложении</string>
+    <string name="uninstall">Удалить</string>
+    <string name="remove_from_simple_screen">Убрать с простого экрана</string>
+    <string name="remove_from_simple_mode">Убрать из простого режима</string>
+    <string name="add_to_simple_mode">Добавить в простой режим</string>
+    <string name="removed_from_simple_mode">Убрано из простого режима</string>
+    <string name="added_to_simple_mode">Добавлено в простой режим</string>
+    <string name="cancel">Отмена</string>
+    <string name="could_not_open">Не удалось открыть</string>
+    <string name="could_not_open_app">Не удалось открыть приложение</string>
+    <string name="could_not_open_app_info">Не удалось открыть сведения о приложении</string>
+    <string name="work_paused">Рабочие приложения приостановлены</string>
+
+    <!-- Notification -->
+    <string name="normal_mode">Обычный режим</string>
+    <string name="simple_mode">Простой режим</string>
+    <string name="normal_mode_active">Обычный режим включён</string>
+    <string name="simple_mode_active">Простой режим включён</string>
+    <string name="tap_to_return">Нажмите, чтобы вернуться в простой режим</string>
+
+    <!-- App picker -->
+    <string name="picker_title">Приложения простого режима</string>
+    <string name="search_app">Найти приложение</string>
+    <string name="save">Сохранить</string>
+    <plurals name="picker_counter">
+        <item quantity="one">Выбрано: %d · для удобства чтения рекомендуется не больше 6</item>
+        <item quantity="few">Выбрано: %d · для удобства чтения рекомендуется не больше 6</item>
+        <item quantity="many">Выбрано: %d · для удобства чтения рекомендуется не больше 6</item>
+        <item quantity="other">Выбрано: %d · для удобства чтения рекомендуется не больше 6</item>
+    </plurals>
+
+    <!-- Appearance -->
+    <string name="appearance">Внешний вид</string>
+    <string name="theme">Тема приложения</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="theme_dark_sub">чёрная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_light_sub">белая</string>
+    <string name="theme_system">Системная</string>
+    <string name="theme_system_sub">как в телефоне</string>
+    <string name="theme_wallpaper">По фону</string>
+    <string name="theme_wallpaper_sub">его цвета</string>
+    <string name="background">Фон</string>
+    <string name="icon_size">Размер значков</string>
+    <string name="size_small">Маленькие</string>
+    <string name="size_small_sub">3 в ряд</string>
+    <string name="size_medium">Средние</string>
+    <string name="size_medium_sub">2 в ряд</string>
+    <string name="size_large">Крупные</string>
+    <string name="size_large_sub">Список</string>
+    <string name="tile_style">Стиль плиток</string>
+    <string name="style_colors">Цвета</string>
+    <string name="style_colors_sub">приложения</string>
+    <string name="style_glass">Стекло</string>
+    <string name="style_glass_sub">светлое</string>
+    <string name="style_dark">Тёмный</string>
+    <string name="style_dark_sub">неброский</string>
+    <string name="style_none">Нет</string>
+    <string name="icon_only">только значок</string>
+    <string name="icon_pack">Набор значков</string>
+    <string name="app_names">Названия приложений</string>
+    <string name="show">Показывать</string>
+    <string name="with_name">с названием</string>
+    <string name="hide">Скрыть</string>
+    <string name="order">Порядок</string>
+    <string name="arrange_order">Упорядочить приложения</string>
+    <string name="your_photo">Ваше фото</string>
+    <string name="choose_photo">Выбрать фото</string>
+    <string name="lock_screen_too">Использовать и на экране блокировки</string>
+    <string name="could_not_set_lock_screen">Не удалось изменить экран блокировки</string>
+    <string name="selected">выбрано</string>
+    <string name="system_default">Как в системе</string>
+    <string name="no_icon_packs">Наборы значков не установлены. Установите набор из магазина приложений (поиск: \"icon pack\"), и он появится здесь.</string>
+    <string name="could_not_open_gallery">Не удалось открыть галерею</string>
+    <string name="applying_photo">Применение фото…</string>
+    <string name="could_not_use_image">Не удалось использовать это изображение</string>
+
+    <!-- Wallpapers -->
+    <string name="wp_black">Чёрный</string>
+    <string name="wp_midnight">Полночь</string>
+    <string name="wp_ocean">Океан</string>
+    <string name="wp_amethyst">Аметист</string>
+    <string name="wp_sunset">Закат</string>
+    <string name="wp_forest">Лес</string>
+    <string name="wp_graphite">Графит</string>
+    <string name="wp_peach">Персик</string>
+    <string name="wp_lavender">Лаванда</string>
+    <string name="wp_mint">Мята</string>
+    <string name="wp_cotton_candy">Сахарная вата</string>
+    <string name="wp_aurora">Северное сияние</string>
+    <string name="wp_terracotta">Терракота</string>
+    <string name="wp_dunes">Дюны</string>
+
+    <!-- Order -->
+    <string name="app_order">Порядок приложений</string>
+    <string name="no_apps_yet">Приложения ещё не выбраны.</string>
+    <string name="order_hint">Меняйте позицию кнопками ▲ и ▼. Первое приложение отображается вверху экрана.</string>
+    <string name="done">Готово</string>
+    <string name="move_up">Переместить %1$s вверх</string>
+    <string name="move_down">Переместить %1$s вниз</string>
+
+    <!-- PIN -->
+    <string name="pin_create">Создайте PIN-код</string>
+    <string name="pin_enter">Введите PIN-код</string>
+    <string name="pin_create_hint">От 4 до 8 цифр. Он понадобится для выхода из простого режима.</string>
+    <string name="delete">Стереть</string>
+    <string name="pin_too_many">Слишком много попыток. Подождите %1$d с.</string>
+    <string name="pin_wrong">Неверный PIN-код</string>
+    <string name="pin_too_short">PIN-код должен содержать не менее 4 цифр</string>
+    <string name="pin_confirm">Подтвердите PIN-код</string>
+    <string name="pin_confirm_hint">Введите тот же PIN-код ещё раз</string>
+    <string name="pin_mismatch">PIN-коды не совпадают. Попробуйте ещё раз.</string>
+    <string name="pin_changed">PIN-код изменён</string>
+
+    <!-- Settings -->
+    <string name="exit_simple_mode">Выйти из простого режима</string>
+    <string name="activate_now">Включить простой режим</string>
+    <string name="simple_screen">Простой экран</string>
+    <string name="autolock">Снова включать простой режим при выключении экрана</string>
+    <string name="change_pin">Изменить PIN-код</string>
+    <string name="default_launcher">Лаунчер по умолчанию</string>
+    <string name="not_default_launcher">Кнопка «Домой» пока не открывает простой режим.</string>
+    <string name="full_lock">Полная блокировка</string>
+    <string name="full_lock_on">В простом режиме заблокированы панель уведомлений, экран недавних приложений и смена лаунчера; открыть можно только выбранные приложения (и приложение «Телефон»).</string>
+    <string name="disable_full_lock">Отключить полную блокировку</string>
+    <string name="full_lock_off">Без неё из простого режима можно выйти через панель уведомлений или недавние приложения.\n\nЧтобы включить её, подключите телефон к компьютеру и выполните команду (сначала нужно удалить аккаунты устройства, а затем добавить их снова):</string>
+    <string name="recents_protection">Защита недавних</string>
+    <string name="recents_protection_on">В простом режиме экран недавних приложений и любое приложение вне простого экрана закрываются мгновенно. Чтобы отключить защиту, выйдите из простого режима и выключите «%1$s» в разделе Настройки → Спец. возможности.</string>
+    <string name="recents_protection_off">Без полной блокировки экран недавних приложений (его рисует системный лаунчер со своим фоном) позволяет открывать другие приложения. Эта защита мгновенно закрывает этот экран в простом режиме.\n\nВ разделе «Спец. возможности» включите «%1$s». Если параметр неактивен, откройте Настройки → Приложения → %2$s → ⋮ → «Разрешить доступ к настройкам с ограниченным доступом» и попробуйте снова.</string>
+    <string name="enable_protection">Включить</string>
+    <string name="lock_legend">🔒 запрашивает PIN-код</string>
+    <string name="status_since">%1$s с %2$s</string>
+    <string name="today">СЕГОДНЯ</string>
+    <plurals name="exits_label" tools:ignore="ImpliedQuantity">
+        <item quantity="one">выход из простого режима</item>
+        <item quantity="few">выхода из простого режима</item>
+        <item quantity="many">выходов из простого режима</item>
+        <item quantity="other">выхода из простого режима</item>
+    </plurals>
+    <string name="usage_needs_p">Для времени использования нужен Android 9 или новее.</string>
+    <string name="usage_needs_access">Разрешите доступ к данным об использовании, чтобы видеть время в каждом режиме.</string>
+    <string name="allow_usage_access">Разрешить доступ</string>
+    <plurals name="stats_desc_exits">
+        <item quantity="one">Сегодня простой режим отключали %d раз.</item>
+        <item quantity="few">Сегодня простой режим отключали %d раза.</item>
+        <item quantity="many">Сегодня простой режим отключали %d раз.</item>
+        <item quantity="other">Сегодня простой режим отключали %d раза.</item>
+    </plurals>
+    <string name="stats_desc_no_access">Время использования недоступно: доступ к данным об использовании не разрешён.</string>
+    <string name="stats_desc_times">Время в простом режиме: %1$s. Время в обычном режиме: %2$s.</string>
+    <string name="usage_header">ВРЕМЯ ИСПОЛЬЗОВАНИЯ</string>
+    <string name="choose_one_app">Сначала выберите хотя бы одно приложение</string>
+    <string name="available_in_normal_mode">Доступно в обычном режиме</string>
+    <string name="this_app_list">Полный лаунчер</string>
+    <string name="this_launcher_app_list">Полный лаунчер</string>
+    <string name="on_exit_open">При выходе из простого режима открывать:</string>
+    <string name="disable_full_lock_q">Отключить полную блокировку?</string>
+    <string name="disable_full_lock_msg">Простой режим продолжит работать, но из него можно будет выйти через панель уведомлений. Чтобы включить блокировку снова, снова понадобится adb. Необходимо для удаления приложения.</string>
+    <string name="disable">Отключить</string>
+    <string name="font_labels">Шрифт названий приложений</string>
+    <string name="font_app">Шрифт приложения</string>
+    <string name="font_default">Стандартный</string>
+    <string name="font_legible">Удобный для чтения</string>
+    <string name="font_serif">Классический</string>
+    <string name="font_condensed">Узкий</string>
+    <string name="font_casual">Рукописный</string>
+    <string name="font_cursive">Курсив</string>
+    <string name="font_mono">Пишущая машинка</string>
+    <string name="security">Безопасность</string>
+    <string name="system">Система</string>
+    <string name="apps">Приложения</string>
+    <string name="on_exit_label">При выходе открывать</string>
+    <string name="yes">Да</string>
+    <string name="no">Нет</string>
+    <string name="state_on">Вкл.</string>
+    <string name="state_off">Выкл.</string>
+    <string name="close">Закрыть</string>
+    <string name="copy_command">Скопировать команду</string>
+    <string name="copied">Скопировано</string>
+</resources>

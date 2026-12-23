@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Einfacher Modus</string>
+    <string name="guard_label">Einfacher Modus: Schutz</string>
+    <string name="guard_description">Solange der einfache Modus aktiv ist, werden die Übersicht der letzten Apps und jede App, die nicht auf dem einfachen Bildschirm ist, sofort geschlossen. Der Bildschirminhalt wird nicht gelesen.</string>
+
+    <!-- Home -->
+    <string name="exit_hold_desc">Einfachen Modus verlassen. Gedrückt halten.</string>
+    <string name="exit_hold_toast">Gedrückt halten, um den einfachen Modus zu verlassen</string>
+    <string name="home_empty">Keine Apps ausgewählt.\nZum Einrichten auf das Zahnrad tippen.</string>
+    <string name="settings_desc">Einstellungen des einfachen Modus</string>
+    <string name="settings">Einstellungen</string>
+    <string name="work">Arbeit</string>
+    <string name="no_app_found">Keine Apps gefunden</string>
+    <string name="search_apps">Apps suchen</string>
+    <string name="page_of">Seite %1$d von %2$d</string>
+    <string name="open">Öffnen</string>
+    <string name="app_info">App-Info</string>
+    <string name="uninstall">Deinstallieren</string>
+    <string name="remove_from_simple_screen">Vom einfachen Bildschirm entfernen</string>
+    <string name="remove_from_simple_mode">Aus dem einfachen Modus entfernen</string>
+    <string name="add_to_simple_mode">Zum einfachen Modus hinzufügen</string>
+    <string name="removed_from_simple_mode">Aus dem einfachen Modus entfernt</string>
+    <string name="added_to_simple_mode">Zum einfachen Modus hinzugefügt</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="could_not_open">Konnte nicht geöffnet werden</string>
+    <string name="could_not_open_app">Die App konnte nicht geöffnet werden</string>
+    <string name="could_not_open_app_info">Die App-Info konnte nicht geöffnet werden</string>
+    <string name="work_paused">Arbeits-Apps sind pausiert</string>
+
+    <!-- Notification -->
+    <string name="normal_mode">Normaler Modus</string>
+    <string name="simple_mode">Einfacher Modus</string>
+    <string name="normal_mode_active">Normaler Modus aktiv</string>
+    <string name="simple_mode_active">Einfacher Modus aktiv</string>
+    <string name="tap_to_return">Tippen, um zum einfachen Modus zurückzukehren</string>
+
+    <!-- App picker -->
+    <string name="picker_title">Apps im einfachen Modus</string>
+    <string name="search_app">App suchen</string>
+    <string name="save">Speichern</string>
+    <plurals name="picker_counter">
+        <item quantity="one">%d ausgewählt · bis zu 6 empfohlen für gute Lesbarkeit</item>
+        <item quantity="other">%d ausgewählt · bis zu 6 empfohlen für gute Lesbarkeit</item>
+    </plurals>
+
+    <!-- Appearance -->
+    <string name="appearance">Darstellung</string>
+    <string name="theme">App-Design</string>
+    <string name="theme_dark">Dunkel</string>
+    <string name="theme_dark_sub">schwarz</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_light_sub">weiß</string>
+    <string name="theme_system">System</string>
+    <string name="theme_system_sub">wie das Handy</string>
+    <string name="theme_wallpaper">Hintergrund</string>
+    <string name="theme_wallpaper_sub">seine Farben</string>
+    <string name="background">Hintergrund</string>
+    <string name="icon_size">Symbolgröße</string>
+    <string name="size_small">Klein</string>
+    <string name="size_small_sub">3 pro Zeile</string>
+    <string name="size_medium">Mittel</string>
+    <string name="size_medium_sub">2 pro Zeile</string>
+    <string name="size_large">Groß</string>
+    <string name="size_large_sub">Liste</string>
+    <string name="tile_style">Kachelstil</string>
+    <string name="style_colors">Farben</string>
+    <string name="style_colors_sub">der App</string>
+    <string name="style_glass">Glas</string>
+    <string name="style_glass_sub">hell</string>
+    <string name="style_dark">Dunkel</string>
+    <string name="style_dark_sub">dezent</string>
+    <string name="style_none">Keiner</string>
+    <string name="icon_only">nur Symbol</string>
+    <string name="icon_pack">Symbolpaket</string>
+    <string name="app_names">App-Namen</string>
+    <string name="show">Anzeigen</string>
+    <string name="with_name">mit Name</string>
+    <string name="hide">Ausblenden</string>
+    <string name="order">Reihenfolge</string>
+    <string name="arrange_order">App-Reihenfolge festlegen</string>
+    <string name="your_photo">Dein Foto</string>
+    <string name="choose_photo">Foto auswählen</string>
+    <string name="lock_screen_too">Auch auf dem Sperrbildschirm verwenden</string>
+    <string name="could_not_set_lock_screen">Der Sperrbildschirm konnte nicht geändert werden</string>
+    <string name="selected">ausgewählt</string>
+    <string name="system_default">Systemstandard</string>
+    <string name="no_icon_packs">Keine Symbolpakete installiert. Installiere eines aus dem App-Store (suche nach \"icon pack\"), dann erscheint es hier.</string>
+    <string name="could_not_open_gallery">Die Galerie konnte nicht geöffnet werden</string>
+    <string name="applying_photo">Foto wird übernommen…</string>
+    <string name="could_not_use_image">Dieses Bild kann nicht verwendet werden</string>
+
+    <!-- Wallpapers -->
+    <string name="wp_black">Schwarz</string>
+    <string name="wp_midnight">Mitternacht</string>
+    <string name="wp_ocean">Ozean</string>
+    <string name="wp_amethyst">Amethyst</string>
+    <string name="wp_sunset">Sonnenuntergang</string>
+    <string name="wp_forest">Wald</string>
+    <string name="wp_graphite">Graphit</string>
+    <string name="wp_peach">Pfirsich</string>
+    <string name="wp_lavender">Lavendel</string>
+    <string name="wp_mint">Minze</string>
+    <string name="wp_cotton_candy">Zuckerwatte</string>
+    <string name="wp_aurora">Polarlicht</string>
+    <string name="wp_terracotta">Terrakotta</string>
+    <string name="wp_dunes">Dünen</string>
+
+    <!-- Order -->
+    <string name="app_order">App-Reihenfolge</string>
+    <string name="no_apps_yet">Noch keine Apps ausgewählt.</string>
+    <string name="order_hint">Mit ▲ und ▼ die Position ändern. Die erste erscheint oben auf dem Bildschirm.</string>
+    <string name="done">Fertig</string>
+    <string name="move_up">%1$s nach oben</string>
+    <string name="move_down">%1$s nach unten</string>
+
+    <!-- PIN -->
+    <string name="pin_create">PIN erstellen</string>
+    <string name="pin_enter">PIN eingeben</string>
+    <string name="pin_create_hint">4 bis 8 Ziffern. Sie wird zum Verlassen des einfachen Modus benötigt.</string>
+    <string name="delete">Löschen</string>
+    <string name="pin_too_many">Zu viele Versuche. Warte %1$d s.</string>
+    <string name="pin_wrong">Falsche PIN</string>
+    <string name="pin_too_short">Die PIN muss mindestens 4 Ziffern haben</string>
+    <string name="pin_confirm">PIN bestätigen</string>
+    <string name="pin_confirm_hint">Gib dieselbe PIN noch einmal ein</string>
+    <string name="pin_mismatch">Die PINs stimmen nicht überein. Versuche es erneut.</string>
+    <string name="pin_changed">PIN geändert</string>
+
+    <!-- Settings -->
+    <string name="exit_simple_mode">Einfachen Modus verlassen</string>
+    <string name="activate_now">Einfachen Modus einschalten</string>
+    <string name="simple_screen">Einfacher Bildschirm</string>
+    <string name="autolock">Einfachen Modus beim Ausschalten des Bildschirms wieder aktivieren</string>
+    <string name="change_pin">PIN ändern</string>
+    <string name="default_launcher">Standard-Launcher</string>
+    <string name="not_default_launcher">Die Startbildschirm-Taste öffnet den einfachen Modus noch nicht.</string>
+    <string name="full_lock">Vollständige Sperre</string>
+    <string name="full_lock_on">Im einfachen Modus sind die Benachrichtigungsleiste, die Übersicht der letzten Apps und der Launcher-Wechsel gesperrt; nur die ausgewählten Apps (und die Telefon-App) lassen sich öffnen.</string>
+    <string name="disable_full_lock">Vollständige Sperre ausschalten</string>
+    <string name="full_lock_off">Ohne sie kann man den einfachen Modus über die Benachrichtigungsleiste oder die letzten Apps verlassen.\n\nZum Einschalten das Handy mit einem Computer verbinden und Folgendes ausführen (vorher müssen die Konten des Geräts entfernt und danach wieder hinzugefügt werden):</string>
+    <string name="recents_protection">Schutz der letzten Apps</string>
+    <string name="recents_protection_on">Im einfachen Modus werden die Übersicht der letzten Apps und jede App außerhalb des einfachen Bildschirms sofort geschlossen. Zum Ausschalten den einfachen Modus verlassen und \"%1$s\" unter Einstellungen → Bedienungshilfen deaktivieren.</string>
+    <string name="recents_protection_off">Ohne vollständige Sperre lassen sich über die Übersicht der letzten Apps (vom System-Launcher mit dessen Hintergrund gezeichnet) andere Apps öffnen. Dieser Schutz schließt diese Übersicht im einfachen Modus sofort.\n\nAktiviere unter Bedienungshilfen \"%1$s\". Ist die Option ausgegraut, öffne Einstellungen → Apps → %2$s → ⋮ → \"Eingeschränkte Einstellungen zulassen\" und versuche es erneut.</string>
+    <string name="enable_protection">Einschalten</string>
+    <string name="lock_legend">🔒 fragt nach der PIN</string>
+    <string name="status_since">%1$s seit %2$s</string>
+    <string name="today">HEUTE</string>
+    <plurals name="exits_label">
+        <item quantity="one">Mal den einfachen Modus verlassen</item>
+        <item quantity="other">Mal den einfachen Modus verlassen</item>
+    </plurals>
+    <string name="usage_needs_p">Die Nutzungszeit erfordert Android 9 oder neuer.</string>
+    <string name="usage_needs_access">Erlaube den Zugriff auf Nutzungsdaten, um die Zeit in jedem Modus zu sehen.</string>
+    <string name="allow_usage_access">Zugriff erlauben</string>
+    <plurals name="stats_desc_exits">
+        <item quantity="one">Heute: Der einfache Modus wurde %d Mal ausgeschaltet.</item>
+        <item quantity="other">Heute: Der einfache Modus wurde %d Mal ausgeschaltet.</item>
+    </plurals>
+    <string name="stats_desc_no_access">Nutzungszeit nicht verfügbar: Der Zugriff auf Nutzungsdaten wurde nicht erlaubt.</string>
+    <string name="stats_desc_times">Nutzungszeit im einfachen Modus: %1$s. Nutzungszeit im normalen Modus: %2$s.</string>
+    <string name="usage_header">NUTZUNGSZEIT</string>
+    <string name="choose_one_app">Wähle zuerst mindestens eine App aus</string>
+    <string name="available_in_normal_mode">Im normalen Modus verfügbar</string>
+    <string name="this_app_list">Vollständiger Launcher</string>
+    <string name="this_launcher_app_list">Vollständiger Launcher</string>
+    <string name="on_exit_open">Beim Verlassen des einfachen Modus öffnen:</string>
+    <string name="disable_full_lock_q">Vollständige Sperre ausschalten?</string>
+    <string name="disable_full_lock_msg">Der einfache Modus funktioniert weiter, kann aber über die Benachrichtigungsleiste verlassen werden. Zum erneuten Einschalten ist wieder adb nötig. Erforderlich, um die App zu deinstallieren.</string>
+    <string name="disable">Ausschalten</string>
+    <string name="font_labels">Schrift der App-Namen</string>
+    <string name="font_app">App-Schrift</string>
+    <string name="font_default">Standard</string>
+    <string name="font_legible">Gut lesbar</string>
+    <string name="font_serif">Klassisch</string>
+    <string name="font_condensed">Schmal</string>
+    <string name="font_casual">Handschrift</string>
+    <string name="font_cursive">Schreibschrift</string>
+    <string name="font_mono">Schreibmaschine</string>
+    <string name="security">Sicherheit</string>
+    <string name="system">System</string>
+    <string name="apps">Apps</string>
+    <string name="on_exit_label">Beim Verlassen öffnen</string>
+    <string name="yes">Ja</string>
+    <string name="no">Nein</string>
+    <string name="state_on">An</string>
+    <string name="state_off">Aus</string>
+    <string name="close">Schließen</string>
+    <string name="copy_command">Befehl kopieren</string>
+    <string name="copied">Kopiert</string>
+</resources>

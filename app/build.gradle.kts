@@ -29,6 +29,12 @@ android {
         jvmTarget = "17"
     }
 
+    // Gera o locales_config a partir das pastas values-xx: no Android 13+ o app aparece
+    // em Configurações → Idioma do app, com todas as línguas que ele tem.
+    androidResources {
+        generateLocaleConfig = true
+    }
+
     // Tradução obrigatória: o build quebra se faltar uma string em alguma língua
     // ou se houver texto fixo (não vindo de strings.xml) em textos da interface.
     lint {

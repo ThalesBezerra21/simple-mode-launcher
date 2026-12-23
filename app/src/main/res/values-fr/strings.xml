@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Mode Simple</string>
+    <string name="guard_label">Mode Simple : protection</string>
+    <string name="guard_description">Tant que le mode simple est actif, ferme instantanément l\'écran des applis récentes et toute appli qui n\'est pas sur l\'écran simple. Le contenu de l\'écran n\'est pas lu.</string>
+
+    <!-- Home -->
+    <string name="exit_hold_desc">Quitter le mode simple. Appui long.</string>
+    <string name="exit_hold_toast">Appuyez longuement pour quitter le mode simple</string>
+    <string name="home_empty">Aucune appli sélectionnée.\nTouchez l\'engrenage pour configurer.</string>
+    <string name="settings_desc">Réglages du mode simple</string>
+    <string name="settings">Réglages</string>
+    <string name="work">travail</string>
+    <string name="no_app_found">Aucune appli trouvée</string>
+    <string name="search_apps">Rechercher des applis</string>
+    <string name="page_of">Page %1$d sur %2$d</string>
+    <string name="open">Ouvrir</string>
+    <string name="app_info">Infos sur l\'appli</string>
+    <string name="uninstall">Désinstaller</string>
+    <string name="remove_from_simple_screen">Retirer de l\'écran simple</string>
+    <string name="remove_from_simple_mode">Retirer du mode simple</string>
+    <string name="add_to_simple_mode">Ajouter au mode simple</string>
+    <string name="removed_from_simple_mode">Retirée du mode simple</string>
+    <string name="added_to_simple_mode">Ajoutée au mode simple</string>
+    <string name="cancel">Annuler</string>
+    <string name="could_not_open">Impossible d\'ouvrir</string>
+    <string name="could_not_open_app">Impossible d\'ouvrir l\'appli</string>
+    <string name="could_not_open_app_info">Impossible d\'ouvrir les infos de l\'appli</string>
+    <string name="work_paused">Les applis professionnelles sont en pause</string>
+
+    <!-- Notification -->
+    <string name="normal_mode">Mode normal</string>
+    <string name="simple_mode">Mode simple</string>
+    <string name="normal_mode_active">Mode normal actif</string>
+    <string name="simple_mode_active">Mode simple actif</string>
+    <string name="tap_to_return">Touchez pour revenir au mode simple</string>
+
+    <!-- App picker -->
+    <string name="picker_title">Applis du mode simple</string>
+    <string name="search_app">Rechercher une appli</string>
+    <string name="save">Enregistrer</string>
+    <plurals name="picker_counter">
+        <item quantity="one">%d sélectionnée · 6 maximum recommandé pour une bonne lisibilité</item>
+        <item quantity="many">%d sélectionnées · 6 maximum recommandé pour une bonne lisibilité</item>
+        <item quantity="other">%d sélectionnées · 6 maximum recommandé pour une bonne lisibilité</item>
+    </plurals>
+
+    <!-- Appearance -->
+    <string name="appearance">Apparence</string>
+    <string name="theme">Thème de l\'appli</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="theme_dark_sub">noir</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_light_sub">blanc</string>
+    <string name="theme_system">Système</string>
+    <string name="theme_system_sub">comme le téléphone</string>
+    <string name="theme_wallpaper">Fond</string>
+    <string name="theme_wallpaper_sub">ses couleurs</string>
+    <string name="background">Fond d\'écran</string>
+    <string name="icon_size">Taille des icônes</string>
+    <string name="size_small">Petite</string>
+    <string name="size_small_sub">3 par ligne</string>
+    <string name="size_medium">Moyenne</string>
+    <string name="size_medium_sub">2 par ligne</string>
+    <string name="size_large">Grande</string>
+    <string name="size_large_sub">Liste</string>
+    <string name="tile_style">Style des tuiles</string>
+    <string name="style_colors">Couleurs</string>
+    <string name="style_colors_sub">de l\'appli</string>
+    <string name="style_glass">Verre</string>
+    <string name="style_glass_sub">clair</string>
+    <string name="style_dark">Sombre</string>
+    <string name="style_dark_sub">discret</string>
+    <string name="style_none">Aucun</string>
+    <string name="icon_only">icône seule</string>
+    <string name="icon_pack">Pack d\'icônes</string>
+    <string name="app_names">Noms des applis</string>
+    <string name="show">Afficher</string>
+    <string name="with_name">avec le nom</string>
+    <string name="hide">Masquer</string>
+    <string name="order">Ordre</string>
+    <string name="arrange_order">Organiser l\'ordre des applis</string>
+    <string name="your_photo">Votre photo</string>
+    <string name="choose_photo">Choisir une photo</string>
+    <string name="lock_screen_too">Utiliser aussi sur l\'écran de verrouillage</string>
+    <string name="could_not_set_lock_screen">Impossible de modifier l\'écran de verrouillage</string>
+    <string name="selected">sélectionné</string>
+    <string name="system_default">Par défaut du système</string>
+    <string name="no_icon_packs">Aucun pack d\'icônes installé. Installez-en un depuis la boutique d\'applis (cherchez \"icon pack\") et il apparaîtra ici.</string>
+    <string name="could_not_open_gallery">Impossible d\'ouvrir la galerie</string>
+    <string name="applying_photo">Application de la photo…</string>
+    <string name="could_not_use_image">Impossible d\'utiliser cette image</string>
+
+    <!-- Wallpapers -->
+    <string name="wp_black">Noir</string>
+    <string name="wp_midnight">Minuit</string>
+    <string name="wp_ocean">Océan</string>
+    <string name="wp_amethyst">Améthyste</string>
+    <string name="wp_sunset">Coucher de soleil</string>
+    <string name="wp_forest">Forêt</string>
+    <string name="wp_graphite">Graphite</string>
+    <string name="wp_peach">Pêche</string>
+    <string name="wp_lavender">Lavande</string>
+    <string name="wp_mint">Menthe</string>
+    <string name="wp_cotton_candy">Barbe à papa</string>
+    <string name="wp_aurora">Aurore</string>
+    <string name="wp_terracotta">Terre cuite</string>
+    <string name="wp_dunes">Dunes</string>
+
+    <!-- Order -->
+    <string name="app_order">Ordre des applis</string>
+    <string name="no_apps_yet">Aucune appli sélectionnée pour l\'instant.</string>
+    <string name="order_hint">Utilisez ▲ et ▼ pour changer la position. La première apparaît en haut de l\'écran.</string>
+    <string name="done">OK</string>
+    <string name="move_up">Monter %1$s</string>
+    <string name="move_down">Descendre %1$s</string>
+
+    <!-- PIN -->
+    <string name="pin_create">Créez un code PIN</string>
+    <string name="pin_enter">Saisissez le code PIN</string>
+    <string name="pin_create_hint">De 4 à 8 chiffres. Il sera demandé pour quitter le mode simple.</string>
+    <string name="delete">Effacer</string>
+    <string name="pin_too_many">Trop de tentatives. Patientez %1$d s.</string>
+    <string name="pin_wrong">Code PIN incorrect</string>
+    <string name="pin_too_short">Le code PIN doit comporter au moins 4 chiffres</string>
+    <string name="pin_confirm">Confirmez le code PIN</string>
+    <string name="pin_confirm_hint">Saisissez à nouveau le même code PIN</string>
+    <string name="pin_mismatch">Les codes PIN ne correspondent pas. Réessayez.</string>
+    <string name="pin_changed">Code PIN modifié</string>
+
+    <!-- Settings -->
+    <string name="exit_simple_mode">Quitter le mode simple</string>
+    <string name="activate_now">Activer le mode simple</string>
+    <string name="simple_screen">Écran simple</string>
+    <string name="autolock">Réactiver le mode simple quand l\'écran s\'éteint</string>
+    <string name="change_pin">Changer le code PIN</string>
+    <string name="default_launcher">Lanceur par défaut</string>
+    <string name="not_default_launcher">Le bouton Accueil n\'ouvre pas encore le mode simple.</string>
+    <string name="full_lock">Verrouillage total</string>
+    <string name="full_lock_on">En mode simple, le volet des notifications, l\'écran des applis récentes et le changement de lanceur sont bloqués ; seules les applis choisies (et l\'appli Téléphone) peuvent être ouvertes.</string>
+    <string name="disable_full_lock">Désactiver le verrouillage total</string>
+    <string name="full_lock_off">Sans lui, on peut quitter le mode simple par le volet des notifications ou les applis récentes.\n\nPour l\'activer, branchez le téléphone à un ordinateur et exécutez (il faut d\'abord supprimer les comptes de l\'appareil, puis les rajouter ensuite) :</string>
+    <string name="recents_protection">Protection des récents</string>
+    <string name="recents_protection_on">En mode simple, l\'écran des applis récentes et toute appli hors de l\'écran simple se ferment instantanément. Pour la désactiver, quittez le mode simple et désactivez \"%1$s\" dans Paramètres → Accessibilité.</string>
+    <string name="recents_protection_off">Sans le verrouillage total, l\'écran des applis récentes (dessiné par le lanceur du système, avec son fond d\'écran) permet d\'ouvrir d\'autres applis. Cette protection ferme cet écran instantanément en mode simple.\n\nDans Accessibilité, activez \"%1$s\". Si l\'option est grisée, ouvrez Paramètres → Applications → %2$s → ⋮ → \"Autoriser les paramètres restreints\" et réessayez.</string>
+    <string name="enable_protection">Activer</string>
+    <string name="lock_legend">🔒 demande le code PIN</string>
+    <string name="status_since">%1$s depuis %2$s</string>
+    <string name="today">AUJOURD\'HUI</string>
+    <plurals name="exits_label" tools:ignore="ImpliedQuantity">
+        <item quantity="one">sortie du mode simple</item>
+        <item quantity="many">sorties du mode simple</item>
+        <item quantity="other">sorties du mode simple</item>
+    </plurals>
+    <string name="usage_needs_p">Le temps d\'utilisation nécessite Android 9 ou une version plus récente.</string>
+    <string name="usage_needs_access">Autorisez l\'accès aux données d\'utilisation pour voir le temps passé dans chaque mode.</string>
+    <string name="allow_usage_access">Autoriser l\'accès</string>
+    <plurals name="stats_desc_exits">
+        <item quantity="one">Aujourd\'hui : le mode simple a été désactivé %d fois.</item>
+        <item quantity="many">Aujourd\'hui : le mode simple a été désactivé %d fois.</item>
+        <item quantity="other">Aujourd\'hui : le mode simple a été désactivé %d fois.</item>
+    </plurals>
+    <string name="stats_desc_no_access">Temps d\'utilisation indisponible : l\'accès aux données d\'utilisation n\'a pas été autorisé.</string>
+    <string name="stats_desc_times">Temps d\'utilisation en mode simple : %1$s. Temps d\'utilisation en mode normal : %2$s.</string>
+    <string name="usage_header">TEMPS D\'UTILISATION</string>
+    <string name="choose_one_app">Choisissez d\'abord au moins une appli</string>
+    <string name="available_in_normal_mode">Disponible en mode normal</string>
+    <string name="this_app_list">Lanceur complet</string>
+    <string name="this_launcher_app_list">Lanceur complet</string>
+    <string name="on_exit_open">En quittant le mode simple, ouvrir :</string>
+    <string name="disable_full_lock_q">Désactiver le verrouillage total ?</string>
+    <string name="disable_full_lock_msg">Le mode simple continuera de fonctionner, mais il sera possible d\'en sortir par le volet des notifications. Pour le réactiver, il faudra de nouveau adb. Nécessaire pour désinstaller l\'appli.</string>
+    <string name="disable">Désactiver</string>
+    <string name="font_labels">Police des noms d\'applis</string>
+    <string name="font_app">Police de l\'appli</string>
+    <string name="font_default">Standard</string>
+    <string name="font_legible">Facile à lire</string>
+    <string name="font_serif">Classique</string>
+    <string name="font_condensed">Étroite</string>
+    <string name="font_casual">Manuscrite</string>
+    <string name="font_cursive">Cursive</string>
+    <string name="font_mono">Machine à écrire</string>
+    <string name="security">Sécurité</string>
+    <string name="system">Système</string>
+    <string name="apps">Applis</string>
+    <string name="on_exit_label">En sortant, ouvrir</string>
+    <string name="yes">Oui</string>
+    <string name="no">Non</string>
+    <string name="state_on">Activé</string>
+    <string name="state_off">Désactivé</string>
+    <string name="close">Fermer</string>
+    <string name="copy_command">Copier la commande</string>
+    <string name="copied">Copié</string>
+</resources>

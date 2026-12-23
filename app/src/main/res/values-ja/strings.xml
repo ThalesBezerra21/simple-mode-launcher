@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">シンプルモード</string>
+    <string name="guard_label">シンプルモード：保護</string>
+    <string name="guard_description">シンプルモードがオンの間、最近使ったアプリの画面と、シンプル画面にないアプリをすぐに閉じます。画面の内容は読み取りません。</string>
+
+    <!-- Home -->
+    <string name="exit_hold_desc">シンプルモードを終了します。長押ししてください。</string>
+    <string name="exit_hold_toast">長押しでシンプルモードを終了</string>
+    <string name="home_empty">アプリが選択されていません。\n歯車をタップして設定してください。</string>
+    <string name="settings_desc">シンプルモードの設定</string>
+    <string name="settings">設定</string>
+    <string name="work">仕事用</string>
+    <string name="no_app_found">アプリが見つかりません</string>
+    <string name="search_apps">アプリを検索</string>
+    <string name="page_of">%1$d / %2$d ページ</string>
+    <string name="open">開く</string>
+    <string name="app_info">アプリ情報</string>
+    <string name="uninstall">アンインストール</string>
+    <string name="remove_from_simple_screen">シンプル画面から削除</string>
+    <string name="remove_from_simple_mode">シンプルモードから削除</string>
+    <string name="add_to_simple_mode">シンプルモードに追加</string>
+    <string name="removed_from_simple_mode">シンプルモードから削除しました</string>
+    <string name="added_to_simple_mode">シンプルモードに追加しました</string>
+    <string name="cancel">キャンセル</string>
+    <string name="could_not_open">開けませんでした</string>
+    <string name="could_not_open_app">アプリを開けませんでした</string>
+    <string name="could_not_open_app_info">アプリ情報を開けませんでした</string>
+    <string name="work_paused">仕事用アプリは一時停止中です</string>
+
+    <!-- Notification -->
+    <string name="normal_mode">通常モード</string>
+    <string name="simple_mode">シンプルモード</string>
+    <string name="normal_mode_active">通常モードがオンです</string>
+    <string name="simple_mode_active">シンプルモードがオンです</string>
+    <string name="tap_to_return">タップしてシンプルモードに戻る</string>
+
+    <!-- App picker -->
+    <string name="picker_title">シンプルモードのアプリ</string>
+    <string name="search_app">アプリを検索</string>
+    <string name="save">保存</string>
+    <plurals name="picker_counter">
+        <item quantity="other">%d 個選択中 · 見やすさのため 6 個までがおすすめです</item>
+    </plurals>
+
+    <!-- Appearance -->
+    <string name="appearance">表示</string>
+    <string name="theme">アプリのテーマ</string>
+    <string name="theme_dark">ダーク</string>
+    <string name="theme_dark_sub">黒</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_light_sub">白</string>
+    <string name="theme_system">システム</string>
+    <string name="theme_system_sub">端末と同じ</string>
+    <string name="theme_wallpaper">背景</string>
+    <string name="theme_wallpaper_sub">背景の色</string>
+    <string name="background">背景</string>
+    <string name="icon_size">アイコンのサイズ</string>
+    <string name="size_small">小</string>
+    <string name="size_small_sub">1 行に 3 個</string>
+    <string name="size_medium">中</string>
+    <string name="size_medium_sub">1 行に 2 個</string>
+    <string name="size_large">大</string>
+    <string name="size_large_sub">リスト</string>
+    <string name="tile_style">タイルのスタイル</string>
+    <string name="style_colors">カラー</string>
+    <string name="style_colors_sub">アプリの色</string>
+    <string name="style_glass">ガラス</string>
+    <string name="style_glass_sub">明るめ</string>
+    <string name="style_dark">ダーク</string>
+    <string name="style_dark_sub">控えめ</string>
+    <string name="style_none">なし</string>
+    <string name="icon_only">アイコンのみ</string>
+    <string name="icon_pack">アイコンパック</string>
+    <string name="app_names">アプリ名</string>
+    <string name="show">表示</string>
+    <string name="with_name">名前あり</string>
+    <string name="hide">非表示</string>
+    <string name="order">並び順</string>
+    <string name="arrange_order">アプリの並び順を変更</string>
+    <string name="your_photo">あなたの写真</string>
+    <string name="choose_photo">写真を選ぶ</string>
+    <string name="lock_screen_too">ロック画面にも使用</string>
+    <string name="could_not_set_lock_screen">ロック画面を変更できませんでした</string>
+    <string name="selected">選択中</string>
+    <string name="system_default">システムのデフォルト</string>
+    <string name="no_icon_packs">アイコンパックがインストールされていません。アプリストアからインストールすると（\"icon pack\" で検索）、ここに表示されます。</string>
+    <string name="could_not_open_gallery">ギャラリーを開けませんでした</string>
+    <string name="applying_photo">写真を適用しています…</string>
+    <string name="could_not_use_image">この画像は使用できません</string>
+
+    <!-- Wallpapers -->
+    <string name="wp_black">ブラック</string>
+    <string name="wp_midnight">ミッドナイト</string>
+    <string name="wp_ocean">オーシャン</string>
+    <string name="wp_amethyst">アメジスト</string>
+    <string name="wp_sunset">サンセット</string>
+    <string name="wp_forest">フォレスト</string>
+    <string name="wp_graphite">グラファイト</string>
+    <string name="wp_peach">ピーチ</string>
+    <string name="wp_lavender">ラベンダー</string>
+    <string name="wp_mint">ミント</string>
+    <string name="wp_cotton_candy">わたあめ</string>
+    <string name="wp_aurora">オーロラ</string>
+    <string name="wp_terracotta">テラコッタ</string>
+    <string name="wp_dunes">砂丘</string>
+
+    <!-- Order -->
+    <string name="app_order">アプリの並び順</string>
+    <string name="no_apps_yet">まだアプリが選択されていません。</string>
+    <string name="order_hint">▲ と ▼ で位置を変更します。最初のアプリが画面の一番上に表示されます。</string>
+    <string name="done">完了</string>
+    <string name="move_up">%1$s を上へ移動</string>
+    <string name="move_down">%1$s を下へ移動</string>
+
+    <!-- PIN -->
+    <string name="pin_create">PIN を作成</string>
+    <string name="pin_enter">PIN を入力</string>
+    <string name="pin_create_hint">4〜8 桁の数字。シンプルモードを終了するときに必要です。</string>
+    <string name="delete">削除</string>
+    <string name="pin_too_many">試行回数が多すぎます。%1$d 秒お待ちください。</string>
+    <string name="pin_wrong">PIN が違います</string>
+    <string name="pin_too_short">PIN は 4 桁以上にしてください</string>
+    <string name="pin_confirm">PIN の確認</string>
+    <string name="pin_confirm_hint">同じ PIN をもう一度入力してください</string>
+    <string name="pin_mismatch">PIN が一致しません。もう一度お試しください。</string>
+    <string name="pin_changed">PIN を変更しました</string>
+
+    <!-- Settings -->
+    <string name="exit_simple_mode">シンプルモードを終了</string>
+    <string name="activate_now">シンプルモードをオンにする</string>
+    <string name="simple_screen">シンプル画面</string>
+    <string name="autolock">画面オフ時にシンプルモードに戻す</string>
+    <string name="change_pin">PIN を変更</string>
+    <string name="default_launcher">デフォルトのランチャー</string>
+    <string name="not_default_launcher">ホームボタンではまだシンプルモードが開きません。</string>
+    <string name="full_lock">完全ロック</string>
+    <string name="full_lock_on">シンプルモードでは、通知シェード、最近使ったアプリの画面、ランチャーの切り替えがブロックされ、選んだアプリ（と電話アプリ）だけを開けます。</string>
+    <string name="disable_full_lock">完全ロックをオフにする</string>
+    <string name="full_lock_off">これがないと、通知シェードや最近使ったアプリからシンプルモードを抜けられてしまいます。\n\nオンにするには、スマートフォンをパソコンに接続して次のコマンドを実行してください（先に端末のアカウントを削除し、後で追加し直す必要があります）：</string>
+    <string name="recents_protection">最近使ったアプリの保護</string>
+    <string name="recents_protection_on">シンプルモードでは、最近使ったアプリの画面とシンプル画面にないアプリがすぐに閉じられます。オフにするには、シンプルモードを終了し、設定 → ユーザー補助 で「%1$s」をオフにしてください。</string>
+    <string name="recents_protection_off">完全ロックがないと、最近使ったアプリの画面（システムのランチャーが壁紙付きで表示）から他のアプリを開けてしまいます。この保護は、シンプルモード中にその画面をすぐに閉じます。\n\nユーザー補助で「%1$s」をオンにしてください。オプションがグレー表示の場合は、設定 → アプリ → %2$s → ⋮ →「制限付き設定を許可」を開いてから、もう一度お試しください。</string>
+    <string name="enable_protection">オンにする</string>
+    <string name="lock_legend">🔒 は PIN が必要</string>
+    <string name="status_since">%2$s から%1$s</string>
+    <string name="today">今日</string>
+    <plurals name="exits_label">
+        <item quantity="other">回シンプルモードを終了</item>
+    </plurals>
+    <string name="usage_needs_p">使用時間を表示するには Android 9 以降が必要です。</string>
+    <string name="usage_needs_access">使用状況へのアクセスを許可すると、各モードで過ごした時間を確認できます。</string>
+    <string name="allow_usage_access">アクセスを許可</string>
+    <plurals name="stats_desc_exits">
+        <item quantity="other">今日：シンプルモードは %d 回オフにされました。</item>
+    </plurals>
+    <string name="stats_desc_no_access">使用時間を表示できません：使用状況データへのアクセスが許可されていません。</string>
+    <string name="stats_desc_times">シンプルモードの使用時間：%1$s。通常モードの使用時間：%2$s。</string>
+    <string name="usage_header">使用時間</string>
+    <string name="choose_one_app">先にアプリを 1 つ以上選んでください</string>
+    <string name="available_in_normal_mode">通常モードで利用可能</string>
+    <string name="this_app_list">フルランチャー</string>
+    <string name="this_launcher_app_list">フルランチャー</string>
+    <string name="on_exit_open">シンプルモード終了時に開く：</string>
+    <string name="disable_full_lock_q">完全ロックをオフにしますか？</string>
+    <string name="disable_full_lock_msg">シンプルモードは引き続き動作しますが、通知シェードから抜けられるようになります。再びオンにするには、もう一度 adb が必要です。アプリをアンインストールするには必要です。</string>
+    <string name="disable">オフにする</string>
+    <string name="font_labels">アプリ名のフォント</string>
+    <string name="font_app">アプリのフォント</string>
+    <string name="font_default">標準</string>
+    <string name="font_legible">読みやすい</string>
+    <string name="font_serif">クラシック</string>
+    <string name="font_condensed">細め</string>
+    <string name="font_casual">手書き風</string>
+    <string name="font_cursive">筆記体</string>
+    <string name="font_mono">タイプライター</string>
+    <string name="security">セキュリティ</string>
+    <string name="system">システム</string>
+    <string name="apps">アプリ</string>
+    <string name="on_exit_label">終了時に開く</string>
+    <string name="yes">はい</string>
+    <string name="no">いいえ</string>
+    <string name="state_on">オン</string>
+    <string name="state_off">オフ</string>
+    <string name="close">閉じる</string>
+    <string name="copy_command">コマンドをコピー</string>
+    <string name="copied">コピーしました</string>
+</resources>

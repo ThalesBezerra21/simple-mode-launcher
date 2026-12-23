@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">सरल मोड</string>
+    <string name="guard_label">सरल मोड: सुरक्षा</string>
+    <string name="guard_description">सरल मोड चालू रहने पर, हाल के ऐप की स्क्रीन और सरल स्क्रीन पर न दिखने वाले किसी भी ऐप को तुरंत बंद कर देता है। यह स्क्रीन की सामग्री नहीं पढ़ता।</string>
+
+    <!-- Home -->
+    <string name="exit_hold_desc">सरल मोड से बाहर निकलें। दबाकर रखें।</string>
+    <string name="exit_hold_toast">सरल मोड से बाहर निकलने के लिए दबाकर रखें</string>
+    <string name="home_empty">कोई ऐप नहीं चुना गया।\nसेट अप करने के लिए गियर पर टैप करें।</string>
+    <string name="settings_desc">सरल मोड की सेटिंग</string>
+    <string name="settings">सेटिंग</string>
+    <string name="work">ऑफ़िस</string>
+    <string name="no_app_found">कोई ऐप नहीं मिला</string>
+    <string name="search_apps">ऐप खोजें</string>
+    <string name="page_of">पेज %1$d / %2$d</string>
+    <string name="open">खोलें</string>
+    <string name="app_info">ऐप की जानकारी</string>
+    <string name="uninstall">अनइंस्टॉल करें</string>
+    <string name="remove_from_simple_screen">सरल स्क्रीन से हटाएं</string>
+    <string name="remove_from_simple_mode">सरल मोड से हटाएं</string>
+    <string name="add_to_simple_mode">सरल मोड में जोड़ें</string>
+    <string name="removed_from_simple_mode">सरल मोड से हटाया गया</string>
+    <string name="added_to_simple_mode">सरल मोड में जोड़ा गया</string>
+    <string name="cancel">रद्द करें</string>
+    <string name="could_not_open">खोला नहीं जा सका</string>
+    <string name="could_not_open_app">ऐप नहीं खोला जा सका</string>
+    <string name="could_not_open_app_info">ऐप की जानकारी नहीं खोली जा सकी</string>
+    <string name="work_paused">ऑफ़िस के ऐप रोके गए हैं</string>
+
+    <!-- Notification -->
+    <string name="normal_mode">सामान्य मोड</string>
+    <string name="simple_mode">सरल मोड</string>
+    <string name="normal_mode_active">सामान्य मोड चालू है</string>
+    <string name="simple_mode_active">सरल मोड चालू है</string>
+    <string name="tap_to_return">सरल मोड पर लौटने के लिए टैप करें</string>
+
+    <!-- App picker -->
+    <string name="picker_title">सरल मोड के ऐप</string>
+    <string name="search_app">ऐप खोजें</string>
+    <string name="save">सेव करें</string>
+    <plurals name="picker_counter">
+        <item quantity="one">%d चुना गया · आसानी से पढ़ने के लिए 6 तक का सुझाव है</item>
+        <item quantity="other">%d चुने गए · आसानी से पढ़ने के लिए 6 तक का सुझाव है</item>
+    </plurals>
+
+    <!-- Appearance -->
+    <string name="appearance">दिखावट</string>
+    <string name="theme">ऐप की थीम</string>
+    <string name="theme_dark">गहरी</string>
+    <string name="theme_dark_sub">काली</string>
+    <string name="theme_light">हल्की</string>
+    <string name="theme_light_sub">सफ़ेद</string>
+    <string name="theme_system">सिस्टम</string>
+    <string name="theme_system_sub">फ़ोन जैसी</string>
+    <string name="theme_wallpaper">बैकग्राउंड</string>
+    <string name="theme_wallpaper_sub">उसके रंग</string>
+    <string name="background">बैकग्राउंड</string>
+    <string name="icon_size">आइकॉन का आकार</string>
+    <string name="size_small">छोटा</string>
+    <string name="size_small_sub">हर पंक्ति में 3</string>
+    <string name="size_medium">मध्यम</string>
+    <string name="size_medium_sub">हर पंक्ति में 2</string>
+    <string name="size_large">बड़ा</string>
+    <string name="size_large_sub">सूची</string>
+    <string name="tile_style">टाइल की शैली</string>
+    <string name="style_colors">रंगीन</string>
+    <string name="style_colors_sub">ऐप के रंग</string>
+    <string name="style_glass">कांच</string>
+    <string name="style_glass_sub">हल्का</string>
+    <string name="style_dark">गहरा</string>
+    <string name="style_dark_sub">हल्का-फुल्का</string>
+    <string name="style_none">कोई नहीं</string>
+    <string name="icon_only">सिर्फ़ आइकॉन</string>
+    <string name="icon_pack">आइकॉन पैक</string>
+    <string name="app_names">ऐप के नाम</string>
+    <string name="show">दिखाएं</string>
+    <string name="with_name">नाम के साथ</string>
+    <string name="hide">छिपाएं</string>
+    <string name="order">क्रम</string>
+    <string name="arrange_order">ऐप का क्रम बदलें</string>
+    <string name="your_photo">आपकी फ़ोटो</string>
+    <string name="choose_photo">फ़ोटो चुनें</string>
+    <string name="lock_screen_too">लॉक स्क्रीन पर भी इस्तेमाल करें</string>
+    <string name="could_not_set_lock_screen">लॉक स्क्रीन नहीं बदली जा सकी</string>
+    <string name="selected">चुना गया</string>
+    <string name="system_default">सिस्टम डिफ़ॉल्ट</string>
+    <string name="no_icon_packs">कोई आइकॉन पैक इंस्टॉल नहीं है। ऐप स्टोर से एक इंस्टॉल करें (\"icon pack\" खोजें), वह यहां दिखेगा।</string>
+    <string name="could_not_open_gallery">गैलरी नहीं खोली जा सकी</string>
+    <string name="applying_photo">फ़ोटो लगाई जा रही है…</string>
+    <string name="could_not_use_image">यह इमेज इस्तेमाल नहीं की जा सकी</string>
+
+    <!-- Wallpapers -->
+    <string name="wp_black">काला</string>
+    <string name="wp_midnight">आधी रात</string>
+    <string name="wp_ocean">समुद्र</string>
+    <string name="wp_amethyst">नीलम</string>
+    <string name="wp_sunset">सूर्यास्त</string>
+    <string name="wp_forest">जंगल</string>
+    <string name="wp_graphite">ग्रेफ़ाइट</string>
+    <string name="wp_peach">आड़ू</string>
+    <string name="wp_lavender">लैवेंडर</string>
+    <string name="wp_mint">पुदीना</string>
+    <string name="wp_cotton_candy">बुढ़िया के बाल</string>
+    <string name="wp_aurora">ध्रुवीय ज्योति</string>
+    <string name="wp_terracotta">टेराकोटा</string>
+    <string name="wp_dunes">टीले</string>
+
+    <!-- Order -->
+    <string name="app_order">ऐप का क्रम</string>
+    <string name="no_apps_yet">अभी तक कोई ऐप नहीं चुना गया।</string>
+    <string name="order_hint">जगह बदलने के लिए ▲ और ▼ का इस्तेमाल करें। पहला ऐप स्क्रीन पर सबसे ऊपर दिखता है।</string>
+    <string name="done">हो गया</string>
+    <string name="move_up">%1$s को ऊपर ले जाएं</string>
+    <string name="move_down">%1$s को नीचे ले जाएं</string>
+
+    <!-- PIN -->
+    <string name="pin_create">पिन बनाएं</string>
+    <string name="pin_enter">पिन डालें</string>
+    <string name="pin_create_hint">4 से 8 अंक। सरल मोड से बाहर निकलने के लिए इसकी ज़रूरत होगी।</string>
+    <string name="delete">मिटाएं</string>
+    <string name="pin_too_many">बहुत ज़्यादा कोशिशें। %1$d सेकंड रुकें।</string>
+    <string name="pin_wrong">गलत पिन</string>
+    <string name="pin_too_short">पिन में कम से कम 4 अंक होने चाहिए</string>
+    <string name="pin_confirm">पिन की पुष्टि करें</string>
+    <string name="pin_confirm_hint">वही पिन फिर से डालें</string>
+    <string name="pin_mismatch">पिन मेल नहीं खाते। फिर से कोशिश करें।</string>
+    <string name="pin_changed">पिन बदल गया</string>
+
+    <!-- Settings -->
+    <string name="exit_simple_mode">सरल मोड से बाहर निकलें</string>
+    <string name="activate_now">सरल मोड चालू करें</string>
+    <string name="simple_screen">सरल स्क्रीन</string>
+    <string name="autolock">स्क्रीन बंद होने पर सरल मोड फिर से चालू करें</string>
+    <string name="change_pin">पिन बदलें</string>
+    <string name="default_launcher">डिफ़ॉल्ट लॉन्चर</string>
+    <string name="not_default_launcher">होम बटन अभी सरल मोड नहीं खोलता।</string>
+    <string name="full_lock">पूरा लॉक</string>
+    <string name="full_lock_on">सरल मोड में सूचना पैनल, हाल के ऐप की स्क्रीन और लॉन्चर बदलना बंद रहता है; सिर्फ़ चुने गए ऐप (और फ़ोन ऐप) खोले जा सकते हैं।</string>
+    <string name="disable_full_lock">पूरा लॉक बंद करें</string>
+    <string name="full_lock_off">इसके बिना, कोई भी सूचना पैनल या हाल के ऐप से सरल मोड से बाहर निकल सकता है।\n\nइसे चालू करने के लिए, फ़ोन को कंप्यूटर से जोड़ें और यह चलाएं (पहले डिवाइस के खाते हटाने होंगे और बाद में फिर से जोड़ने होंगे):</string>
+    <string name="recents_protection">हाल के ऐप की सुरक्षा</string>
+    <string name="recents_protection_on">सरल मोड में, हाल के ऐप की स्क्रीन और सरल स्क्रीन से बाहर का कोई भी ऐप तुरंत बंद हो जाता है। इसे बंद करने के लिए, सरल मोड से बाहर निकलें और सेटिंग → सुलभता में \"%1$s\" बंद करें।</string>
+    <string name="recents_protection_off">पूरे लॉक के बिना, हाल के ऐप की स्क्रीन (जिसे सिस्टम लॉन्चर अपने वॉलपेपर के साथ दिखाता है) से दूसरे ऐप खोले जा सकते हैं। यह सुरक्षा सरल मोड में उस स्क्रीन को तुरंत बंद कर देती है।\n\nसुलभता में \"%1$s\" चालू करें। अगर विकल्प धूसर है, तो सेटिंग → ऐप → %2$s → ⋮ → \"प्रतिबंधित सेटिंग की अनुमति दें\" खोलें और फिर से कोशिश करें।</string>
+    <string name="enable_protection">चालू करें</string>
+    <string name="lock_legend">🔒 पिन मांगता है</string>
+    <string name="status_since">%2$s से %1$s</string>
+    <string name="today">आज</string>
+    <plurals name="exits_label" tools:ignore="ImpliedQuantity">
+        <item quantity="one">बार सरल मोड से बाहर</item>
+        <item quantity="other">बार सरल मोड से बाहर</item>
+    </plurals>
+    <string name="usage_needs_p">इस्तेमाल का समय देखने के लिए Android 9 या उसके बाद का वर्शन चाहिए।</string>
+    <string name="usage_needs_access">हर मोड में बिताया गया समय देखने के लिए, इस्तेमाल के डेटा का ऐक्सेस दें।</string>
+    <string name="allow_usage_access">ऐक्सेस दें</string>
+    <plurals name="stats_desc_exits">
+        <item quantity="one">आज: सरल मोड %d बार बंद किया गया।</item>
+        <item quantity="other">आज: सरल मोड %d बार बंद किया गया।</item>
+    </plurals>
+    <string name="stats_desc_no_access">इस्तेमाल का समय उपलब्ध नहीं है: इस्तेमाल के डेटा का ऐक्सेस नहीं दिया गया है।</string>
+    <string name="stats_desc_times">सरल मोड में इस्तेमाल का समय: %1$s। सामान्य मोड में इस्तेमाल का समय: %2$s।</string>
+    <string name="usage_header">इस्तेमाल का समय</string>
+    <string name="choose_one_app">पहले कम से कम एक ऐप चुनें</string>
+    <string name="available_in_normal_mode">सामान्य मोड में उपलब्ध</string>
+    <string name="this_app_list">पूरा लॉन्चर</string>
+    <string name="this_launcher_app_list">पूरा लॉन्चर</string>
+    <string name="on_exit_open">सरल मोड से बाहर निकलने पर खोलें:</string>
+    <string name="disable_full_lock_q">पूरा लॉक बंद करें?</string>
+    <string name="disable_full_lock_msg">सरल मोड काम करता रहेगा, लेकिन सूचना पैनल से उससे बाहर निकला जा सकेगा। इसे फिर से चालू करने के लिए दोबारा adb की ज़रूरत होगी। ऐप को अनइंस्टॉल करने के लिए ज़रूरी है।</string>
+    <string name="disable">बंद करें</string>
+    <string name="font_labels">ऐप के नामों का फ़ॉन्ट</string>
+    <string name="font_app">ऐप का फ़ॉन्ट</string>
+    <string name="font_default">सामान्य</string>
+    <string name="font_legible">पढ़ने में आसान</string>
+    <string name="font_serif">क्लासिक</string>
+    <string name="font_condensed">पतला</string>
+    <string name="font_casual">हाथ से लिखा</string>
+    <string name="font_cursive">कर्सिव</string>
+    <string name="font_mono">टाइपराइटर</string>
+    <string name="security">सुरक्षा</string>
+    <string name="system">सिस्टम</string>
+    <string name="apps">ऐप</string>
+    <string name="on_exit_label">बाहर निकलने पर खोलें</string>
+    <string name="yes">हां</string>
+    <string name="no">नहीं</string>
+    <string name="state_on">चालू</string>
+    <string name="state_off">बंद</string>
+    <string name="close">बंद करें</string>
+    <string name="copy_command">कमांड कॉपी करें</string>
+    <string name="copied">कॉपी हो गया</string>
+</resources>

@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mode Sederhana</string>
+    <string name="guard_label">Mode Sederhana: perlindungan</string>
+    <string name="guard_description">Selama mode sederhana aktif, layar aplikasi terbaru dan aplikasi apa pun yang tidak ada di layar sederhana akan langsung ditutup. Isi layar tidak dibaca.</string>
+
+    <!-- Home -->
+    <string name="exit_hold_desc">Keluar dari mode sederhana. Sentuh lama.</string>
+    <string name="exit_hold_toast">Sentuh lama untuk keluar dari mode sederhana</string>
+    <string name="home_empty">Belum ada aplikasi yang dipilih.\nKetuk ikon roda gigi untuk mengatur.</string>
+    <string name="settings_desc">Setelan mode sederhana</string>
+    <string name="settings">Setelan</string>
+    <string name="work">kerja</string>
+    <string name="no_app_found">Aplikasi tidak ditemukan</string>
+    <string name="search_apps">Cari aplikasi</string>
+    <string name="page_of">Halaman %1$d dari %2$d</string>
+    <string name="open">Buka</string>
+    <string name="app_info">Info aplikasi</string>
+    <string name="uninstall">Copot pemasangan</string>
+    <string name="remove_from_simple_screen">Hapus dari layar sederhana</string>
+    <string name="remove_from_simple_mode">Hapus dari mode sederhana</string>
+    <string name="add_to_simple_mode">Tambahkan ke mode sederhana</string>
+    <string name="removed_from_simple_mode">Dihapus dari mode sederhana</string>
+    <string name="added_to_simple_mode">Ditambahkan ke mode sederhana</string>
+    <string name="cancel">Batal</string>
+    <string name="could_not_open">Tidak dapat dibuka</string>
+    <string name="could_not_open_app">Tidak dapat membuka aplikasi</string>
+    <string name="could_not_open_app_info">Tidak dapat membuka info aplikasi</string>
+    <string name="work_paused">Aplikasi kerja dijeda</string>
+
+    <!-- Notification -->
+    <string name="normal_mode">Mode normal</string>
+    <string name="simple_mode">Mode sederhana</string>
+    <string name="normal_mode_active">Mode normal aktif</string>
+    <string name="simple_mode_active">Mode sederhana aktif</string>
+    <string name="tap_to_return">Ketuk untuk kembali ke mode sederhana</string>
+
+    <!-- App picker -->
+    <string name="picker_title">Aplikasi mode sederhana</string>
+    <string name="search_app">Cari aplikasi</string>
+    <string name="save">Simpan</string>
+    <plurals name="picker_counter">
+        <item quantity="other">%d dipilih · disarankan maksimal 6 agar mudah dibaca</item>
+    </plurals>
+
+    <!-- Appearance -->
+    <string name="appearance">Tampilan</string>
+    <string name="theme">Tema aplikasi</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="theme_dark_sub">hitam</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_light_sub">putih</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_system_sub">ikuti ponsel</string>
+    <string name="theme_wallpaper">Latar</string>
+    <string name="theme_wallpaper_sub">warnanya</string>
+    <string name="background">Latar belakang</string>
+    <string name="icon_size">Ukuran ikon</string>
+    <string name="size_small">Kecil</string>
+    <string name="size_small_sub">3 per baris</string>
+    <string name="size_medium">Sedang</string>
+    <string name="size_medium_sub">2 per baris</string>
+    <string name="size_large">Besar</string>
+    <string name="size_large_sub">Daftar</string>
+    <string name="tile_style">Gaya kotak</string>
+    <string name="style_colors">Warna</string>
+    <string name="style_colors_sub">dari aplikasi</string>
+    <string name="style_glass">Kaca</string>
+    <string name="style_glass_sub">terang</string>
+    <string name="style_dark">Gelap</string>
+    <string name="style_dark_sub">halus</string>
+    <string name="style_none">Tidak ada</string>
+    <string name="icon_only">hanya ikon</string>
+    <string name="icon_pack">Paket ikon</string>
+    <string name="app_names">Nama aplikasi</string>
+    <string name="show">Tampilkan</string>
+    <string name="with_name">dengan nama</string>
+    <string name="hide">Sembunyikan</string>
+    <string name="order">Urutan</string>
+    <string name="arrange_order">Atur urutan aplikasi</string>
+    <string name="your_photo">Foto Anda</string>
+    <string name="choose_photo">Pilih foto</string>
+    <string name="lock_screen_too">Gunakan juga di layar kunci</string>
+    <string name="could_not_set_lock_screen">Tidak dapat mengubah layar kunci</string>
+    <string name="selected">dipilih</string>
+    <string name="system_default">Default sistem</string>
+    <string name="no_icon_packs">Belum ada paket ikon yang terpasang. Pasang salah satunya dari toko aplikasi (cari \"icon pack\"), lalu akan muncul di sini.</string>
+    <string name="could_not_open_gallery">Tidak dapat membuka galeri</string>
+    <string name="applying_photo">Menerapkan foto…</string>
+    <string name="could_not_use_image">Tidak dapat menggunakan gambar ini</string>
+
+    <!-- Wallpapers -->
+    <string name="wp_black">Hitam</string>
+    <string name="wp_midnight">Tengah malam</string>
+    <string name="wp_ocean">Samudra</string>
+    <string name="wp_amethyst">Kecubung</string>
+    <string name="wp_sunset">Senja</string>
+    <string name="wp_forest">Hutan</string>
+    <string name="wp_graphite">Grafit</string>
+    <string name="wp_peach">Persik</string>
+    <string name="wp_lavender">Lavender</string>
+    <string name="wp_mint">Mint</string>
+    <string name="wp_cotton_candy">Gulali</string>
+    <string name="wp_aurora">Aurora</string>
+    <string name="wp_terracotta">Terakota</string>
+    <string name="wp_dunes">Bukit pasir</string>
+
+    <!-- Order -->
+    <string name="app_order">Urutan aplikasi</string>
+    <string name="no_apps_yet">Belum ada aplikasi yang dipilih.</string>
+    <string name="order_hint">Gunakan ▲ dan ▼ untuk mengubah posisi. Yang pertama muncul di bagian atas layar.</string>
+    <string name="done">Selesai</string>
+    <string name="move_up">Pindahkan %1$s ke atas</string>
+    <string name="move_down">Pindahkan %1$s ke bawah</string>
+
+    <!-- PIN -->
+    <string name="pin_create">Buat PIN</string>
+    <string name="pin_enter">Masukkan PIN</string>
+    <string name="pin_create_hint">4 sampai 8 angka. PIN diperlukan untuk keluar dari mode sederhana.</string>
+    <string name="delete">Hapus</string>
+    <string name="pin_too_many">Terlalu banyak percobaan. Tunggu %1$d dtk.</string>
+    <string name="pin_wrong">PIN salah</string>
+    <string name="pin_too_short">PIN harus terdiri dari minimal 4 angka</string>
+    <string name="pin_confirm">Konfirmasi PIN</string>
+    <string name="pin_confirm_hint">Masukkan PIN yang sama sekali lagi</string>
+    <string name="pin_mismatch">PIN tidak cocok. Coba lagi.</string>
+    <string name="pin_changed">PIN diubah</string>
+
+    <!-- Settings -->
+    <string name="exit_simple_mode">Keluar dari mode sederhana</string>
+    <string name="activate_now">Aktifkan mode sederhana</string>
+    <string name="simple_screen">Layar sederhana</string>
+    <string name="autolock">Aktifkan lagi mode sederhana saat layar mati</string>
+    <string name="change_pin">Ubah PIN</string>
+    <string name="default_launcher">Peluncur default</string>
+    <string name="not_default_launcher">Tombol Beranda belum membuka mode sederhana.</string>
+    <string name="full_lock">Kunci penuh</string>
+    <string name="full_lock_on">Di mode sederhana, panel notifikasi, layar aplikasi terbaru, dan penggantian peluncur diblokir; hanya aplikasi pilihan (dan aplikasi Telepon) yang dapat dibuka.</string>
+    <string name="disable_full_lock">Nonaktifkan kunci penuh</string>
+    <string name="full_lock_off">Tanpa ini, seseorang dapat keluar dari mode sederhana melalui panel notifikasi atau aplikasi terbaru.\n\nUntuk mengaktifkannya, hubungkan ponsel ke komputer lalu jalankan (Anda perlu menghapus akun perangkat terlebih dahulu dan menambahkannya kembali setelahnya):</string>
+    <string name="recents_protection">Perlindungan aplikasi terbaru</string>
+    <string name="recents_protection_on">Di mode sederhana, layar aplikasi terbaru dan aplikasi apa pun di luar layar sederhana langsung ditutup. Untuk menonaktifkannya, keluar dari mode sederhana lalu nonaktifkan \"%1$s\" di Setelan → Aksesibilitas.</string>
+    <string name="recents_protection_off">Tanpa kunci penuh, layar aplikasi terbaru (digambar oleh peluncur sistem, dengan wallpapernya) memungkinkan aplikasi lain dibuka. Perlindungan ini langsung menutup layar tersebut di mode sederhana.\n\nDi Aksesibilitas, aktifkan \"%1$s\". Jika opsinya berwarna abu-abu, buka Setelan → Aplikasi → %2$s → ⋮ → \"Izinkan setelan terbatas\" lalu coba lagi.</string>
+    <string name="enable_protection">Aktifkan</string>
+    <string name="lock_legend">🔒 meminta PIN</string>
+    <string name="status_since">%1$s sejak %2$s</string>
+    <string name="today">HARI INI</string>
+    <plurals name="exits_label">
+        <item quantity="other">kali keluar dari mode sederhana</item>
+    </plurals>
+    <string name="usage_needs_p">Waktu penggunaan memerlukan Android 9 atau yang lebih baru.</string>
+    <string name="usage_needs_access">Izinkan akses data penggunaan untuk melihat waktu yang dihabiskan di setiap mode.</string>
+    <string name="allow_usage_access">Izinkan akses</string>
+    <plurals name="stats_desc_exits">
+        <item quantity="other">Hari ini: mode sederhana dinonaktifkan %d kali.</item>
+    </plurals>
+    <string name="stats_desc_no_access">Waktu penggunaan tidak tersedia: akses ke data penggunaan belum diizinkan.</string>
+    <string name="stats_desc_times">Waktu penggunaan di mode sederhana: %1$s. Waktu penggunaan di mode normal: %2$s.</string>
+    <string name="usage_header">WAKTU PENGGUNAAN</string>
+    <string name="choose_one_app">Pilih minimal satu aplikasi terlebih dahulu</string>
+    <string name="available_in_normal_mode">Tersedia di mode normal</string>
+    <string name="this_app_list">Peluncur lengkap</string>
+    <string name="this_launcher_app_list">Peluncur lengkap</string>
+    <string name="on_exit_open">Saat keluar dari mode sederhana, buka:</string>
+    <string name="disable_full_lock_q">Nonaktifkan kunci penuh?</string>
+    <string name="disable_full_lock_msg">Mode sederhana akan tetap berjalan, tetapi dapat ditinggalkan melalui panel notifikasi. Untuk mengaktifkannya lagi, Anda memerlukan adb lagi. Diperlukan untuk mencopot pemasangan aplikasi.</string>
+    <string name="disable">Nonaktifkan</string>
+    <string name="font_labels">Font nama aplikasi</string>
+    <string name="font_app">Font aplikasi</string>
+    <string name="font_default">Standar</string>
+    <string name="font_legible">Mudah dibaca</string>
+    <string name="font_serif">Klasik</string>
+    <string name="font_condensed">Ramping</string>
+    <string name="font_casual">Tulisan tangan</string>
+    <string name="font_cursive">Kursif</string>
+    <string name="font_mono">Mesin tik</string>
+    <string name="security">Keamanan</string>
+    <string name="system">Sistem</string>
+    <string name="apps">Aplikasi</string>
+    <string name="on_exit_label">Saat keluar, buka</string>
+    <string name="yes">Ya</string>
+    <string name="no">Tidak</string>
+    <string name="state_on">Aktif</string>
+    <string name="state_off">Nonaktif</string>
+    <string name="close">Tutup</string>
+    <string name="copy_command">Salin perintah</string>
+    <string name="copied">Disalin</string>
+</resources>

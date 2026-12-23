@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">简易模式</string>
+    <string name="guard_label">简易模式：保护</string>
+    <string name="guard_description">简易模式开启时，立即关闭最近应用界面以及任何不在简易屏幕上的应用。不会读取屏幕内容。</string>
+
+    <!-- Home -->
+    <string name="exit_hold_desc">退出简易模式。请长按。</string>
+    <string name="exit_hold_toast">长按以退出简易模式</string>
+    <string name="home_empty">尚未选择应用。\n点按齿轮进行设置。</string>
+    <string name="settings_desc">简易模式设置</string>
+    <string name="settings">设置</string>
+    <string name="work">工作</string>
+    <string name="no_app_found">未找到应用</string>
+    <string name="search_apps">搜索应用</string>
+    <string name="page_of">第 %1$d 页，共 %2$d 页</string>
+    <string name="open">打开</string>
+    <string name="app_info">应用信息</string>
+    <string name="uninstall">卸载</string>
+    <string name="remove_from_simple_screen">从简易屏幕移除</string>
+    <string name="remove_from_simple_mode">从简易模式移除</string>
+    <string name="add_to_simple_mode">添加到简易模式</string>
+    <string name="removed_from_simple_mode">已从简易模式移除</string>
+    <string name="added_to_simple_mode">已添加到简易模式</string>
+    <string name="cancel">取消</string>
+    <string name="could_not_open">无法打开</string>
+    <string name="could_not_open_app">无法打开该应用</string>
+    <string name="could_not_open_app_info">无法打开应用信息</string>
+    <string name="work_paused">工作应用已暂停</string>
+
+    <!-- Notification -->
+    <string name="normal_mode">普通模式</string>
+    <string name="simple_mode">简易模式</string>
+    <string name="normal_mode_active">普通模式已开启</string>
+    <string name="simple_mode_active">简易模式已开启</string>
+    <string name="tap_to_return">点按返回简易模式</string>
+
+    <!-- App picker -->
+    <string name="picker_title">简易模式应用</string>
+    <string name="search_app">搜索应用</string>
+    <string name="save">保存</string>
+    <plurals name="picker_counter">
+        <item quantity="other">已选 %d 个 · 建议不超过 6 个，便于阅读</item>
+    </plurals>
+
+    <!-- Appearance -->
+    <string name="appearance">外观</string>
+    <string name="theme">应用主题</string>
+    <string name="theme_dark">深色</string>
+    <string name="theme_dark_sub">黑色</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_light_sub">白色</string>
+    <string name="theme_system">系统</string>
+    <string name="theme_system_sub">跟随手机</string>
+    <string name="theme_wallpaper">背景</string>
+    <string name="theme_wallpaper_sub">取其颜色</string>
+    <string name="background">背景</string>
+    <string name="icon_size">图标大小</string>
+    <string name="size_small">小</string>
+    <string name="size_small_sub">每行 3 个</string>
+    <string name="size_medium">中</string>
+    <string name="size_medium_sub">每行 2 个</string>
+    <string name="size_large">大</string>
+    <string name="size_large_sub">列表</string>
+    <string name="tile_style">磁贴样式</string>
+    <string name="style_colors">彩色</string>
+    <string name="style_colors_sub">取自应用</string>
+    <string name="style_glass">玻璃</string>
+    <string name="style_glass_sub">浅色</string>
+    <string name="style_dark">深色</string>
+    <string name="style_dark_sub">低调</string>
+    <string name="style_none">无</string>
+    <string name="icon_only">仅图标</string>
+    <string name="icon_pack">图标包</string>
+    <string name="app_names">应用名称</string>
+    <string name="show">显示</string>
+    <string name="with_name">带名称</string>
+    <string name="hide">隐藏</string>
+    <string name="order">顺序</string>
+    <string name="arrange_order">调整应用顺序</string>
+    <string name="your_photo">你的照片</string>
+    <string name="choose_photo">选择照片</string>
+    <string name="lock_screen_too">同时用于锁屏</string>
+    <string name="could_not_set_lock_screen">无法更改锁屏</string>
+    <string name="selected">已选择</string>
+    <string name="system_default">系统默认</string>
+    <string name="no_icon_packs">未安装图标包。请从应用商店安装一个（搜索“icon pack”），它就会显示在这里。</string>
+    <string name="could_not_open_gallery">无法打开图库</string>
+    <string name="applying_photo">正在应用照片…</string>
+    <string name="could_not_use_image">无法使用此图片</string>
+
+    <!-- Wallpapers -->
+    <string name="wp_black">黑色</string>
+    <string name="wp_midnight">午夜</string>
+    <string name="wp_ocean">海洋</string>
+    <string name="wp_amethyst">紫水晶</string>
+    <string name="wp_sunset">日落</string>
+    <string name="wp_forest">森林</string>
+    <string name="wp_graphite">石墨</string>
+    <string name="wp_peach">蜜桃</string>
+    <string name="wp_lavender">薰衣草</string>
+    <string name="wp_mint">薄荷</string>
+    <string name="wp_cotton_candy">棉花糖</string>
+    <string name="wp_aurora">极光</string>
+    <string name="wp_terracotta">陶土</string>
+    <string name="wp_dunes">沙丘</string>
+
+    <!-- Order -->
+    <string name="app_order">应用顺序</string>
+    <string name="no_apps_yet">尚未选择任何应用。</string>
+    <string name="order_hint">使用 ▲ 和 ▼ 调整位置。第一个显示在屏幕顶部。</string>
+    <string name="done">完成</string>
+    <string name="move_up">上移 %1$s</string>
+    <string name="move_down">下移 %1$s</string>
+
+    <!-- PIN -->
+    <string name="pin_create">创建 PIN 码</string>
+    <string name="pin_enter">输入 PIN 码</string>
+    <string name="pin_create_hint">4 到 8 位数字。退出简易模式时需要输入。</string>
+    <string name="delete">删除</string>
+    <string name="pin_too_many">尝试次数过多。请等待 %1$d 秒。</string>
+    <string name="pin_wrong">PIN 码错误</string>
+    <string name="pin_too_short">PIN 码至少需要 4 位数字</string>
+    <string name="pin_confirm">确认 PIN 码</string>
+    <string name="pin_confirm_hint">再次输入相同的 PIN 码</string>
+    <string name="pin_mismatch">两次输入的 PIN 码不一致。请重试。</string>
+    <string name="pin_changed">PIN 码已更改</string>
+
+    <!-- Settings -->
+    <string name="exit_simple_mode">退出简易模式</string>
+    <string name="activate_now">开启简易模式</string>
+    <string name="simple_screen">简易屏幕</string>
+    <string name="autolock">屏幕关闭时重新开启简易模式</string>
+    <string name="change_pin">更改 PIN 码</string>
+    <string name="default_launcher">默认启动器</string>
+    <string name="not_default_launcher">主屏幕按钮目前还不会打开简易模式。</string>
+    <string name="full_lock">完全锁定</string>
+    <string name="full_lock_on">在简易模式下，通知栏、最近应用界面和切换启动器均被阻止；只能打开所选应用（以及电话应用）。</string>
+    <string name="disable_full_lock">关闭完全锁定</string>
+    <string name="full_lock_off">没有它，就可以通过通知栏或最近应用退出简易模式。\n\n如需开启，请将手机连接到电脑并运行以下命令（需要先移除设备上的帐号，之后再重新添加）：</string>
+    <string name="recents_protection">最近应用保护</string>
+    <string name="recents_protection_on">在简易模式下，最近应用界面以及简易屏幕之外的任何应用都会立即关闭。如需关闭，请退出简易模式，并在“设置 → 无障碍”中停用“%1$s”。</string>
+    <string name="recents_protection_off">未开启完全锁定时，最近应用界面（由系统启动器绘制，带有其壁纸）可用于打开其他应用。此保护会在简易模式下立即关闭该界面。\n\n请在“无障碍”中开启“%1$s”。如果该选项呈灰色，请打开“设置 → 应用 → %2$s → ⋮ → 允许受限设置”，然后重试。</string>
+    <string name="enable_protection">开启</string>
+    <string name="lock_legend">🔒 需要输入 PIN 码</string>
+    <string name="status_since">%1$s，自 %2$s 起</string>
+    <string name="today">今天</string>
+    <plurals name="exits_label">
+        <item quantity="other">次退出简易模式</item>
+    </plurals>
+    <string name="usage_needs_p">使用时长需要 Android 9 或更高版本。</string>
+    <string name="usage_needs_access">允许访问使用情况数据，即可查看在每种模式下花费的时间。</string>
+    <string name="allow_usage_access">允许访问</string>
+    <plurals name="stats_desc_exits">
+        <item quantity="other">今天：简易模式被关闭了 %d 次。</item>
+    </plurals>
+    <string name="stats_desc_no_access">使用时长不可用：未允许访问使用情况数据。</string>
+    <string name="stats_desc_times">简易模式使用时长：%1$s。普通模式使用时长：%2$s。</string>
+    <string name="usage_header">使用时长</string>
+    <string name="choose_one_app">请先至少选择一个应用</string>
+    <string name="available_in_normal_mode">在普通模式下可用</string>
+    <string name="this_app_list">完整启动器</string>
+    <string name="this_launcher_app_list">完整启动器</string>
+    <string name="on_exit_open">退出简易模式时打开：</string>
+    <string name="disable_full_lock_q">要关闭完全锁定吗？</string>
+    <string name="disable_full_lock_msg">简易模式仍会继续运行，但可以通过通知栏退出。如需重新开启，需要再次使用 adb。卸载本应用前必须关闭。</string>
+    <string name="disable">关闭</string>
+    <string name="font_labels">应用名称字体</string>
+    <string name="font_app">应用字体</string>
+    <string name="font_default">标准</string>
+    <string name="font_legible">易读</string>
+    <string name="font_serif">经典</string>
+    <string name="font_condensed">窄体</string>
+    <string name="font_casual">手写</string>
+    <string name="font_cursive">花体</string>
+    <string name="font_mono">打字机</string>
+    <string name="security">安全</string>
+    <string name="system">系统</string>
+    <string name="apps">应用</string>
+    <string name="on_exit_label">退出时打开</string>
+    <string name="yes">是</string>
+    <string name="no">否</string>
+    <string name="state_on">开启</string>
+    <string name="state_off">关闭</string>
+    <string name="close">关闭</string>
+    <string name="copy_command">复制命令</string>
+    <string name="copied">已复制</string>
+</resources>
