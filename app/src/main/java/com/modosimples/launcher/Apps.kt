@@ -90,6 +90,8 @@ object Apps {
         // Perfil de trabalho pausado: pede para reativar (o launcher padrão pode fazer isso).
         if (app.isWork && um.isQuietModeEnabled(app.user)) {
             try {
+                // requestQuietModeEnabled só existe a partir do Android 9 (API 28).
+                if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.P) error("API < 28")
                 um.requestQuietModeEnabled(false, app.user)
             } catch (_: Exception) {
                 Toast.makeText(ctx, ctx.getString(R.string.work_paused), Toast.LENGTH_LONG).show()

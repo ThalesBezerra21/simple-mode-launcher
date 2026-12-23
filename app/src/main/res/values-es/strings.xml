@@ -38,6 +38,7 @@
     <string name="save">Guardar</string>
     <plurals name="picker_counter">
         <item quantity="one">%d seleccionada · se recomiendan hasta 6 para que se lea bien</item>
+        <item quantity="many">%d seleccionadas · se recomiendan hasta 6 para que se lea bien</item>
         <item quantity="other">%d seleccionadas · se recomiendan hasta 6 para que se lea bien</item>
     </plurals>
 
@@ -140,6 +141,7 @@
     <string name="today">HOY</string>
     <plurals name="exits_label">
         <item quantity="one">salida del modo sencillo</item>
+        <item quantity="many">salidas del modo sencillo</item>
         <item quantity="other">salidas del modo sencillo</item>
     </plurals>
     <string name="usage_needs_p">El tiempo de uso requiere Android 9 o posterior.</string>
@@ -147,6 +149,7 @@
     <string name="allow_usage_access">Permitir acceso</string>
     <plurals name="stats_desc_exits">
         <item quantity="one">Hoy: el modo sencillo se desactivó %d vez.</item>
+        <item quantity="many">Hoy: el modo sencillo se desactivó %d veces.</item>
         <item quantity="other">Hoy: el modo sencillo se desactivó %d veces.</item>
     </plurals>
     <string name="stats_desc_no_access">Tiempo de uso no disponible: falta permitir el acceso a los datos de uso.</string>

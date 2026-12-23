@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Modo Simples</string>
     <string name="guard_label">Modo Simples: proteção</string>
     <string name="guard_description">Com o modo simples ativo, fecha na hora a tela de apps recentes e qualquer app que não esteja na tela simples. Não lê o conteúdo da tela.</string>
@@ -38,6 +38,7 @@
     <string name="save">Salvar</string>
     <plurals name="picker_counter">
         <item quantity="one">%d selecionado · recomendado até 6 para ficar bem legível</item>
+        <item quantity="many">%d selecionados · recomendado até 6 para ficar bem legível</item>
         <item quantity="other">%d selecionados · recomendado até 6 para ficar bem legível</item>
     </plurals>
 
@@ -138,8 +139,9 @@
     <string name="lock_legend">🔒 pede o PIN</string>
     <string name="status_since">%1$s desde %2$s</string>
     <string name="today">HOJE</string>
-    <plurals name="exits_label">
+    <plurals name="exits_label" tools:ignore="ImpliedQuantity">
         <item quantity="one">saída do modo simples</item>
+        <item quantity="many">saídas do modo simples</item>
         <item quantity="other">saídas do modo simples</item>
     </plurals>
     <string name="usage_needs_p">O tempo de uso precisa do Android 9 ou mais recente.</string>
@@ -147,6 +149,7 @@
     <string name="allow_usage_access">Permitir acesso</string>
     <plurals name="stats_desc_exits">
         <item quantity="one">Hoje: o modo simples foi desativado %d vez.</item>
+        <item quantity="many">Hoje: o modo simples foi desativado %d vezes.</item>
         <item quantity="other">Hoje: o modo simples foi desativado %d vezes.</item>
     </plurals>
     <string name="stats_desc_no_access">Tempo de uso indisponível: falta permitir o acesso aos dados de uso.</string>
