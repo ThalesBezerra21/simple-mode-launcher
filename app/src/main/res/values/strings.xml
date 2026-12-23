@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Modo Simples</string>
+    <string name="guard_label">Modo Simples: proteção</string>
+    <string name="guard_description">Com o modo simples ativo, fecha na hora a tela de apps recentes e qualquer app que não esteja na tela simples. Não lê o conteúdo da tela.</string>
 </resources>

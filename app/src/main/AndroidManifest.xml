@@ -100,6 +100,20 @@
                 android:value="Detecta o desligamento da tela para reativar o modo simples do launcher" />
         </service>
 
+        <!-- Proteção sem bloqueio total: fecha os recentes e apps não permitidos no modo simples -->
+        <service
+            android:name=".GuardService"
+            android:exported="true"
+            android:label="@string/guard_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/guard_service" />
+        </service>
+
         <!-- Depois de uma atualização, restaura o app como tela inicial (com bloqueio total) -->
         <receiver
             android:name=".UpdateReceiver"

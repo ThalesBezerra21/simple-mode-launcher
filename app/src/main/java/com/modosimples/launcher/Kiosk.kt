@@ -42,6 +42,9 @@ object Kiosk {
     /** Telas do sistema liberadas por um instante (seletor de foto, desinstalar, informações). */
     private val extraPackages = linkedSetOf<String>()
 
+    /** Pacotes liberados por um instante (também usados pela [GuardService]). */
+    val externalPackages: Set<String> get() = extraPackages
+
     private fun applyPackages(ctx: Context, prefs: Prefs) {
         val packages = linkedSetOf(ctx.packageName)
         // Só apps do perfil pessoal: o perfil de trabalho tem administrador próprio.
@@ -57,13 +60,12 @@ object Kiosk {
      * (ex.: o seletor de imagens ou o desinstalador). Desfeito por [clearExternal].
      */
     fun allowExternal(ctx: Context, prefs: Prefs, intent: Intent) {
-        if (!isOwner(ctx)) return
         val pm = ctx.packageManager
         val found = pm.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
             .map { it.activityInfo.packageName }
         if (found.isEmpty()) pm.resolveActivity(intent, 0)?.activityInfo?.packageName?.let { extraPackages += it }
         extraPackages += found
-        applyPackages(ctx, prefs)
+        if (isOwner(ctx)) applyPackages(ctx, prefs)
     }
 
     /** Volta a permitir só os apps escolhidos. */

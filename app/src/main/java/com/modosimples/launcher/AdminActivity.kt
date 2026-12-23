@@ -76,6 +76,7 @@ class AdminActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        Kiosk.clearExternal(this, prefs)
         build()
         handler.postDelayed(refreshStats, 30_000)
     }
@@ -205,6 +206,26 @@ class AdminActivity : Activity() {
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
                     ).apply { topMargin = dp(10) }
                 })
+
+            section("Proteção dos apps recentes")
+            if (GuardService.isEnabled(this)) {
+                content.addView(Ui.text(this,
+                    "✓ Ativa. No modo simples, a tela de apps recentes e qualquer app fora da tela simples " +
+                        "fecham na hora. Para desligar, saia do modo simples e desative \"${getString(R.string.guard_label)}\" " +
+                        "em Configurações → Acessibilidade.",
+                    16f, Ui.MUTED))
+            } else {
+                content.addView(Ui.text(this,
+                    "Sem o bloqueio total, a tela de apps recentes (do launcher do sistema, com o papel de parede dele) " +
+                        "deixa abrir outros apps. Esta proteção fecha essa tela na hora no modo simples.\n\n" +
+                        "Em Acessibilidade, ative \"${getString(R.string.guard_label)}\". Se a opção estiver " +
+                        "cinza, abra Configurações → Apps → Modo Simples → ⋮ → \"Permitir configurações restritas\" " +
+                        "e tente de novo.",
+                    16f, Ui.MUTED))
+                content.addView(Ui.button(this, "Ativar proteção", Ui.ACCENT) {
+                    protectedAction { openOutside(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                }.withLock())
+            }
         }
 
         if (locked && !pinOk) {
@@ -368,7 +389,14 @@ class AdminActivity : Activity() {
         if (Kiosk.isActive(this)) {
             Toast.makeText(this, "Disponível no modo normal", Toast.LENGTH_LONG).show()
         } else {
-            startActivity(intent)
+            // A proteção (GuardService) libera essa tela do sistema até voltar para cá.
+            if (locked) Kiosk.allowExternal(this, prefs, intent)
+            try {
+                startActivity(intent)
+            } catch (_: Exception) {
+                Kiosk.clearExternal(this, prefs)
+                Toast.makeText(this, "Não foi possível abrir", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 

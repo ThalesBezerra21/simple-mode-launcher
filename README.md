@@ -94,6 +94,20 @@ Antes, remova as contas do aparelho (Configurações → Contas) e adicione-as d
 O Android só aceita esse comando quando o aparelho não tem contas.
 Para desinstalar o app depois, use **Desativar bloqueio total** nas configurações.
 
+## Proteção dos apps recentes (sem bloqueio total)
+
+A tela de apps recentes é desenhada pelo launcher do sistema (Pixel Launcher, One UI…), não
+por este app. Por isso ela mostra o papel de parede do sistema e permite abrir os apps usados
+recentemente. Um launcher comum não consegue trocar essa tela.
+
+Quando o bloqueio total não é possível, ative em **Configurações → Acessibilidade** o serviço
+**Modo Simples: proteção** (há um botão nas configurações do app). Com o modo simples ativo,
+ele fecha na hora a tela de recentes e qualquer app que não esteja na tela simples, voltando
+ao início. Ficam liberados a barra de status, o discador, o teclado, os pedidos de permissão e as
+telas do sistema abertas pelo próprio app (seletor de foto, desinstalar, informações do app).
+O serviço não lê o conteúdo da tela, só o nome do app que apareceu. No Android 13 ou mais recente,
+se a opção estiver cinza, abra **Informações do app → ⋮ → Permitir configurações restritas**.
+
 ## Estrutura
 
 | Arquivo | Função |
@@ -108,6 +122,7 @@ Para desinstalar o app depois, use **Desativar bloqueio total** nas configuraç�
 | `Pager.kt` | Páginas horizontais da tela inicial (deslizar para o lado) |
 | `Look.kt` | Fundos, cor de cada app e desenho dos blocos |
 | `Kiosk.kt` | Lock Task Mode (bloqueio total) |
+| `GuardService.kt` | Proteção por acessibilidade: fecha recentes e apps não permitidos no modo simples |
 | `NormalModeService.kt` | Notificação e volta automática ao modo simples quando a tela desliga |
 | `Stats.kt` | Estatísticas do dia (saídas e tempo em cada modo) |
 | `UpdateReceiver.kt` | Após atualizar o app, restaura a tela inicial (com bloqueio total) |
