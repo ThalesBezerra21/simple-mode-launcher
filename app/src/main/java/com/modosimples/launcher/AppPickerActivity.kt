@@ -37,14 +37,14 @@ class AppPickerActivity : Activity() {
             setBackgroundColor(Ui.BG)
         }
         root.padForSystemBars(dp(16), dp(16), dp(16), dp(16))
-        root.addView(Ui.text(this, "Apps do modo simples", 26f, bold = true))
+        root.addView(Ui.text(this, getString(R.string.picker_title), 26f, bold = true))
         counter = Ui.text(this, "", 15f, Ui.MUTED).apply { setPadding(0, dp(4), 0, dp(8)) }
         root.addView(counter)
         updateCounter()
 
         // Barra de pesquisa
         val search = EditText(this).apply {
-            hint = "Buscar app"
+            hint = getString(R.string.search_app)
             setHintTextColor(Ui.MUTED)
             setTextColor(Ui.TEXT)
             textSize = 18f
@@ -54,7 +54,7 @@ class AppPickerActivity : Activity() {
             setPadding(dp(16), dp(14), dp(16), dp(14))
             setCompoundDrawablesRelativeWithIntrinsicBounds(android.R.drawable.ic_menu_search, 0, 0, 0)
             compoundDrawablePadding = dp(10)
-            contentDescription = "Buscar app"
+            contentDescription = getString(R.string.search_app)
         }
         root.addView(search, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -81,12 +81,12 @@ class AppPickerActivity : Activity() {
             }
         })
         root.addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        root.addView(Ui.button(this, "Salvar", Ui.ACCENT) { save() }.apply { gravity = Gravity.CENTER })
+        root.addView(Ui.button(this, getString(R.string.save), Ui.ACCENT) { save() }.apply { gravity = Gravity.CENTER })
         setContentView(root)
     }
 
     private fun updateCounter() {
-        counter.text = "${selected.size} selecionado(s) · recomendado até 6 para ficar bem legível"
+        counter.text = resources.getQuantityString(R.plurals.picker_counter, selected.size, selected.size)
     }
 
     private fun save() {
@@ -99,7 +99,7 @@ class AppPickerActivity : Activity() {
 
     private inner class Adapter(private val all: List<AppEntry>) : BaseAdapter() {
         private val icons = HashMap<String, Drawable>()
-        private val keys = all.associate { it.key to Apps.normalize(it.label + if (it.isWork) " trabalho" else "") }
+        private val keys = all.associate { it.key to Apps.normalize(it.label + if (it.isWork) " " + getString(R.string.work) else "") }
         private var apps = all
 
         fun filter(query: String) {
@@ -126,8 +126,8 @@ class AppPickerActivity : Activity() {
                 })
             }
             val app = apps[position]
-            (row.getChildAt(0) as ImageView).setImageDrawable(icons.getOrPut(app.key) { app.icon(packageManager) })
-            (row.getChildAt(1) as TextView).text = if (app.isWork) "${app.label}  ·  trabalho" else app.label
+            (row.getChildAt(0) as ImageView).setImageDrawable(icons.getOrPut(app.key) { app.icon(this@AppPickerActivity) })
+            (row.getChildAt(1) as TextView).text = if (app.isWork) "${app.label}  ·  ${getString(R.string.work)}" else app.label
             (row.getChildAt(2) as CheckBox).isChecked = app.key in selected
             return row
         }

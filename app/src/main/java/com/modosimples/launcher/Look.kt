@@ -28,20 +28,66 @@ object Look {
 
     // ---------- Fundos ----------
 
-    data class Preset(val name: String, val colors: IntArray)
-
-    val PRESETS = listOf(
-        Preset("Preto", intArrayOf(0xFF000000.toInt(), 0xFF000000.toInt())),
-        Preset("Meia-noite", intArrayOf(0xFF0F2027.toInt(), 0xFF203A43.toInt(), 0xFF2C5364.toInt())),
-        Preset("Oceano", intArrayOf(0xFF1A2980.toInt(), 0xFF26D0CE.toInt())),
-        Preset("Ametista", intArrayOf(0xFF41295A.toInt(), 0xFF2F0743.toInt())),
-        Preset("Pôr do sol", intArrayOf(0xFFFF7E5F.toInt(), 0xFF6A3093.toInt())),
-        Preset("Floresta", intArrayOf(0xFF134E5E.toInt(), 0xFF71B280.toInt())),
-        Preset("Grafite", intArrayOf(0xFF232526.toInt(), 0xFF414345.toInt())),
+    /**
+     * Fundo pronto: gradiente simples ([colors]) ou desenho em código ([art]).
+     * [light] = fundo claro (pastel): a película escura por cima fica mais forte, para o
+     * relógio e os nomes brancos continuarem legíveis.
+     * A posição na lista é salva nas preferências ("preset:N"): só acrescente no fim.
+     */
+    class Preset(
+        val name: Int, // R.string.wp_*
+        val colors: IntArray = intArrayOf(),
+        val art: ArtWallpaper.Art? = null,
+        val light: Boolean = false,
     )
 
-    fun presetDrawable(index: Int): GradientDrawable =
-        GradientDrawable(GradientDrawable.Orientation.TL_BR, PRESETS[index.coerceIn(PRESETS.indices)].colors)
+    private fun c(v: Long) = v.toInt()
+    private fun blob(x: Float, y: Float, r: Float, color: Long) = ArtWallpaper.Blob(x, y, r, c(color))
+
+    val PRESETS = listOf(
+        Preset(R.string.wp_black, intArrayOf(c(0xFF000000), c(0xFF000000))),
+        Preset(R.string.wp_midnight, intArrayOf(c(0xFF0F2027), c(0xFF203A43), c(0xFF2C5364))),
+        Preset(R.string.wp_ocean, intArrayOf(c(0xFF1A2980), c(0xFF26D0CE))),
+        Preset(R.string.wp_amethyst, intArrayOf(c(0xFF41295A), c(0xFF2F0743))),
+        Preset(R.string.wp_sunset, intArrayOf(c(0xFFFF7E5F), c(0xFF6A3093))),
+        Preset(R.string.wp_forest, intArrayOf(c(0xFF134E5E), c(0xFF71B280))),
+        Preset(R.string.wp_graphite, intArrayOf(c(0xFF232526), c(0xFF414345))),
+        // ---- "Aesthetic": desenhados em código (ArtWallpaper) ----
+        Preset(R.string.wp_peach, light = true, art = ArtWallpaper.Art.Mesh(c(0xFFFFD9C7), c(0xFFF6B8B8), listOf(
+            blob(0.1f, 0.12f, 0.55f, 0xFFFFC3A0), blob(0.95f, 0.3f, 0.5f, 0xFFF7A8C4),
+            blob(0.2f, 0.75f, 0.55f, 0xFFC9B6F2), blob(0.9f, 0.95f, 0.45f, 0xFFFFE3B8),
+        ))),
+        Preset(R.string.wp_lavender, light = true, art = ArtWallpaper.Art.Mesh(c(0xFFD9C8F5), c(0xFFB9C9F2), listOf(
+            blob(0.0f, 0.05f, 0.55f, 0xFFF2C4E3), blob(1.0f, 0.35f, 0.55f, 0xFFA7C7F2),
+            blob(0.15f, 0.7f, 0.5f, 0xFFC4B0F0), blob(0.85f, 1.0f, 0.5f, 0xFFF0D6F5),
+        ))),
+        Preset(R.string.wp_mint, light = true, art = ArtWallpaper.Art.Mesh(c(0xFFC8EEDF), c(0xFFA9DCE6), listOf(
+            blob(0.05f, 0.1f, 0.55f, 0xFFE5F5C8), blob(1.0f, 0.4f, 0.5f, 0xFF9AD6E8),
+            blob(0.1f, 0.85f, 0.55f, 0xFFB8E6CF), blob(0.95f, 0.95f, 0.4f, 0xFFD5F0F5),
+        ))),
+        Preset(R.string.wp_cotton_candy, light = true, art = ArtWallpaper.Art.Mesh(c(0xFFFBD3E9), c(0xFFBBD6FB), listOf(
+            blob(0.9f, 0.08f, 0.5f, 0xFFFFC1DC), blob(0.05f, 0.45f, 0.55f, 0xFFC7D8FF),
+            blob(0.95f, 0.7f, 0.5f, 0xFFE2C6FF), blob(0.3f, 1.0f, 0.5f, 0xFFA8E0FF),
+        ))),
+        Preset(R.string.wp_aurora, art = ArtWallpaper.Art.Mesh(c(0xFF070B1E), c(0xFF0B1026), listOf(
+            blob(0.15f, 0.2f, 0.6f, 0xAA1FC8A0), blob(0.95f, 0.35f, 0.55f, 0x997B5CFF),
+            blob(0.3f, 0.85f, 0.6f, 0x881E90FF), blob(1.0f, 1.0f, 0.45f, 0x66FF6FD8),
+        ))),
+        Preset(R.string.wp_terracotta, light = true, art = ArtWallpaper.Art.Boho(
+            sky = intArrayOf(c(0xFFF3E6D6), c(0xFFE9D2BC)),
+            sun = c(0xFFD98C6A),
+            hills = intArrayOf(c(0xFFC9A184), c(0xFFB8735A), c(0xFF8E5A47)),
+        )),
+        Preset(R.string.wp_dunes, art = ArtWallpaper.Art.Dunes(
+            sky = intArrayOf(c(0xFF2B1E3F), c(0xFF8A4F7D), c(0xFFF4A988)),
+            layers = intArrayOf(c(0xFFE58C7A), c(0xFFB5617A), c(0xFF6E3B6E), c(0xFF35224A)),
+        )),
+    )
+
+    fun presetDrawable(index: Int): Drawable {
+        val p = PRESETS[index.coerceIn(PRESETS.indices)]
+        return p.art?.let { ArtWallpaper(it) } ?: GradientDrawable(GradientDrawable.Orientation.TL_BR, p.colors)
+    }
 
     private fun wallpaperFile(ctx: Context) = File(ctx.filesDir, "wallpaper.jpg")
 
@@ -99,11 +145,12 @@ object Look {
                 intArrayOf(Color.argb(150, 0, 0, 0), Color.argb(60, 0, 0, 0), Color.argb(110, 0, 0, 0))
             )
         } else {
-            val idx = prefs.wallpaper.removePrefix("preset:").toIntOrNull() ?: 1
+            val idx = (prefs.wallpaper.removePrefix("preset:").toIntOrNull() ?: 1).coerceIn(PRESETS.indices)
             image.setImageDrawable(presetDrawable(idx))
             scrim.background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.argb(70, 0, 0, 0), Color.TRANSPARENT, Color.argb(40, 0, 0, 0))
+                if (PRESETS[idx].light) intArrayOf(Color.argb(120, 0, 0, 0), Color.argb(45, 0, 0, 0), Color.argb(80, 0, 0, 0))
+                else intArrayOf(Color.argb(70, 0, 0, 0), Color.TRANSPARENT, Color.argb(40, 0, 0, 0))
             )
         }
     }
@@ -204,7 +251,7 @@ object Look {
             )
             layout.setPadding(ctx.dp(4), ctx.dp(12), ctx.dp(4), ctx.dp(10))
         } else if (size != SIZE_MINI) {
-            layout.background = tileBackground(ctx, style, appColor(app.key, icon))
+            layout.background = tileBackground(ctx, style, appColor("${IconPacks.generation}|${app.key}", icon))
             layout.elevation = ctx.dp(3).toFloat()
             when (size) {
                 SIZE_SMALL -> layout.setPadding(ctx.dp(8), ctx.dp(18), ctx.dp(8), ctx.dp(14))

@@ -26,8 +26,11 @@ data class AppEntry(
     val isWork: Boolean,
     val info: LauncherActivityInfo,
 ) {
-    /** Ícone com a maleta nos apps de trabalho. */
-    fun icon(@Suppress("UNUSED_PARAMETER") pm: PackageManager): Drawable = info.getBadgedIcon(0)
+    /**
+     * Ícone do pacote de ícones escolhido (se ele tiver um para este app) ou o do sistema,
+     * com a maleta nos apps de trabalho.
+     */
+    fun icon(ctx: Context): Drawable = IconPacks.iconFor(ctx, this) ?: info.getBadgedIcon(0)
 }
 
 object Apps {
@@ -89,7 +92,7 @@ object Apps {
             try {
                 um.requestQuietModeEnabled(false, app.user)
             } catch (_: Exception) {
-                Toast.makeText(ctx, "Os apps de trabalho estão pausados", Toast.LENGTH_LONG).show()
+                Toast.makeText(ctx, ctx.getString(R.string.work_paused), Toast.LENGTH_LONG).show()
             }
             return
         }
@@ -97,7 +100,7 @@ object Apps {
             ctx.getSystemService(LauncherApps::class.java)
                 .startMainActivity(app.info.componentName, app.user, null, null)
         } catch (e: Exception) {
-            Toast.makeText(ctx, "Não foi possível abrir o app", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, ctx.getString(R.string.could_not_open_app), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -145,7 +148,7 @@ object Apps {
             ctx.getSystemService(LauncherApps::class.java)
                 .startAppDetailsActivity(app.info.componentName, app.user, null, null)
         } catch (e: Exception) {
-            Toast.makeText(ctx, "Não foi possível abrir as informações do app", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, ctx.getString(R.string.could_not_open_app_info), Toast.LENGTH_SHORT).show()
         }
     }
 }

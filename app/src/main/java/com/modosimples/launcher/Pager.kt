@@ -178,10 +178,10 @@ class Pager(ctx: Context) : ViewGroup(ctx) {
     override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
         when (action) {
             AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> if (currentPage < pageCount - 1) {
-                setPage(currentPage + 1); announceForAccessibility("Página ${currentPage + 1} de $pageCount"); return true
+                setPage(currentPage + 1); announceForAccessibility(context.getString(R.string.page_of, currentPage + 1, pageCount)); return true
             }
             AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> if (currentPage > 0) {
-                setPage(currentPage - 1); announceForAccessibility("Página ${currentPage + 1} de $pageCount"); return true
+                setPage(currentPage - 1); announceForAccessibility(context.getString(R.string.page_of, currentPage + 1, pageCount)); return true
             }
         }
         return super.performAccessibilityAction(action, arguments)

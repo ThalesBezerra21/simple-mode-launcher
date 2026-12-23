@@ -27,14 +27,14 @@ class OrderActivity : Activity() {
 
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content.padForSystemBars(dp(20), dp(20), dp(20), dp(32))
-        content.addView(Ui.text(this, "Ordem dos apps", 30f, bold = true))
+        content.addView(Ui.text(this, getString(R.string.app_order), 30f, bold = true))
         content.addView(Ui.text(this,
-            if (apps.isEmpty()) "Nenhum app selecionado ainda."
-            else "Use ▲ e ▼ para mudar a posição. O primeiro aparece no alto da tela.",
+            if (apps.isEmpty()) getString(R.string.no_apps_yet)
+            else getString(R.string.order_hint),
             16f, Ui.MUTED).apply { setPadding(0, dp(6), 0, dp(12)) })
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content.addView(list)
-        content.addView(Ui.button(this, "Pronto", Ui.ACCENT) { finish() }.apply { gravity = Gravity.CENTER })
+        content.addView(Ui.button(this, getString(R.string.done), Ui.ACCENT) { finish() }.apply { gravity = Gravity.CENTER })
 
         setContentView(ScrollView(this).apply {
             setBackgroundColor(Ui.BG)
@@ -65,12 +65,12 @@ class OrderActivity : Activity() {
             row.addView(Ui.text(this, "${i + 1}", 18f, Ui.MUTED, bold = true).apply {
                 minWidth = dp(28)
             })
-            row.addView(ImageView(this).apply { setImageDrawable(app.icon(packageManager)) },
+            row.addView(ImageView(this).apply { setImageDrawable(app.icon(this@OrderActivity)) },
                 LinearLayout.LayoutParams(dp(44), dp(44)))
-            row.addView(Ui.text(this, if (app.isWork) "${app.label} · trabalho" else app.label, 19f).apply { setPadding(dp(14), 0, dp(8), 0) },
+            row.addView(Ui.text(this, if (app.isWork) "${app.label} · ${getString(R.string.work)}" else app.label, 19f).apply { setPadding(dp(14), 0, dp(8), 0) },
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            row.addView(arrow("▲", "Mover ${app.label} para cima", i > 0) { move(i, i - 1) })
-            row.addView(arrow("▼", "Mover ${app.label} para baixo", i < apps.lastIndex) { move(i, i + 1) })
+            row.addView(arrow("▲", getString(R.string.move_up, app.label), i > 0) { move(i, i - 1) })
+            row.addView(arrow("▼", getString(R.string.move_down, app.label), i < apps.lastIndex) { move(i, i + 1) })
             list.addView(row, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = dp(8) })

@@ -30,7 +30,13 @@ class AppearanceActivity : Activity() {
     private lateinit var scroll: ScrollView
     private lateinit var content: LinearLayout
     private lateinit var preview: SimpleScreenView
+    /** Moldura da prévia: criada uma vez e reaproveitada, para não piscar a cada mudança. */
+    private var previewWrapper: View? = null
     private var wallpaperRow: HorizontalScrollView? = null
+    /** Miniaturas de fundo pelo valor salvo ("preset:N", "image"), para marcar a escolhida sem refazer a tela. */
+    private val swatches = LinkedHashMap<String, Swatch>()
+    private class Swatch(val col: View, val ring: GradientDrawable, val label: TextView, val name: String)
+    private var packs: List<IconPacks.Info> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,44 +54,87 @@ class AppearanceActivity : Activity() {
     override fun onResume() {
         super.onResume()
         Kiosk.clearExternal(this, prefs)
+        packs = IconPacks.installed(this)
+        // Pacote escolhido foi desinstalado: volta para os ícones do sistema.
+        if (prefs.iconPack != null && packs.none { it.pkg == prefs.iconPack }) prefs.iconPack = null
+        syncIconPack()
         build()
     }
 
     private fun build() {
         val y = scroll.scrollY
-        val x = wallpaperRow?.scrollX ?: 0
+        val x = wallpaperRow?.scrollX // null na primeira vez: rola até o fundo escolhido
         content.removeAllViews()
 
-        content.addView(Ui.text(this, "Aparência", 30f, bold = true))
-        content.addView(previewFrame())
+        content.addView(Ui.text(this, getString(R.string.appearance), 30f, bold = true))
+        content.addView(previewWrapper ?: previewFrame().also { previewWrapper = it })
+        refreshPreview()
 
-        section("Fundo")
+        section(getString(R.string.background))
         content.addView(wallpaperPicker())
 
-        section("Tamanho dos ícones")
+        section(getString(R.string.icon_size))
         content.addView(segmented(
-            listOf("Pequeno" to "3 por linha", "Médio" to "2 por linha", "Grande" to "Lista"),
+            listOf(getString(R.string.size_small) to getString(R.string.size_small_sub), getString(R.string.size_medium) to getString(R.string.size_medium_sub), getString(R.string.size_large) to getString(R.string.size_large_sub)),
             prefs.iconSize
         ) { prefs.iconSize = it; build() })
 
-        section("Estilo dos blocos")
+        section(getString(R.string.tile_style))
         content.addView(segmented(
-            listOf("Cores" to "do app", "Vidro" to "claro", "Escuro" to "discreto", "Nenhum" to "só ícone"),
+            listOf(getString(R.string.style_colors) to getString(R.string.style_colors_sub), getString(R.string.style_glass) to getString(R.string.style_glass_sub), getString(R.string.style_dark) to getString(R.string.style_dark_sub), getString(R.string.style_none) to getString(R.string.icon_only)),
             prefs.tileStyle
         ) { prefs.tileStyle = it; build() })
 
-        section("Nomes dos apps")
+        section(getString(R.string.icon_pack))
+        content.addView(iconPackPicker())
+
+        section(getString(R.string.app_names))
         content.addView(segmented(
-            listOf("Mostrar" to "com nome", "Esconder" to "só ícone"),
+            listOf(getString(R.string.show) to getString(R.string.with_name), getString(R.string.hide) to getString(R.string.icon_only)),
             if (prefs.showLabels) 0 else 1
         ) { prefs.showLabels = it == 0; build() })
 
-        section("Ordem")
-        content.addView(Ui.button(this, "Organizar ordem dos apps") {
+        section(getString(R.string.order))
+        content.addView(Ui.button(this, getString(R.string.arrange_order)) {
             startActivity(Intent(this, OrderActivity::class.java))
         })
 
-        scroll.post { scroll.scrollTo(0, y); wallpaperRow?.scrollTo(x, 0) }
+        // Restaura as rolagens antes do primeiro desenho (com post, aparecia um quadro no início).
+        val row = wallpaperRow!!
+        content.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                content.viewTreeObserver.removeOnPreDrawListener(this)
+                scroll.scrollTo(0, y)
+                row.scrollTo(x ?: selectedSwatchX(), 0)
+                return true
+            }
+        })
+    }
+
+    /** Posição da fileira de fundos que deixa o escolhido à vista, perto do começo. */
+    private fun selectedSwatchX(): Int {
+        val col = swatches[prefs.wallpaper]?.col ?: return 0
+        return (col.left - dp(24)).coerceAtLeast(0)
+    }
+
+    /** Marca o fundo escolhido e atualiza só a prévia (a tela não é refeita). */
+    private fun selectWallpaper(value: String) {
+        prefs.wallpaper = value
+        preview.applyWallpaper(prefs)
+        for ((key, sw) in swatches) markSwatch(sw, key == value)
+    }
+
+    private fun markSwatch(sw: Swatch, selected: Boolean) {
+        sw.ring.setStroke(dp(3), if (selected) Ui.ACCENT else Color.TRANSPARENT)
+        sw.label.setTextColor(if (selected) Ui.TEXT else Ui.MUTED)
+        sw.col.contentDescription = sw.name + if (selected) ", " + getString(R.string.selected) else ""
+    }
+
+    /** Atualiza a prévia com as escolhas atuais (fundo, apps, tamanho, estilo, nomes). */
+    private fun refreshPreview() {
+        preview.applyWallpaper(prefs)
+        val apps = Apps.allowed(this, prefs.allowedApps).ifEmpty { Apps.launchable(this).take(4) }
+        preview.showApps(apps, prefs.iconSize, prefs.tileStyle, prefs.showLabels) {}
     }
 
     /** Miniatura da tela simples, do tamanho proporcional da tela do aparelho. */
@@ -109,11 +158,8 @@ class AppearanceActivity : Activity() {
         }
         frame.addView(preview, FrameLayout.LayoutParams(dm.widthPixels, dm.heightPixels))
 
-        preview.applyWallpaper(prefs)
         preview.actionButton.setImageResource(R.drawable.ic_lock)
         preview.actionButton.alpha = 0.75f
-        val apps = Apps.allowed(this, prefs.allowedApps).ifEmpty { Apps.launchable(this).take(4) }
-        preview.showApps(apps, prefs.iconSize, prefs.tileStyle, prefs.showLabels) {}
 
         val wrapper = LinearLayout(this).apply {
             gravity = Gravity.CENTER_HORIZONTAL
@@ -130,16 +176,16 @@ class AppearanceActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, dp(8), 0, 0)
         }
-        val current = prefs.wallpaper
+        swatches.clear()
 
         // Foto já escolhida (se houver)
         Look.wallpaperBitmap(this)?.let { bmp ->
-            row.addView(swatch("Sua foto", current == "image", ImageView(this).apply {
+            row.addView(swatch(getString(R.string.your_photo), "image", ImageView(this).apply {
                 setImageBitmap(bmp); scaleType = ImageView.ScaleType.CENTER_CROP
-            }) { prefs.wallpaper = "image"; build() })
+            }))
         }
         // Escolher nova foto
-        row.addView(swatch("Escolher foto", false, TextView(this).apply {
+        row.addView(swatch(getString(R.string.choose_photo), null, TextView(this).apply {
             text = "+"
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
@@ -148,9 +194,9 @@ class AppearanceActivity : Activity() {
         }) { pickImage() })
         // Fundos prontos
         Look.PRESETS.forEachIndexed { i, p ->
-            row.addView(swatch(p.name, current == "preset:$i", View(this).apply {
+            row.addView(swatch(getString(p.name), "preset:$i", View(this).apply {
                 background = Look.presetDrawable(i)
-            }) { prefs.wallpaper = "preset:$i"; build() })
+            }))
         }
         return HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
@@ -159,20 +205,67 @@ class AppearanceActivity : Activity() {
         }
     }
 
-    private fun swatch(label: String, selected: Boolean, inner: View, onClick: () -> Unit): View {
+    /** Lê o pacote de ícones escolhido em segundo plano e atualiza a prévia quando terminar. */
+    private fun syncIconPack() = IconPacks.sync(this, prefs.iconPack) { if (!isDestroyed) build() }
+
+    /** "Padrão do sistema" + os pacotes de ícones instalados, um por linha. */
+    private fun iconPackPicker(): View {
+        val list = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(2), 0, 0)
+        }
+        val current = prefs.iconPack
+        fun row(label: String, icon: android.graphics.drawable.Drawable?, selected: Boolean, pkg: String?) {
+            val r = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                background = Ui.rounded(this@AppearanceActivity, if (selected) Ui.ACCENT else Ui.TILE, 16)
+                setPadding(dp(16), dp(12), dp(16), dp(12))
+                contentDescription = label + if (selected) ", " + getString(R.string.selected) else ""
+                setOnClickListener {
+                    if (prefs.iconPack == pkg) return@setOnClickListener
+                    prefs.iconPack = pkg
+                    syncIconPack()
+                    build()
+                }
+            }
+            r.addView(ImageView(this).apply {
+                if (icon != null) setImageDrawable(icon) else setImageResource(android.R.drawable.sym_def_app_icon)
+            }, LinearLayout.LayoutParams(dp(36), dp(36)))
+            r.addView(Ui.text(this, label, 17f, bold = selected).apply {
+                setPadding(dp(14), 0, 0, 0)
+                maxLines = 2
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            list.addView(r, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                .apply { topMargin = dp(8) })
+        }
+        row(getString(R.string.system_default), null, current == null, null)
+        for (p in packs) row(p.label, p.icon, current == p.pkg, p.pkg)
+        if (packs.isEmpty()) {
+            list.addView(Ui.text(this, getString(R.string.no_icon_packs), 14f, Ui.MUTED).apply {
+                setPadding(dp(4), dp(10), dp(4), 0)
+            })
+        }
+        return list
+    }
+
+    /** Miniatura de um fundo. [value] é o valor salvo ao tocar; null = ação ([onClick]). */
+    private fun swatch(label: String, value: String?, inner: View, onClick: (() -> Unit)? = null): View {
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(4), 0, dp(4), 0)
-            contentDescription = label + if (selected) ", selecionado" else ""
-            setOnClickListener { onClick() }
+            contentDescription = label
+            setOnClickListener { if (value != null) selectWallpaper(value) else onClick?.invoke() }
+        }
+        val ringShape = GradientDrawable().apply {
+            cornerRadius = dp(18).toFloat()
+            setStroke(dp(3), Color.TRANSPARENT)
         }
         val ring = FrameLayout(this).apply {
             setPadding(dp(4), dp(4), dp(4), dp(4))
-            background = GradientDrawable().apply {
-                cornerRadius = dp(18).toFloat()
-                setStroke(dp(3), if (selected) Ui.ACCENT else Color.TRANSPARENT)
-            }
+            background = ringShape
         }
         val clip = FrameLayout(this).apply {
             outlineProvider = object : ViewOutlineProvider() {
@@ -188,12 +281,14 @@ class AppearanceActivity : Activity() {
         }
         ring.addView(clip, FrameLayout.LayoutParams(dp(64), dp(104)))
         col.addView(ring)
-        col.addView(Ui.text(this, label, 13f, if (selected) Ui.TEXT else Ui.MUTED).apply {
-            setPadding(0, dp(6), 0, 0)
-            gravity = Gravity.CENTER
-            maxLines = 1
-            ellipsize = android.text.TextUtils.TruncateAt.END
-        }, LinearLayout.LayoutParams(dp(76), ViewGroup.LayoutParams.WRAP_CONTENT))
+        // Nomes compridos ("Algodão doce") diminuem para caber em vez de ficarem cortados.
+        val text = oneLine(Ui.text(this, label, 13f, Ui.MUTED), 13, 10).apply { setPadding(0, dp(6), 0, 0) }
+        col.addView(text, LinearLayout.LayoutParams(dp(76), ViewGroup.LayoutParams.WRAP_CONTENT))
+        if (value != null) {
+            val sw = Swatch(col, ringShape, text, label)
+            swatches[value] = sw
+            markSwatch(sw, prefs.wallpaper == value)
+        }
         return col
     }
 
@@ -209,7 +304,7 @@ class AppearanceActivity : Activity() {
                 gravity = Gravity.CENTER
                 background = Ui.rounded(this@AppearanceActivity, if (on) Ui.ACCENT else Ui.TILE, 16)
                 setPadding(dp(6), dp(14), dp(6), dp(14))
-                contentDescription = "$title, $subtitle" + if (on) ", selecionado" else ""
+                contentDescription = "$title, $subtitle" + if (on) ", " + getString(R.string.selected) else ""
                 setOnClickListener { onSelect(i) }
                 addView(oneLine(Ui.text(this@AppearanceActivity, title, 17f, bold = true), 17, 11),
                     LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -249,7 +344,7 @@ class AppearanceActivity : Activity() {
             startActivityForResult(intent, REQ_IMAGE)
         } catch (e: Exception) {
             Kiosk.clearExternal(this, prefs)
-            Toast.makeText(this, "Não foi possível abrir a galeria", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.could_not_open_gallery), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -259,12 +354,12 @@ class AppearanceActivity : Activity() {
         super.onActivityResult(requestCode, resultCode, data)
         val uri = data?.data
         if (requestCode != REQ_IMAGE || resultCode != RESULT_OK || uri == null) return
-        Toast.makeText(this, "Aplicando foto…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.applying_photo), Toast.LENGTH_SHORT).show()
         thread {
             val ok = Look.saveWallpaper(this, uri)
             runOnUiThread {
                 if (ok) prefs.wallpaper = "image"
-                else Toast.makeText(this, "Não foi possível usar essa imagem", Toast.LENGTH_LONG).show()
+                else Toast.makeText(this, getString(R.string.could_not_use_image), Toast.LENGTH_LONG).show()
                 build()
             }
         }

@@ -74,6 +74,8 @@ class HomeActivity : Activity() {
         if (openingExternal) openingExternal = false else Kiosk.clearExternal(this, prefs)
 
         screen.applyWallpaper(prefs)
+        // Pacote de ícones: lido em segundo plano; os ícones trocam sozinhos quando fica pronto.
+        IconPacks.sync(this, prefs.iconPack) { if (!isDestroyed) screen.refreshIcons() }
         if (prefs.unlocked) showNormalMode() else showSimpleMode()
     }
 
@@ -85,9 +87,9 @@ class HomeActivity : Activity() {
         screen.actionButton.apply {
             setImageResource(R.drawable.ic_lock)
             alpha = 0.75f
-            contentDescription = "Sair do modo simples. Toque e segure."
+            contentDescription = getString(R.string.exit_hold_desc)
             setOnClickListener {
-                Toast.makeText(this@HomeActivity, "Toque e segure para sair do modo simples", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@HomeActivity, getString(R.string.exit_hold_toast), Toast.LENGTH_SHORT).show()
             }
             setOnLongClickListener {
                 @Suppress("DEPRECATION")
@@ -102,7 +104,7 @@ class HomeActivity : Activity() {
         screen.settingsButton.setOnClickListener { startActivity(Intent(this, AdminActivity::class.java)) }
 
         screen.emptyText.visibility = if (apps.isEmpty()) View.VISIBLE else View.GONE
-        screen.emptyText.text = "Nenhum app selecionado.\nToque na engrenagem para configurar."
+        screen.emptyText.text = getString(R.string.home_empty)
         screen.showApps(apps, prefs.iconSize, prefs.tileStyle, prefs.showLabels, onLongClick = { showAppMenu(it) }) {
             Apps.launch(this, it)
         }
@@ -125,7 +127,7 @@ class HomeActivity : Activity() {
         screen.actionButton.apply {
             setImageResource(R.drawable.ic_settings)
             alpha = 1f
-            contentDescription = "Configurações do modo simples"
+            contentDescription = getString(R.string.settings_desc)
             setOnLongClickListener(null)
             setOnClickListener { startActivity(Intent(this@HomeActivity, AdminActivity::class.java)) }
         }
@@ -158,8 +160,8 @@ class HomeActivity : Activity() {
     private fun showFiltered() {
         val q = Apps.normalize(screen.searchBox.text.toString().trim())
         filtered = if (q.isEmpty()) allApps
-        else allApps.filter { Apps.normalize(it.label + if (it.isWork) " trabalho" else "").contains(q) }
-        screen.emptyText.text = "Nenhum app encontrado"
+        else allApps.filter { Apps.normalize(it.label + if (it.isWork) " " + getString(R.string.work) else "").contains(q) }
+        screen.emptyText.text = getString(R.string.no_app_found)
         screen.emptyText.visibility = if (filtered.isEmpty() && q.isNotEmpty()) View.VISIBLE else View.GONE
         screen.showApps(filtered, Look.SIZE_MINI, prefs.tileStyle, onLongClick = { showAppMenu(it) }) {
             launchFromSearch(it)
@@ -218,7 +220,7 @@ class HomeActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(4), 0, 0, dp(8))
         }
-        header.addView(ImageView(this).apply { setImageDrawable(app.icon(packageManager)) },
+        header.addView(ImageView(this).apply { setImageDrawable(app.icon(this@HomeActivity)) },
             LinearLayout.LayoutParams(dp(52), dp(52)))
         header.addView(Ui.text(this, app.label, 22f, bold = true).apply {
             setPadding(dp(16), 0, 0, 0)
@@ -232,12 +234,12 @@ class HomeActivity : Activity() {
                 if (locked && simple) Ui.markLocked(this)
             })
 
-        item("Abrir") { Apps.launch(this, app) }
-        item("Informações do app", locked = true) {
+        item(getString(R.string.open)) { Apps.launch(this, app) }
+        item(getString(R.string.app_info), locked = true) {
             withPin(simple) { openExternal(Apps.appInfoIntent(app)) { Apps.openAppInfo(this, app) } }
         }
         if (Apps.canUninstall(app)) {
-            item("Desinstalar", Color.rgb(90, 28, 26), locked = true) {
+            item(getString(R.string.uninstall), Color.rgb(90, 28, 26), locked = true) {
                 withPin(simple) {
                     val intent = Apps.uninstallIntent(app)
                     openExternal(intent) { startActivity(intent) }
@@ -246,17 +248,17 @@ class HomeActivity : Activity() {
         }
         val shown = app.key in prefs.allowedApps
         if (simple) {
-            item("Remover da tela simples", locked = true) {
+            item(getString(R.string.remove_from_simple_screen), locked = true) {
                 withPin(true) { prefs.allowedApps = prefs.allowedApps - app.key; showSimpleMode() }
             }
         } else {
-            item(if (shown) "Remover do modo simples" else "Adicionar ao modo simples") {
+            item(getString(if (shown) R.string.remove_from_simple_mode else R.string.add_to_simple_mode)) {
                 prefs.allowedApps = if (shown) prefs.allowedApps - app.key else prefs.allowedApps + app.key
-                Toast.makeText(this, if (shown) "Removido do modo simples" else "Adicionado ao modo simples",
+                Toast.makeText(this, getString(if (shown) R.string.removed_from_simple_mode else R.string.added_to_simple_mode),
                     Toast.LENGTH_SHORT).show()
             }
         }
-        box.addView(Ui.button(this, "Cancelar", Color.TRANSPARENT) { dialog.dismiss() }.apply {
+        box.addView(Ui.button(this, getString(R.string.cancel), Color.TRANSPARENT) { dialog.dismiss() }.apply {
             gravity = Gravity.CENTER
         })
 
@@ -288,7 +290,7 @@ class HomeActivity : Activity() {
         } catch (e: Exception) {
             openingExternal = false
             Kiosk.clearExternal(this, prefs)
-            Toast.makeText(this, "Não foi possível abrir", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.could_not_open), Toast.LENGTH_SHORT).show()
         }
     }
 

@@ -4,3 +4,8 @@ local.properties
 .idea/
 *.iml
 .kotlin/
+
+# Chave de release (nunca commitar)
+release-key/
+*.jks
+*.keystore

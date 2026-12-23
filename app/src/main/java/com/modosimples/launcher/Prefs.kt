@@ -65,6 +65,11 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean(KEY_SHOW_LABELS, true)
         set(v) = sp.edit().putBoolean(KEY_SHOW_LABELS, v).apply()
 
+    /** Pacote de ícones escolhido (nome do pacote), ou null para os ícones do sistema. */
+    var iconPack: String?
+        get() = sp.getString(KEY_ICON_PACK, null)
+        set(v) = sp.edit().putString(KEY_ICON_PACK, v).apply()
+
     // ---------- PIN ----------
 
     fun hasPin() = sp.contains(KEY_PIN_HASH)
@@ -116,6 +121,7 @@ class Prefs(ctx: Context) {
         private const val KEY_ICON_SIZE = "icon_size"
         private const val KEY_TILE_STYLE = "tile_style"
         private const val KEY_SHOW_LABELS = "show_labels"
+        private const val KEY_ICON_PACK = "icon_pack"
         private const val KEY_AUTOLOCK = "autolock_screen_off"
         private const val KEY_PIN_HASH = "pin_hash"
         private const val KEY_PIN_SALT = "pin_salt"

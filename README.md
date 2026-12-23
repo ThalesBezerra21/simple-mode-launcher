@@ -1,129 +1,145 @@
-# Modo Simples — launcher Android estilo "Acesso Assistido"
+# Simple Mode — an "Assistive Access"-style Android launcher
 
-Tela inicial com poucos apps grandes, escolhidos por você. Para sair, toque e segure o
-cadeado 🔒 no canto e digite o PIN. Assim você volta ao celular normal.
+A home screen with a few large apps that you choose. To leave, touch and hold the
+lock 🔒 in the corner and enter the PIN. That takes you back to the regular phone.
 
-## Telas
+The app is available in **English**, **Portuguese** and **Spanish**, and follows the device language.
+
+## Screenshots
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/home-medio.png" width="200"><br>Tela simples: ícones médios</td>
-    <td align="center"><img src="docs/screenshots/home-pequeno.png" width="200"><br>Ícones pequenos, estilo vidro</td>
-    <td align="center"><img src="docs/screenshots/home-grande.png" width="200"><br>Ícones grandes em lista, estilo escuro</td>
+    <td align="center"><img src="docs/screenshots/home-medio.png" width="200"><br>Simple screen: medium icons</td>
+    <td align="center"><img src="docs/screenshots/home-pequeno.png" width="200"><br>Small icons, glass style</td>
+    <td align="center"><img src="docs/screenshots/home-grande.png" width="200"><br>Large icons in a list, dark style</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/configuracoes.png" width="200"><br>Configurações com o resumo do dia</td>
-    <td align="center"><img src="docs/screenshots/aparencia.png" width="200"><br>Aparência com prévia</td>
-    <td align="center"><img src="docs/screenshots/apps.png" width="200"><br>Escolha dos apps</td>
+    <td align="center"><img src="docs/screenshots/configuracoes.png" width="200"><br>Settings with today's summary</td>
+    <td align="center"><img src="docs/screenshots/aparencia.png" width="200"><br>Appearance with live preview</td>
+    <td align="center"><img src="docs/screenshots/apps.png" width="200"><br>Choosing the apps</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/pin.png" width="200"><br>PIN para sair do modo simples</td>
+    <td align="center"><img src="docs/screenshots/pin.png" width="200"><br>PIN to leave simple mode</td>
     <td></td>
     <td></td>
   </tr>
 </table>
 
-Os apps mostrados nas imagens são exemplos.
+The apps shown in the screenshots are examples. The screenshots were taken with the device in Portuguese.
 
-## APK pronto
+## Prebuilt APK
 
-Na pasta [`apk/`](apk/) há dois APKs já compilados:
+The [`apk/`](apk/) folder has two prebuilt APKs:
 
-- [`modo-simples-release.apk`](apk/modo-simples-release.apk): versão de produção, assinada com a chave de release (use esta).
-- [`modo-simples-debug.apk`](apk/modo-simples-debug.apk): versão de debug.
+- [`modo-simples-release.apk`](apk/modo-simples-release.apk): production build, signed with the release key (use this one).
+- [`modo-simples-debug.apk`](apk/modo-simples-debug.apk): debug build.
 
-Instale com `adb install -r apk/modo-simples-release.apk` ou copie para o celular e abra
-(é preciso permitir "instalar apps desconhecidos"). As duas versões têm assinaturas diferentes:
-para trocar de uma para a outra, desinstale a anterior antes.
+Install with `adb install -r apk/modo-simples-release.apk`, or copy it to the phone and open it
+(you need to allow "install unknown apps"). The two builds have different signatures:
+to switch from one to the other, uninstall the previous one first.
 
-## Compilar e instalar
+## Build and install
 
 ```bash
 ./gradlew assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Na primeira abertura o app pede um PIN e mostra as configurações. Depois:
+On first launch the app asks for a PIN and shows the settings. Then:
 
-1. **Apps do modo simples**: marque os apps que vão aparecer.
-2. **Launcher do modo normal**: escolha o launcher original (ex.: Pixel Launcher, One UI Home).
-3. **Definir como launcher padrão**: escolha "Modo Simples" como app de tela inicial.
-4. **Ativar modo simples agora**.
+1. **Simple mode apps**: check the apps that will appear.
+2. **Normal mode launcher**: choose the original launcher (e.g. Pixel Launcher, One UI Home).
+3. **Set as default launcher**: choose "Simple Mode" as the home app.
+4. **Turn on simple mode now**.
 
-Em **Aparência** você escolhe o fundo (fundos prontos ou uma foto), o tamanho dos ícones
-(pequeno com 3 por linha, médio com 2, ou grande em lista), o estilo dos blocos (cores do app,
-vidro, escuro ou nenhum, só o ícone sem o quadrado), se os nomes dos apps aparecem
-e a ordem dos apps. Uma prévia mostra o resultado na hora. A foto pode ser
-escolhida mesmo com o modo simples e o bloqueio total ativos.
+Under **Appearance** you choose the background (built-in backgrounds or a photo), the icon size
+(small with 3 per row, medium with 2, or large in a list), the tile style (app colors, glass,
+dark, or none — just the icon without the square), an icon pack, whether app names are shown,
+and the app order. A preview shows the result instantly. The photo can be chosen even while
+simple mode and full lock are on.
 
-Os apps ficam em páginas: quando não cabem na tela, deslize para o lado (as bolinhas embaixo
-mostram a página). Tocar e segurar um app abre um menu com **Abrir**, **Informações do app**,
-**Desinstalar** (só para apps que não vieram de fábrica) e **Remover da tela simples**; no modo
-simples, as opções marcadas com 🔒 pedem o PIN.
+Apps are laid out in pages: when they don't fit on the screen, swipe sideways (the dots at the
+bottom show the page). Touching and holding an app opens a menu with **Open**, **App info**,
+**Uninstall** (only for apps that didn't come preinstalled) and **Remove from simple screen**; in
+simple mode, the options marked with 🔒 ask for the PIN.
 
-A engrenagem ⚙ na tela simples abre as configurações. Com o modo simples ativo, a aparência
-pode ser mudada livremente; as mudanças importantes (apps mostrados, launcher do modo normal,
-PIN, volta automática, sair do modo simples) pedem o PIN e aparecem marcadas com 🔒.
+The gear ⚙ on the simple screen opens the settings. While simple mode is on, the appearance can
+be changed freely; important changes (apps shown, normal mode launcher, PIN, automatic return,
+leaving simple mode) ask for the PIN and are marked with 🔒.
 
-No topo das configurações fica o resumo do dia: quantas vezes o modo simples foi desativado
-e o tempo de uso em cada modo, contando só a tela ligada e desbloqueada. Esse tempo vem dos
-eventos de uso do Android (os mesmos do Bem-estar digital), então é preciso permitir uma vez o
-"acesso aos dados de uso" pelo botão que aparece no resumo (Android 9 ou mais recente).
+At the top of the settings is today's summary: how many times simple mode was turned off and
+the usage time in each mode, counting only while the screen is on and unlocked. This time comes
+from Android's usage events (the same ones Digital Wellbeing uses), so you need to allow
+"usage access" once through the button shown in the summary (Android 9 or newer).
 
-No modo normal fica uma notificação "Toque para voltar ao modo simples", e o app
-também volta sozinho ao modo simples quando a tela desliga (dá para desligar isso nas configurações).
-Sem um launcher escolhido para o modo normal, o app mostra a lista de todos os apps, com uma
-barra de pesquisa no topo (ignora acentos; "Ir" no teclado abre o primeiro resultado).
-O ícone "Modo Simples" na gaveta abre as configurações.
+In normal mode there is a "Tap to return to simple mode" notification, and the app also returns
+to simple mode on its own when the screen turns off (this can be turned off in the settings).
+If no launcher is chosen for normal mode, the app shows a list of all apps with a search bar at
+the top (accent-insensitive; "Go" on the keyboard opens the first result).
+The "Simple Mode" icon in the app drawer opens the settings.
 
-> **Atenção ao atualizar:** reinstalar ou atualizar o app faz o Android voltar ao launcher
-> anterior. Sem o bloqueio total, defina o Modo Simples como launcher padrão de novo depois
-> de atualizar. Com o bloqueio total ativo, o app faz isso sozinho.
+> **Note when updating:** reinstalling or updating the app makes Android go back to the previous
+> launcher. Without full lock, set Simple Mode as the default launcher again after updating.
+> With full lock on, the app does this by itself.
 
-## Bloqueio total (recomendado)
+## Full lock (recommended)
 
-Sem isso, alguém pode sair do modo simples pela barra de notificações ou pelos apps recentes.
-Com o app como *Device Owner*, ele usa o Lock Task Mode do Android: barra de notificações,
-recentes e troca de launcher ficam bloqueados, e só os apps escolhidos (e o discador) abrem.
+Without it, someone can leave simple mode through the notification shade or the recent apps.
+With the app as *Device Owner*, it uses Android's Lock Task Mode: the notification shade,
+recents and launcher switching are blocked, and only the chosen apps (and the dialer) open.
 
 ```bash
 adb shell dpm set-device-owner com.modosimples.launcher/.AdminReceiver
 ```
 
-Antes, remova as contas do aparelho (Configurações → Contas) e adicione-as de novo depois.
-O Android só aceita esse comando quando o aparelho não tem contas.
-Para desinstalar o app depois, use **Desativar bloqueio total** nas configurações.
+First remove the accounts from the device (Settings → Accounts) and add them back afterwards.
+Android only accepts this command when the device has no accounts.
+To uninstall the app later, use **Turn off full lock** in the settings.
 
-## Proteção dos apps recentes (sem bloqueio total)
+## Recent apps protection (without full lock)
 
-A tela de apps recentes é desenhada pelo launcher do sistema (Pixel Launcher, One UI…), não
-por este app. Por isso ela mostra o papel de parede do sistema e permite abrir os apps usados
-recentemente. Um launcher comum não consegue trocar essa tela.
+The recent apps screen is drawn by the system launcher (Pixel Launcher, One UI…), not by this
+app. That's why it shows the system wallpaper and lets you open recently used apps. A regular
+launcher can't replace that screen.
 
-Quando o bloqueio total não é possível, ative em **Configurações → Acessibilidade** o serviço
-**Modo Simples: proteção** (há um botão nas configurações do app). Com o modo simples ativo,
-ele fecha na hora a tela de recentes e qualquer app que não esteja na tela simples, voltando
-ao início. Ficam liberados a barra de status, o discador, o teclado, os pedidos de permissão e as
-telas do sistema abertas pelo próprio app (seletor de foto, desinstalar, informações do app).
-O serviço não lê o conteúdo da tela, só o nome do app que apareceu. No Android 13 ou mais recente,
-se a opção estiver cinza, abra **Informações do app → ⋮ → Permitir configurações restritas**.
+When full lock isn't possible, turn on the **Simple Mode: protection** service in
+**Settings → Accessibility** (there's a button for it in the app's settings). While simple mode
+is on, it instantly closes the recents screen and any app that isn't on the simple screen,
+going back home. The status bar, the dialer, the keyboard, permission prompts and system screens
+opened by the app itself (photo picker, uninstall, app info) stay allowed.
+The service doesn't read the screen content, only the name of the app that appeared. On
+Android 13 or newer, if the option is greyed out, open **App info → ⋮ → Allow restricted settings**.
 
-## Estrutura
+## Translations
 
-| Arquivo | Função |
+Strings live in `app/src/main/res/values*/strings.xml`:
+
+| Folder | Language |
 |---|---|
-| `HomeActivity.kt` | Tela inicial: grade simples ou encaminhamento ao modo normal |
-| `PinActivity.kt` | Teclado de PIN (criar/verificar). Depois de 5 erros, espera cada vez maior |
-| `AdminActivity.kt` | Configurações |
-| `AppPickerActivity.kt` | Escolha dos apps |
-| `AppearanceActivity.kt` | Fundo, tamanho e estilo, com prévia |
-| `OrderActivity.kt` | Ordem dos apps |
-| `SimpleScreenView.kt` | A tela simples (usada na tela inicial e na prévia) |
-| `Pager.kt` | Páginas horizontais da tela inicial (deslizar para o lado) |
-| `Look.kt` | Fundos, cor de cada app e desenho dos blocos |
-| `Kiosk.kt` | Lock Task Mode (bloqueio total) |
-| `GuardService.kt` | Proteção por acessibilidade: fecha recentes e apps não permitidos no modo simples |
-| `NormalModeService.kt` | Notificação e volta automática ao modo simples quando a tela desliga |
-| `Stats.kt` | Estatísticas do dia (saídas e tempo em cada modo) |
-| `UpdateReceiver.kt` | Após atualizar o app, restaura a tela inicial (com bloqueio total) |
-| `Prefs.kt` | Preferências; PIN guardado como hash PBKDF2 com salt |
+| `values/` | English (default) |
+| `values-pt/` | Portuguese |
+| `values-es/` | Spanish |
+
+To add a language, copy `values/strings.xml` to `values-<code>/strings.xml` and translate it.
+
+## Project structure
+
+| File | Purpose |
+|---|---|
+| `HomeActivity.kt` | Home screen: simple grid or hand-off to normal mode |
+| `PinActivity.kt` | PIN keypad (create/verify). After 5 failures, waits get longer each time |
+| `AdminActivity.kt` | Settings |
+| `AppPickerActivity.kt` | Choosing the apps |
+| `AppearanceActivity.kt` | Background, size and style, with preview |
+| `OrderActivity.kt` | App order |
+| `SimpleScreenView.kt` | The simple screen (used on the home screen and in the preview) |
+| `Pager.kt` | Horizontal home screen pages (swipe sideways) |
+| `Look.kt` | Backgrounds, per-app color and tile drawing |
+| `ArtWallpaper.kt` | Backgrounds drawn in code (gradients, boho, dunes) |
+| `IconPacks.kt` | Icon pack support (ADW/Nova/Apex/GO format) |
+| `Kiosk.kt` | Lock Task Mode (full lock) |
+| `GuardService.kt` | Accessibility protection: closes recents and disallowed apps in simple mode |
+| `NormalModeService.kt` | Notification and automatic return to simple mode when the screen turns off |
+| `Stats.kt` | Daily stats (exits and time in each mode) |
+| `UpdateReceiver.kt` | After an app update, restores the home screen (with full lock) |
+| `Prefs.kt` | Preferences; PIN stored as a salted PBKDF2 hash |

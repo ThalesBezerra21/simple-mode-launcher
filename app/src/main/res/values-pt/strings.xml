@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Modo Simples</string>
+    <string name="guard_label">Modo Simples: proteção</string>
+    <string name="guard_description">Com o modo simples ativo, fecha na hora a tela de apps recentes e qualquer app que não esteja na tela simples. Não lê o conteúdo da tela.</string>
+
+    <string name="exit_hold_desc">Sair do modo simples. Toque e segure.</string>
+    <string name="exit_hold_toast">Toque e segure para sair do modo simples</string>
+    <string name="home_empty">Nenhum app selecionado.\nToque na engrenagem para configurar.</string>
+    <string name="settings_desc">Configurações do modo simples</string>
+    <string name="settings">Configurações</string>
+    <string name="work">trabalho</string>
+    <string name="no_app_found">Nenhum app encontrado</string>
+    <string name="search_apps">Pesquisar apps</string>
+    <string name="page_of">Página %1$d de %2$d</string>
+    <string name="open">Abrir</string>
+    <string name="app_info">Informações do app</string>
+    <string name="uninstall">Desinstalar</string>
+    <string name="remove_from_simple_screen">Remover da tela simples</string>
+    <string name="remove_from_simple_mode">Remover do modo simples</string>
+    <string name="add_to_simple_mode">Adicionar ao modo simples</string>
+    <string name="removed_from_simple_mode">Removido do modo simples</string>
+    <string name="added_to_simple_mode">Adicionado ao modo simples</string>
+    <string name="cancel">Cancelar</string>
+    <string name="could_not_open">Não foi possível abrir</string>
+    <string name="could_not_open_app">Não foi possível abrir o app</string>
+    <string name="could_not_open_app_info">Não foi possível abrir as informações do app</string>
+    <string name="work_paused">Os apps de trabalho estão pausados</string>
+
+    <string name="normal_mode">Modo normal</string>
+    <string name="simple_mode">Modo simples</string>
+    <string name="normal_mode_active">Modo normal ativo</string>
+    <string name="simple_mode_active">Modo simples ativo</string>
+    <string name="tap_to_return">Toque para voltar ao modo simples</string>
+
+    <string name="picker_title">Apps do modo simples</string>
+    <string name="search_app">Buscar app</string>
+    <string name="save">Salvar</string>
+    <plurals name="picker_counter">
+        <item quantity="one">%d selecionado · recomendado até 6 para ficar bem legível</item>
+        <item quantity="other">%d selecionados · recomendado até 6 para ficar bem legível</item>
+    </plurals>
+
+    <string name="appearance">Aparência</string>
+    <string name="background">Fundo</string>
+    <string name="icon_size">Tamanho dos ícones</string>
+    <string name="size_small">Pequeno</string>
+    <string name="size_small_sub">3 por linha</string>
+    <string name="size_medium">Médio</string>
+    <string name="size_medium_sub">2 por linha</string>
+    <string name="size_large">Grande</string>
+    <string name="size_large_sub">Lista</string>
+    <string name="tile_style">Estilo dos blocos</string>
+    <string name="style_colors">Cores</string>
+    <string name="style_colors_sub">do app</string>
+    <string name="style_glass">Vidro</string>
+    <string name="style_glass_sub">claro</string>
+    <string name="style_dark">Escuro</string>
+    <string name="style_dark_sub">discreto</string>
+    <string name="style_none">Nenhum</string>
+    <string name="icon_only">só ícone</string>
+    <string name="icon_pack">Pacote de ícones</string>
+    <string name="app_names">Nomes dos apps</string>
+    <string name="show">Mostrar</string>
+    <string name="with_name">com nome</string>
+    <string name="hide">Esconder</string>
+    <string name="order">Ordem</string>
+    <string name="arrange_order">Organizar ordem dos apps</string>
+    <string name="your_photo">Sua foto</string>
+    <string name="choose_photo">Escolher foto</string>
+    <string name="selected">selecionado</string>
+    <string name="system_default">Padrão do sistema</string>
+    <string name="no_icon_packs">Nenhum pacote de ícones instalado. Instale um pela loja de apps (procure por \"icon pack\") e ele aparece aqui.</string>
+    <string name="could_not_open_gallery">Não foi possível abrir a galeria</string>
+    <string name="applying_photo">Aplicando foto…</string>
+    <string name="could_not_use_image">Não foi possível usar essa imagem</string>
+
+    <string name="wp_black">Preto</string>
+    <string name="wp_midnight">Meia-noite</string>
+    <string name="wp_ocean">Oceano</string>
+    <string name="wp_amethyst">Ametista</string>
+    <string name="wp_sunset">Pôr do sol</string>
+    <string name="wp_forest">Floresta</string>
+    <string name="wp_graphite">Grafite</string>
+    <string name="wp_peach">Pêssego</string>
+    <string name="wp_lavender">Lavanda</string>
+    <string name="wp_mint">Menta</string>
+    <string name="wp_cotton_candy">Algodão doce</string>
+    <string name="wp_aurora">Aurora</string>
+    <string name="wp_terracotta">Terracota</string>
+    <string name="wp_dunes">Dunas</string>
+
+    <string name="app_order">Ordem dos apps</string>
+    <string name="no_apps_yet">Nenhum app selecionado ainda.</string>
+    <string name="order_hint">Use ▲ e ▼ para mudar a posição. O primeiro aparece no alto da tela.</string>
+    <string name="done">Pronto</string>
+    <string name="move_up">Mover %1$s para cima</string>
+    <string name="move_down">Mover %1$s para baixo</string>
+
+    <string name="pin_create">Crie um PIN</string>
+    <string name="pin_enter">Digite o PIN</string>
+    <string name="pin_create_hint">De 4 a 8 dígitos. Ele será pedido para sair do modo simples.</string>
+    <string name="delete">Apagar</string>
+    <string name="pin_too_many">Muitas tentativas. Aguarde %1$d s.</string>
+    <string name="pin_wrong">PIN incorreto</string>
+    <string name="pin_too_short">O PIN precisa ter pelo menos 4 dígitos</string>
+    <string name="pin_confirm">Confirme o PIN</string>
+    <string name="pin_confirm_hint">Digite o mesmo PIN novamente</string>
+    <string name="pin_mismatch">Os PINs não conferem. Tente de novo.</string>
+    <string name="pin_changed">PIN alterado</string>
+
+    <string name="exit_simple_mode">Sair do modo simples</string>
+    <string name="activate_now">▶  Ativar modo simples agora</string>
+    <string name="simple_screen">Tela simples</string>
+    <plurals name="apps_shown">
+        <item quantity="one">Apps mostrados  ·  %d selecionado</item>
+        <item quantity="other">Apps mostrados  ·  %d selecionados</item>
+    </plurals>
+    <string name="appearance_button">Aparência: fundo, tamanho e ordem dos ícones</string>
+    <string name="normal_mode_security">Modo normal e segurança</string>
+    <string name="normal_launcher_button">Launcher do modo normal  ·  %1$s</string>
+    <string name="autolock">Voltar ao modo simples quando a tela desligar</string>
+    <string name="change_pin">Alterar PIN</string>
+    <string name="default_launcher">Launcher padrão</string>
+    <string name="is_default_launcher">✓ Este app é o launcher padrão.</string>
+    <string name="not_default_launcher">⚠ Este app ainda não é o launcher padrão. Sem isso o botão Home não leva ao modo simples.</string>
+    <string name="set_default_launcher">Definir como launcher padrão</string>
+    <string name="full_lock">Bloqueio total</string>
+    <string name="full_lock_on">✓ Ativo. No modo simples, a barra de notificações, a tela de apps recentes e a troca de launcher ficam bloqueadas; só os apps escolhidos (e o telefone) podem ser abertos.</string>
+    <string name="disable_full_lock">Desativar bloqueio total</string>
+    <string name="full_lock_off">Inativo. Sem ele, alguém pode sair do modo simples pela barra de notificações ou pelos apps recentes.\n\nPara ativar, conecte o celular ao computador e rode (é preciso remover as contas do aparelho antes e adicioná-las depois):</string>
+    <string name="recents_protection">Proteção dos apps recentes</string>
+    <string name="recents_protection_on">✓ Ativa. No modo simples, a tela de apps recentes e qualquer app fora da tela simples fecham na hora. Para desligar, saia do modo simples e desative \"%1$s\" em Configurações → Acessibilidade.</string>
+    <string name="recents_protection_off">Sem o bloqueio total, a tela de apps recentes (do launcher do sistema, com o papel de parede dele) deixa abrir outros apps. Esta proteção fecha essa tela na hora no modo simples.\n\nEm Acessibilidade, ative \"%1$s\". Se a opção estiver cinza, abra Configurações → Apps → %2$s → ⋮ → \"Permitir configurações restritas\" e tente de novo.</string>
+    <string name="enable_protection">Ativar proteção</string>
+    <string name="lock_legend">🔒 = pede o PIN enquanto o modo simples estiver ativo.</string>
+    <string name="status_since">%1$s desde %2$s</string>
+    <string name="today">HOJE</string>
+    <plurals name="exits_label">
+        <item quantity="one">vez que o modo simples\nfoi desativado</item>
+        <item quantity="other">vezes que o modo simples\nfoi desativado</item>
+    </plurals>
+    <string name="usage_needs_p">O tempo de uso precisa do Android 9 ou mais recente.</string>
+    <string name="usage_needs_access">Para mostrar o tempo de uso em cada modo (só com a tela ligada e desbloqueada), permita o acesso aos dados de uso.</string>
+    <string name="allow_usage_access">Permitir acesso aos dados de uso</string>
+    <plurals name="stats_desc_exits">
+        <item quantity="one">Hoje: o modo simples foi desativado %d vez.</item>
+        <item quantity="other">Hoje: o modo simples foi desativado %d vezes.</item>
+    </plurals>
+    <string name="stats_desc_no_access">Tempo de uso indisponível: falta permitir o acesso aos dados de uso.</string>
+    <string name="stats_desc_times">Tempo de uso no modo simples: %1$s. Tempo de uso no modo normal: %2$s.</string>
+    <string name="usage_header">TEMPO DE USO · TELA LIGADA E DESBLOQUEADA</string>
+    <string name="choose_one_app">Escolha pelo menos um app primeiro</string>
+    <string name="available_in_normal_mode">Disponível no modo normal</string>
+    <string name="this_app_list">lista deste app</string>
+    <string name="this_launcher_app_list">Lista de apps deste launcher</string>
+    <string name="on_exit_open">Ao sair do modo simples, abrir:</string>
+    <string name="disable_full_lock_q">Desativar bloqueio total?</string>
+    <string name="disable_full_lock_msg">O modo simples continuará funcionando, mas será possível sair dele pela barra de notificações. Para reativar será preciso usar o adb de novo. Necessário para desinstalar o app.</string>
+    <string name="disable">Desativar</string>
+</resources>

@@ -113,7 +113,7 @@ class AdminActivity : Activity() {
                 }
             }
             REQ_NEW_PIN -> if (resultCode == RESULT_OK)
-                Toast.makeText(this, "PIN alterado", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.pin_changed), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -123,34 +123,34 @@ class AdminActivity : Activity() {
         val y = scroll.scrollY
         content.removeAllViews()
 
-        content.addView(Ui.text(this, "Modo Simples", 30f, bold = true))
+        content.addView(Ui.text(this, getString(R.string.app_name), 30f, bold = true))
         content.addView(statusLine())
 
         statsCard = buildStatsCard()
         content.addView(statsCard)
 
         if (locked) {
-            content.addView(Ui.button(this, "Sair do modo simples", Ui.ACCENT) { exitSimpleMode() }
+            content.addView(Ui.button(this, getString(R.string.exit_simple_mode), Ui.ACCENT) { exitSimpleMode() }
                 .withLock())
         } else {
-            content.addView(Ui.button(this, "▶  Ativar modo simples agora", Ui.ACCENT) { activateSimpleMode() })
+            content.addView(Ui.button(this, getString(R.string.activate_now), Ui.ACCENT) { activateSimpleMode() })
         }
 
-        section("Tela simples")
+        section(getString(R.string.simple_screen))
         val n = prefs.allowedApps.size
-        content.addView(Ui.button(this, "Apps mostrados  ·  $n selecionado${if (n == 1) "" else "s"}") {
+        content.addView(Ui.button(this, resources.getQuantityString(R.plurals.apps_shown, n, n)) {
             protectedAction { startActivity(Intent(this, AppPickerActivity::class.java)) }
         }.withLock())
-        content.addView(Ui.button(this, "Aparência: fundo, tamanho e ordem dos ícones") {
+        content.addView(Ui.button(this, getString(R.string.appearance_button)) {
             startActivity(Intent(this, AppearanceActivity::class.java))
         })
 
-        section("Modo normal e segurança")
-        content.addView(Ui.button(this, "Launcher do modo normal  ·  ${normalLauncherLabel()}") {
+        section(getString(R.string.normal_mode_security))
+        content.addView(Ui.button(this, getString(R.string.normal_launcher_button, normalLauncherLabel())) {
             protectedAction { chooseNormalLauncher() }
         }.withLock())
         content.addView(CheckBox(this).apply {
-            text = "Voltar ao modo simples quando a tela desligar"
+            text = getString(R.string.autolock)
             if (locked && !pinOk) Ui.markLocked(this)
             setTextColor(Ui.TEXT)
             textSize = 17f
@@ -161,39 +161,36 @@ class AdminActivity : Activity() {
                 protectedAction { prefs.autoLockOnScreenOff = !prefs.autoLockOnScreenOff; build() }
             }
         })
-        content.addView(Ui.button(this, "Alterar PIN") {
+        content.addView(Ui.button(this, getString(R.string.change_pin)) {
             protectedAction {
                 @Suppress("DEPRECATION")
                 startActivityForResult(PinActivity.create(this), REQ_NEW_PIN)
             }
         }.withLock())
 
-        section("Launcher padrão")
+        section(getString(R.string.default_launcher))
         if (Apps.isDefaultHome(this)) {
-            content.addView(Ui.text(this, "✓ Este app é o launcher padrão.", 16f, Ui.MUTED))
+            content.addView(Ui.text(this, getString(R.string.is_default_launcher), 16f, Ui.MUTED))
         } else {
             content.addView(Ui.text(this,
-                "⚠ Este app ainda não é o launcher padrão. Sem isso o botão Home não leva ao modo simples.",
+                getString(R.string.not_default_launcher),
                 16f, Ui.DANGER))
-            content.addView(Ui.button(this, "Definir como launcher padrão") {
+            content.addView(Ui.button(this, getString(R.string.set_default_launcher)) {
                 protectedAction { openOutside(Intent(Settings.ACTION_HOME_SETTINGS)) }
             }.withLock())
         }
 
-        section("Bloqueio total")
+        section(getString(R.string.full_lock))
         if (Kiosk.isOwner(this)) {
             content.addView(Ui.text(this,
-                "✓ Ativo. No modo simples, a barra de notificações, a tela de apps recentes e " +
-                    "a troca de launcher ficam bloqueadas; só os apps escolhidos (e o telefone) podem ser abertos.",
+                getString(R.string.full_lock_on),
                 16f, Ui.MUTED))
-            content.addView(Ui.button(this, "Desativar bloqueio total", Ui.TILE) {
+            content.addView(Ui.button(this, getString(R.string.disable_full_lock), Ui.TILE) {
                 protectedAction { confirmRemoveOwner() }
             }.withLock())
         } else {
             content.addView(Ui.text(this,
-                "Inativo. Sem ele, alguém pode sair do modo simples pela barra de notificações " +
-                    "ou pelos apps recentes.\n\nPara ativar, conecte o celular ao computador e rode " +
-                    "(é preciso remover as contas do aparelho antes e adicioná-las depois):",
+                getString(R.string.full_lock_off),
                 16f, Ui.MUTED))
             content.addView(Ui.text(this,
                 "adb shell dpm set-device-owner $packageName/.AdminReceiver",
@@ -207,22 +204,16 @@ class AdminActivity : Activity() {
                     ).apply { topMargin = dp(10) }
                 })
 
-            section("Proteção dos apps recentes")
+            section(getString(R.string.recents_protection))
             if (GuardService.isEnabled(this)) {
                 content.addView(Ui.text(this,
-                    "✓ Ativa. No modo simples, a tela de apps recentes e qualquer app fora da tela simples " +
-                        "fecham na hora. Para desligar, saia do modo simples e desative \"${getString(R.string.guard_label)}\" " +
-                        "em Configurações → Acessibilidade.",
+                    getString(R.string.recents_protection_on, getString(R.string.guard_label)),
                     16f, Ui.MUTED))
             } else {
                 content.addView(Ui.text(this,
-                    "Sem o bloqueio total, a tela de apps recentes (do launcher do sistema, com o papel de parede dele) " +
-                        "deixa abrir outros apps. Esta proteção fecha essa tela na hora no modo simples.\n\n" +
-                        "Em Acessibilidade, ative \"${getString(R.string.guard_label)}\". Se a opção estiver " +
-                        "cinza, abra Configurações → Apps → Modo Simples → ⋮ → \"Permitir configurações restritas\" " +
-                        "e tente de novo.",
+                    getString(R.string.recents_protection_off, getString(R.string.guard_label), getString(R.string.app_name)),
                     16f, Ui.MUTED))
-                content.addView(Ui.button(this, "Ativar proteção", Ui.ACCENT) {
+                content.addView(Ui.button(this, getString(R.string.enable_protection), Ui.ACCENT) {
                     protectedAction { openOutside(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
                 }.withLock())
             }
@@ -230,7 +221,7 @@ class AdminActivity : Activity() {
 
         if (locked && !pinOk) {
             content.addView(Ui.text(this, "", 14f, Ui.MUTED).apply {
-                text = Ui.withInlineLock(this@AdminActivity, "🔒 = pede o PIN enquanto o modo simples estiver ativo.")
+                text = Ui.withInlineLock(this@AdminActivity, getString(R.string.lock_legend))
             }
                 .apply { setPadding(dp(4), dp(24), 0, 0) })
         }
@@ -246,7 +237,7 @@ class AdminActivity : Activity() {
 
     private fun statusLine(): View {
         val since = DateFormat.getTimeFormat(this).format(Date(prefs.modeSince))
-        val label = if (locked) "Modo simples ativo" else "Modo normal ativo"
+        val label = getString(if (locked) R.string.simple_mode_active else R.string.normal_mode_active)
         val color = if (locked) SIMPLE_COLOR else NORMAL_COLOR
         return LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -255,7 +246,7 @@ class AdminActivity : Activity() {
             addView(View(context).apply {
                 background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(color) }
             }, LinearLayout.LayoutParams(dp(10), dp(10)).apply { marginEnd = dp(10) })
-            addView(Ui.text(context, "$label desde $since", 16f, Ui.MUTED))
+            addView(Ui.text(context, getString(R.string.status_since, label, since), 16f, Ui.MUTED))
         }
     }
 
@@ -275,7 +266,7 @@ class AdminActivity : Activity() {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = dp(16); bottomMargin = dp(6) }
         }
-        card.addView(Ui.text(this, "HOJE", 13f, Ui.MUTED, bold = true))
+        card.addView(Ui.text(this, getString(R.string.today), 13f, Ui.MUTED, bold = true))
 
         // Saídas do modo simples
         card.addView(LinearLayout(this).apply {
@@ -288,7 +279,7 @@ class AdminActivity : Activity() {
             // Sem cortar padding da fonte: em fontes como a da Samsung os números são mais altos.
             addView(Ui.text(context, "${day.exits}", 56f, Ui.TEXT, bold = true))
             addView(Ui.text(context,
-                if (day.exits == 1) "vez que o modo simples\nfoi desativado" else "vezes que o modo simples\nfoi desativado",
+                resources.getQuantityString(R.plurals.exits_label, day.exits),
                 16f, Ui.MUTED).apply { setPadding(dp(14), 0, 0, 0) })
         })
 
@@ -296,22 +287,21 @@ class AdminActivity : Activity() {
             // Sem a permissão não dá para saber quando a tela esteve em uso.
             card.addView(Ui.text(this,
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P)
-                    "O tempo de uso precisa do Android 9 ou mais recente."
+                    getString(R.string.usage_needs_p)
                 else
-                    "Para mostrar o tempo de uso em cada modo (só com a tela ligada e desbloqueada), " +
-                        "permita o acesso aos dados de uso.",
+                    getString(R.string.usage_needs_access),
                 16f, Ui.MUTED))
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                card.addView(Ui.button(this, "Permitir acesso aos dados de uso", Ui.ACCENT) {
+                card.addView(Ui.button(this, getString(R.string.allow_usage_access), Ui.ACCENT) {
                     protectedAction { openUsageAccessSettings() }
                 }.withLock().apply { gravity = Gravity.CENTER })
             }
-            card.contentDescription = "Hoje: o modo simples foi desativado ${day.exits} vezes. " +
-                "Tempo de uso indisponível: falta permitir o acesso aos dados de uso."
+            card.contentDescription = resources.getQuantityString(R.plurals.stats_desc_exits, day.exits, day.exits) + " " +
+                getString(R.string.stats_desc_no_access)
             return card
         }
 
-        card.addView(Ui.text(this, "TEMPO DE USO · TELA LIGADA E DESBLOQUEADA", 12f, Ui.MUTED, bold = true)
+        card.addView(Ui.text(this, getString(R.string.usage_header), 12f, Ui.MUTED, bold = true)
             .apply { setPadding(0, 0, 0, dp(8)) })
 
         // Barra de proporção
@@ -331,14 +321,13 @@ class AdminActivity : Activity() {
         card.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, dp(14), 0, 0)
-            addView(timeColumn("Modo simples", day.simpleMs, SIMPLE_COLOR),
+            addView(timeColumn(getString(R.string.simple_mode), day.simpleMs, SIMPLE_COLOR),
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(timeColumn("Modo normal", day.normalMs, NORMAL_COLOR),
+            addView(timeColumn(getString(R.string.normal_mode), day.normalMs, NORMAL_COLOR),
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         })
-        card.contentDescription = "Hoje: o modo simples foi desativado ${day.exits} vezes. " +
-            "Tempo de uso no modo simples: ${Stats.formatDuration(day.simpleMs)}. " +
-            "Tempo de uso no modo normal: ${Stats.formatDuration(day.normalMs)}."
+        card.contentDescription = resources.getQuantityString(R.plurals.stats_desc_exits, day.exits, day.exits) + " " +
+            getString(R.string.stats_desc_times, Stats.formatDuration(day.simpleMs), Stats.formatDuration(day.normalMs))
         return card
     }
 
@@ -367,7 +356,7 @@ class AdminActivity : Activity() {
 
     private fun activateSimpleMode() {
         if (prefs.allowedApps.isEmpty()) {
-            Toast.makeText(this, "Escolha pelo menos um app primeiro", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.choose_one_app), Toast.LENGTH_LONG).show()
             startActivity(Intent(this, AppPickerActivity::class.java))
             return
         }
@@ -387,7 +376,7 @@ class AdminActivity : Activity() {
     /** Abre outro app; com o bloqueio total ativo isso não é permitido. */
     private fun openOutside(intent: Intent) {
         if (Kiosk.isActive(this)) {
-            Toast.makeText(this, "Disponível no modo normal", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.available_in_normal_mode), Toast.LENGTH_LONG).show()
         } else {
             // A proteção (GuardService) libera essa tela do sistema até voltar para cá.
             if (locked) Kiosk.allowExternal(this, prefs, intent)
@@ -395,7 +384,7 @@ class AdminActivity : Activity() {
                 startActivity(intent)
             } catch (_: Exception) {
                 Kiosk.clearExternal(this, prefs)
-                Toast.makeText(this, "Não foi possível abrir", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.could_not_open), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -426,16 +415,16 @@ class AdminActivity : Activity() {
 
     private fun normalLauncherLabel(): String {
         val cn = prefs.normalLauncher?.let { ComponentName.unflattenFromString(it) }
-            ?: return "lista deste app"
+            ?: return getString(R.string.this_app_list)
         return Apps.otherLaunchers(this).firstOrNull { it.activityInfo.packageName == cn.packageName }
-            ?.loadLabel(packageManager)?.toString() ?: "lista deste app"
+            ?.loadLabel(packageManager)?.toString() ?: getString(R.string.this_app_list)
     }
 
     private fun chooseNormalLauncher() {
         val launchers = Apps.otherLaunchers(this)
-        val names = listOf("Lista de apps deste launcher") + launchers.map { it.loadLabel(packageManager).toString() }
+        val names = listOf(getString(R.string.this_launcher_app_list)) + launchers.map { it.loadLabel(packageManager).toString() }
         AlertDialog.Builder(this)
-            .setTitle("Ao sair do modo simples, abrir:")
+            .setTitle(getString(R.string.on_exit_open))
             .setItems(names.toTypedArray()) { _, which ->
                 prefs.normalLauncher = if (which == 0) null else launchers[which - 1].activityInfo.let {
                     ComponentName(it.packageName, it.name).flattenToString()
@@ -447,11 +436,10 @@ class AdminActivity : Activity() {
 
     private fun confirmRemoveOwner() {
         AlertDialog.Builder(this)
-            .setTitle("Desativar bloqueio total?")
-            .setMessage("O modo simples continuará funcionando, mas será possível sair dele pela barra de " +
-                "notificações. Para reativar será preciso usar o adb de novo. Necessário para desinstalar o app.")
-            .setPositiveButton("Desativar") { _, _ -> Kiosk.removeOwner(this); build() }
-            .setNegativeButton("Cancelar", null)
+            .setTitle(getString(R.string.disable_full_lock_q))
+            .setMessage(getString(R.string.disable_full_lock_msg))
+            .setPositiveButton(getString(R.string.disable)) { _, _ -> Kiosk.removeOwner(this); build() }
+            .setNegativeButton(getString(R.string.cancel), null)
             .show()
     }
 

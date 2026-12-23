@@ -36,10 +36,10 @@ class PinActivity : Activity() {
             setBackgroundColor(Ui.BG)
         }
         root.padForSystemBars(dp(24), dp(32), dp(24), dp(24))
-        title = Ui.text(this, if (mode == MODE_CREATE) "Crie um PIN" else "Digite o PIN", 26f, bold = true)
+        title = Ui.text(this, getString(if (mode == MODE_CREATE) R.string.pin_create else R.string.pin_enter), 26f, bold = true)
         dots = Ui.text(this, "", 34f).apply { setPadding(0, dp(24), 0, dp(8)); minHeight = dp(64) }
         message = Ui.text(this, "", 16f, Ui.MUTED).apply { gravity = Gravity.CENTER; minHeight = dp(48) }
-        if (mode == MODE_CREATE) message.text = "De 4 a 8 dígitos. Ele será pedido para sair do modo simples."
+        if (mode == MODE_CREATE) message.text = getString(R.string.pin_create_hint)
         root.addView(title); root.addView(dots); root.addView(message)
 
         val pad = GridLayout(this).apply { columnCount = 3 }
@@ -51,7 +51,7 @@ class PinActivity : Activity() {
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 28f)
                 background = Ui.rounded(this@PinActivity, if (k == "OK") Ui.ACCENT else Ui.TILE, 40)
                 stateListAnimator = null
-                contentDescription = if (k == "⌫") "Apagar" else k
+                contentDescription = if (k == "⌫") getString(R.string.delete) else k
                 setOnClickListener { onKey(k) }
                 layoutParams = GridLayout.LayoutParams().apply {
                     width = dp(84); height = dp(84)
@@ -63,7 +63,7 @@ class PinActivity : Activity() {
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(16) })
 
-        root.addView(Ui.button(this, "Cancelar", Ui.BG) { cancel() }.apply { gravity = Gravity.CENTER })
+        root.addView(Ui.button(this, getString(R.string.cancel), Ui.BG) { cancel() }.apply { gravity = Gravity.CENTER })
 
         setContentView(root)
     }
@@ -87,7 +87,7 @@ class PinActivity : Activity() {
     private fun verify(pin: String) {
         val wait = prefs.lockoutRemainingMs()
         if (wait > 0) {
-            message.text = "Muitas tentativas. Aguarde ${(wait + 999) / 1000} s."
+            message.text = getString(R.string.pin_too_many, (wait + 999) / 1000)
             return
         }
         if (prefs.checkPin(pin)) {
@@ -97,20 +97,20 @@ class PinActivity : Activity() {
         } else {
             prefs.registerFailure()
             message.setTextColor(Ui.DANGER)
-            message.text = "PIN incorreto"
+            message.text = getString(R.string.pin_wrong)
         }
     }
 
     private fun create(pin: String) {
         if (pin.length < 4) {
-            message.text = "O PIN precisa ter pelo menos 4 dígitos"
+            message.text = getString(R.string.pin_too_short)
             return
         }
         val first = firstPin
         if (first == null) {
             firstPin = pin
-            title.text = "Confirme o PIN"
-            message.text = "Digite o mesmo PIN novamente"
+            title.text = getString(R.string.pin_confirm)
+            message.text = getString(R.string.pin_confirm_hint)
         } else if (first == pin) {
             prefs.setPin(pin)
             prefs.resetFailures()
@@ -118,8 +118,8 @@ class PinActivity : Activity() {
             finish()
         } else {
             firstPin = null
-            title.text = "Crie um PIN"
-            message.text = "Os PINs não conferem. Tente de novo."
+            title.text = getString(R.string.pin_create)
+            message.text = getString(R.string.pin_mismatch)
         }
     }
 

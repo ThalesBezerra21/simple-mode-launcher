@@ -47,7 +47,7 @@ class NormalModeService : Service() {
         }
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Modo normal", NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(CHANNEL, getString(R.string.normal_mode), NotificationManager.IMPORTANCE_LOW)
         )
         val tap = PendingIntent.getActivity(
             this, 0, homeIntent(this).putExtra(HomeActivity.EXTRA_LOCK, true),
@@ -55,8 +55,8 @@ class NormalModeService : Service() {
         )
         val notification = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle("Modo normal ativo")
-            .setContentText("Toque para voltar ao modo simples")
+            .setContentTitle(getString(R.string.normal_mode_active))
+            .setContentText(getString(R.string.tap_to_return))
             .setContentIntent(tap)
             .setOngoing(true)
             .build()

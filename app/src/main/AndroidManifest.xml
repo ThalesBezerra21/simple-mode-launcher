@@ -22,6 +22,30 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.HOME" />
         </intent>
+        <!-- Pacotes de ícones (formato ADW/Nova/Apex/GO): Aparência > Pacote de ícones -->
+        <intent>
+            <action android:name="org.adw.launcher.THEMES" />
+        </intent>
+        <intent>
+            <action android:name="com.novalauncher.THEME" />
+        </intent>
+        <intent>
+            <action android:name="com.teslacoilsw.launcher.THEME" />
+        </intent>
+        <intent>
+            <action android:name="com.gau.go.launcherex.theme" />
+        </intent>
+        <intent>
+            <action android:name="com.dlto.atom.launcher.THEME" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="com.anddoes.launcher.THEME" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="com.fede.launcher.THEME_ICONPACK" />
+        </intent>
         <!-- Telas do sistema liberadas por um instante no bloqueio total -->
         <intent>
             <action android:name="android.intent.action.OPEN_DOCUMENT" />
@@ -97,7 +121,7 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Detecta o desligamento da tela para reativar o modo simples do launcher" />
+                android:value="Detects the screen turning off to turn the launcher simple mode back on" />
         </service>
 
         <!-- Proteção sem bloqueio total: fecha os recentes e apps não permitidos no modo simples -->

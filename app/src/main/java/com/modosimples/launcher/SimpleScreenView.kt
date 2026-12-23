@@ -36,13 +36,14 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
     private val pager = Pager(ctx)
     private val dots = LinearLayout(ctx).apply { gravity = Gravity.CENTER }
     private val icons = HashMap<String, Drawable>()
+    private var iconGeneration = IconPacks.generation
     val actionButton = ImageView(ctx)
     val settingsButton = ImageView(ctx)
     val emptyText = TextView(ctx)
 
     /** Barra de pesquisa (só na lista de todos os apps do modo normal). */
     val searchBox = EditText(ctx).apply {
-        hint = "Pesquisar apps"
+        hint = context.getString(R.string.search_apps)
         setHintTextColor(Color.argb(170, 255, 255, 255))
         setTextColor(Color.WHITE)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
@@ -56,7 +57,7 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
         setPadding(context.dp(18), context.dp(13), context.dp(18), context.dp(13))
         setCompoundDrawablesRelativeWithIntrinsicBounds(android.R.drawable.ic_menu_search, 0, 0, 0)
         compoundDrawablePadding = context.dp(10)
-        contentDescription = "Pesquisar apps"
+        contentDescription = context.getString(R.string.search_apps)
         visibility = View.GONE
     }
 
@@ -103,7 +104,7 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
             b.isClickable = true
         }
         settingsButton.setImageResource(R.drawable.ic_settings)
-        settingsButton.contentDescription = "Configurações"
+        settingsButton.contentDescription = context.getString(R.string.settings)
         settingsButton.alpha = 0.75f
         header.addView(settingsButton, LinearLayout.LayoutParams(dp(50), dp(50)).apply {
             topMargin = dp(10); marginEnd = dp(12)
@@ -151,6 +152,13 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
         buildPages()
     }
 
+    /** Redesenha os apps com os ícones atuais (depois que o pacote de ícones termina de carregar). */
+    fun refreshIcons() {
+        icons.clear()
+        iconGeneration = IconPacks.generation
+        buildPages()
+    }
+
     /** Volta para a primeira página. */
     fun firstPage() = pager.setPage(0)
 
@@ -190,12 +198,13 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
     }
 
     private fun rows(req: Request): List<View> {
+        if (iconGeneration != IconPacks.generation) { icons.clear(); iconGeneration = IconPacks.generation }
         val cols = Look.columns(req.size)
         val gap = if (req.size == Look.SIZE_MINI) 0 else context.dp(if (req.size == Look.SIZE_SMALL) 6 else 8)
         return req.apps.chunked(cols).map { rowApps ->
             val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
             for (app in rowApps) {
-                val icon = icons.getOrPut(app.key) { app.icon(context.packageManager) }
+                val icon = icons.getOrPut(app.key) { app.icon(context) }
                 val tile = Look.tile(context, app, icon, req.size, req.style, req.showLabels)
                 tile.setOnClickListener { req.onClick(app) }
                 req.onLongClick?.let { cb -> tile.setOnLongClickListener { cb(app); true } }
@@ -219,7 +228,7 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
     private fun updateDots() {
         val n = pager.pageCount
         dots.visibility = if (n > 1) View.VISIBLE else View.INVISIBLE
-        dots.contentDescription = "Página ${pager.currentPage + 1} de $n"
+        dots.contentDescription = context.getString(R.string.page_of, pager.currentPage + 1, n)
         if (dots.childCount != n) {
             dots.removeAllViews()
             repeat(n) {

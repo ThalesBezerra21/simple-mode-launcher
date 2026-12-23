@@ -1,5 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Modo Simples</string>
-    <string name="guard_label">Modo Simples: proteção</string>
-    <string name="guard_description">Com o modo simples ativo, fecha na hora a tela de apps recentes e qualquer app que não esteja na tela simples. Não lê o conteúdo da tela.</string>
+    <string name="app_name">Simple Mode</string>
+    <string name="guard_label">Simple Mode: protection</string>
+    <string name="guard_description">While simple mode is on, instantly closes the recent apps screen and any app that is not on the simple screen. It does not read the screen content.</string>
+
+    <!-- Home -->
+    <string name="exit_hold_desc">Exit simple mode. Touch and hold.</string>
+    <string name="exit_hold_toast">Touch and hold to exit simple mode</string>
+    <string name="home_empty">No apps selected.\nTap the gear to set up.</string>
+    <string name="settings_desc">Simple mode settings</string>
+    <string name="settings">Settings</string>
+    <string name="work">work</string>
+    <string name="no_app_found">No apps found</string>
+    <string name="search_apps">Search apps</string>
+    <string name="page_of">Page %1$d of %2$d</string>
+    <string name="open">Open</string>
+    <string name="app_info">App info</string>
+    <string name="uninstall">Uninstall</string>
+    <string name="remove_from_simple_screen">Remove from simple screen</string>
+    <string name="remove_from_simple_mode">Remove from simple mode</string>
+    <string name="add_to_simple_mode">Add to simple mode</string>
+    <string name="removed_from_simple_mode">Removed from simple mode</string>
+    <string name="added_to_simple_mode">Added to simple mode</string>
+    <string name="cancel">Cancel</string>
+    <string name="could_not_open">Couldn\'t open</string>
+    <string name="could_not_open_app">Couldn\'t open the app</string>
+    <string name="could_not_open_app_info">Couldn\'t open the app info</string>
+    <string name="work_paused">Work apps are paused</string>
+
+    <!-- Notification -->
+    <string name="normal_mode">Normal mode</string>
+    <string name="simple_mode">Simple mode</string>
+    <string name="normal_mode_active">Normal mode on</string>
+    <string name="simple_mode_active">Simple mode on</string>
+    <string name="tap_to_return">Tap to return to simple mode</string>
+
+    <!-- App picker -->
+    <string name="picker_title">Simple mode apps</string>
+    <string name="search_app">Search app</string>
+    <string name="save">Save</string>
+    <plurals name="picker_counter">
+        <item quantity="one">%d selected · up to 6 recommended for easy reading</item>
+        <item quantity="other">%d selected · up to 6 recommended for easy reading</item>
+    </plurals>
+
+    <!-- Appearance -->
+    <string name="appearance">Appearance</string>
+    <string name="background">Background</string>
+    <string name="icon_size">Icon size</string>
+    <string name="size_small">Small</string>
+    <string name="size_small_sub">3 per row</string>
+    <string name="size_medium">Medium</string>
+    <string name="size_medium_sub">2 per row</string>
+    <string name="size_large">Large</string>
+    <string name="size_large_sub">List</string>
+    <string name="tile_style">Tile style</string>
+    <string name="style_colors">Colors</string>
+    <string name="style_colors_sub">from app</string>
+    <string name="style_glass">Glass</string>
+    <string name="style_glass_sub">light</string>
+    <string name="style_dark">Dark</string>
+    <string name="style_dark_sub">subtle</string>
+    <string name="style_none">None</string>
+    <string name="icon_only">icon only</string>
+    <string name="icon_pack">Icon pack</string>
+    <string name="app_names">App names</string>
+    <string name="show">Show</string>
+    <string name="with_name">with name</string>
+    <string name="hide">Hide</string>
+    <string name="order">Order</string>
+    <string name="arrange_order">Arrange app order</string>
+    <string name="your_photo">Your photo</string>
+    <string name="choose_photo">Choose photo</string>
+    <string name="selected">selected</string>
+    <string name="system_default">System default</string>
+    <string name="no_icon_packs">No icon packs installed. Install one from the app store (search for \"icon pack\") and it will show up here.</string>
+    <string name="could_not_open_gallery">Couldn\'t open the gallery</string>
+    <string name="applying_photo">Applying photo…</string>
+    <string name="could_not_use_image">Couldn\'t use that image</string>
+
+    <!-- Wallpapers -->
+    <string name="wp_black">Black</string>
+    <string name="wp_midnight">Midnight</string>
+    <string name="wp_ocean">Ocean</string>
+    <string name="wp_amethyst">Amethyst</string>
+    <string name="wp_sunset">Sunset</string>
+    <string name="wp_forest">Forest</string>
+    <string name="wp_graphite">Graphite</string>
+    <string name="wp_peach">Peach</string>
+    <string name="wp_lavender">Lavender</string>
+    <string name="wp_mint">Mint</string>
+    <string name="wp_cotton_candy">Cotton candy</string>
+    <string name="wp_aurora">Aurora</string>
+    <string name="wp_terracotta">Terracotta</string>
+    <string name="wp_dunes">Dunes</string>
+
+    <!-- Order -->
+    <string name="app_order">App order</string>
+    <string name="no_apps_yet">No apps selected yet.</string>
+    <string name="order_hint">Use ▲ and ▼ to change the position. The first one appears at the top of the screen.</string>
+    <string name="done">Done</string>
+    <string name="move_up">Move %1$s up</string>
+    <string name="move_down">Move %1$s down</string>
+
+    <!-- PIN -->
+    <string name="pin_create">Create a PIN</string>
+    <string name="pin_enter">Enter the PIN</string>
+    <string name="pin_create_hint">4 to 8 digits. It will be required to exit simple mode.</string>
+    <string name="delete">Delete</string>
+    <string name="pin_too_many">Too many attempts. Wait %1$d s.</string>
+    <string name="pin_wrong">Wrong PIN</string>
+    <string name="pin_too_short">The PIN must have at least 4 digits</string>
+    <string name="pin_confirm">Confirm the PIN</string>
+    <string name="pin_confirm_hint">Enter the same PIN again</string>
+    <string name="pin_mismatch">The PINs don\'t match. Try again.</string>
+    <string name="pin_changed">PIN changed</string>
+
+    <!-- Settings -->
+    <string name="exit_simple_mode">Exit simple mode</string>
+    <string name="activate_now">▶  Turn on simple mode now</string>
+    <string name="simple_screen">Simple screen</string>
+    <plurals name="apps_shown">
+        <item quantity="one">Apps shown  ·  %d selected</item>
+        <item quantity="other">Apps shown  ·  %d selected</item>
+    </plurals>
+    <string name="appearance_button">Appearance: background, size and icon order</string>
+    <string name="normal_mode_security">Normal mode and security</string>
+    <string name="normal_launcher_button">Normal mode launcher  ·  %1$s</string>
+    <string name="autolock">Return to simple mode when the screen turns off</string>
+    <string name="change_pin">Change PIN</string>
+    <string name="default_launcher">Default launcher</string>
+    <string name="is_default_launcher">✓ This app is the default launcher.</string>
+    <string name="not_default_launcher">⚠ This app is not the default launcher yet. Without it, the Home button won\'t go to simple mode.</string>
+    <string name="set_default_launcher">Set as default launcher</string>
+    <string name="full_lock">Full lock</string>
+    <string name="full_lock_on">✓ On. In simple mode, the notification shade, the recent apps screen and launcher switching are blocked; only the chosen apps (and the phone app) can be opened.</string>
+    <string name="disable_full_lock">Turn off full lock</string>
+    <string name="full_lock_off">Off. Without it, someone can leave simple mode through the notification shade or the recent apps.\n\nTo turn it on, connect the phone to a computer and run (you need to remove the device accounts first and add them back afterwards):</string>
+    <string name="recents_protection">Recent apps protection</string>
+    <string name="recents_protection_on">✓ On. In simple mode, the recent apps screen and any app outside the simple screen close instantly. To turn it off, exit simple mode and disable \"%1$s\" in Settings → Accessibility.</string>
+    <string name="recents_protection_off">Without full lock, the recent apps screen (drawn by the system launcher, with its wallpaper) lets other apps be opened. This protection closes that screen instantly in simple mode.\n\nIn Accessibility, turn on \"%1$s\". If the option is greyed out, open Settings → Apps → %2$s → ⋮ → \"Allow restricted settings\" and try again.</string>
+    <string name="enable_protection">Turn on protection</string>
+    <string name="lock_legend">🔒 = asks for the PIN while simple mode is on.</string>
+    <string name="status_since">%1$s since %2$s</string>
+    <string name="today">TODAY</string>
+    <plurals name="exits_label">
+        <item quantity="one">time simple mode\nwas turned off</item>
+        <item quantity="other">times simple mode\nwas turned off</item>
+    </plurals>
+    <string name="usage_needs_p">Usage time needs Android 9 or newer.</string>
+    <string name="usage_needs_access">To show the usage time in each mode (only while the screen is on and unlocked), allow access to usage data.</string>
+    <string name="allow_usage_access">Allow access to usage data</string>
+    <plurals name="stats_desc_exits">
+        <item quantity="one">Today: simple mode was turned off %d time.</item>
+        <item quantity="other">Today: simple mode was turned off %d times.</item>
+    </plurals>
+    <string name="stats_desc_no_access">Usage time unavailable: access to usage data has not been allowed.</string>
+    <string name="stats_desc_times">Usage time in simple mode: %1$s. Usage time in normal mode: %2$s.</string>
+    <string name="usage_header">USAGE TIME · SCREEN ON AND UNLOCKED</string>
+    <string name="choose_one_app">Choose at least one app first</string>
+    <string name="available_in_normal_mode">Available in normal mode</string>
+    <string name="this_app_list">this app\'s list</string>
+    <string name="this_launcher_app_list">This launcher\'s app list</string>
+    <string name="on_exit_open">When leaving simple mode, open:</string>
+    <string name="disable_full_lock_q">Turn off full lock?</string>
+    <string name="disable_full_lock_msg">Simple mode will keep working, but it will be possible to leave it through the notification shade. To turn it back on you will need adb again. Required to uninstall the app.</string>
+    <string name="disable">Turn off</string>
 </resources>
