@@ -12,7 +12,7 @@ import android.widget.ScrollView
 import com.modosimples.launcher.Ui.dp
 import com.modosimples.launcher.Ui.padForSystemBars
 
-/** Muda a ordem dos apps da tela simples com botões ▲ / ▼. */
+/** Changes the order of the simple screen apps with ▲ / ▼ buttons. */
 class OrderActivity : ThemedActivity() {
 
     private lateinit var prefs: Prefs

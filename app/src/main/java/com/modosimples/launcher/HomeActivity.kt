@@ -23,18 +23,18 @@ import android.widget.Toast
 import com.modosimples.launcher.Ui.dp
 
 /**
- * Tela inicial. No modo simples mostra só os apps escolhidos, em blocos grandes.
- * Para sair: tocar e segurar o cadeado e digitar o PIN.
- * No modo normal, encaminha para o launcher escolhido (ou mostra todos os apps).
+ * Home screen. In simple mode it shows only the chosen apps, in large tiles.
+ * To leave: touch and hold the lock and enter the PIN.
+ * In normal mode, forwards to the chosen launcher (or shows all apps).
  */
 class HomeActivity : Activity() {
 
     private lateinit var prefs: Prefs
     private lateinit var screen: SimpleScreenView
 
-    /** Ação do menu do app esperando o PIN. */
+    /** App menu action waiting for the PIN. */
     private var pendingAction: (() -> Unit)? = null
-    /** true logo após abrir uma tela do sistema liberada no bloqueio total. */
+    /** true right after opening a system screen allowed under full lock. */
     private var openingExternal = false
     private var menu: Dialog? = null
 
@@ -50,14 +50,14 @@ class HomeActivity : Activity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        // Botão "início" com a tela inicial já aberta: volta para a primeira página.
+        // "Home" button with the home screen already open: goes back to the first page.
         if (hasWindowFocus()) screen.firstPage()
         clearSearch()
         handleLockExtra(intent)
         handleBlockedExtra(intent)
     }
 
-    /** Toque na notificação "Voltar ao modo simples". */
+    /** Tap on the "Back to simple mode" notification. */
     private fun handleLockExtra(intent: Intent?) {
         if (intent?.getBooleanExtra(EXTRA_LOCK, false) == true) {
             prefs.unlocked = false
@@ -69,20 +69,20 @@ class HomeActivity : Activity() {
         super.onResume()
         resumed = true
 
-        // Primeira execução: criar PIN.
+        // First run: create the PIN.
         if (!prefs.hasPin()) {
             @Suppress("DEPRECATION")
             startActivityForResult(PinActivity.create(this), REQ_SETUP)
             return
         }
 
-        // Voltando de uma tela do sistema (desinstalar, informações): bloqueia de novo.
+        // Coming back from a system screen (uninstall, info): locks again.
         if (openingExternal) openingExternal = false else Kiosk.clearExternal(this, prefs)
 
-        // Surpresa do dia: primeira abertura do dia sorteia fundo, fontes e ícones.
+        // Surprise of the day: the first launch of the day draws background, fonts and icons.
         if (DailyShuffle.applyIfDue(this, prefs)) Theme.refresh(this, prefs)
         Perf.section("Home.applyWallpaper") { screen.applyWallpaper(prefs) }
-        // Pacote de ícones: lido em segundo plano; os ícones trocam sozinhos quando fica pronto.
+        // Icon pack: read in the background; the icons swap on their own when it's ready.
         IconPacks.sync(this, prefs.iconPack) { if (!isDestroyed) screen.refreshIcons() }
         if (prefs.unlocked) showNormalMode() else showSimpleMode()
     }
@@ -119,24 +119,24 @@ class HomeActivity : Activity() {
         screen.showApps(apps, prefs.iconSize, prefs.tileStyle, prefs.showLabels, onLongClick = { showAppMenu(it) }) {
             Apps.launch(this, it)
         }
-        // Depois que a tela já apareceu: lista completa em segundo plano (modo normal e busca).
+        // After the screen has shown up: full list in the background (normal mode and search).
         screen.postDelayed({ if (!isDestroyed) Apps.prewarm(this) }, 3000)
         if (blockedPackage != null) showBlockedPopup() else checkUsageAccess()
     }
 
-    // ---------- Pedido do acesso ao uso (proteção do modo simples) ----------
+    // ---------- Usage access request (simple mode protection) ----------
 
     private var usagePrompt: Dialog? = null
-    /** true depois de tocar em "Ativar": ao voltar, confirma ou pergunta de novo. */
+    /** true after tapping "Turn on": when coming back, confirms or asks again. */
     private var awaitingUsageAccess = false
     private var resumed = false
 
     /**
-     * Sem o acesso ao uso a proteção ([UsageGuardService]) não roda, e os recentes e outros
-     * apps abrem fora da tela simples. Mostra o pedido (com a animação) até ser liberado.
+     * Without usage access the protection ([UsageGuardService]) doesn't run, and recents and other
+     * apps open outside the simple screen. Shows the request (with the animation) until it's granted.
      */
     private fun checkUsageAccess() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return // sem os eventos necessários
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return // without the needed events
         if (Kiosk.isOwner(this) || Stats.hasUsageAccess(this)) {
             if (awaitingUsageAccess) {
                 awaitingUsageAccess = false
@@ -148,7 +148,7 @@ class HomeActivity : Activity() {
         awaitingUsageAccess = false
         if (!retry && System.currentTimeMillis() < prefs.usagePromptSnoozedUntil) return
         if (usagePrompt?.isShowing == true) return
-        // Um instante depois: a tela simples aparece primeiro.
+        // A moment later: the simple screen shows up first.
         screen.postDelayed({
             if (resumed && !prefs.unlocked && usagePrompt?.isShowing != true && blockedPopup?.isShowing != true &&
                 !Stats.hasUsageAccess(this)) {
@@ -184,26 +184,26 @@ class HomeActivity : Activity() {
         }.apply { gravity = Gravity.CENTER })
 
         dialog.setCanceledOnTouchOutside(false)
-        dialog.setOnCancelListener { later() } // botão voltar = "Agora não"
+        dialog.setOnCancelListener { later() } // back button = "Not now"
         dialog.setOnDismissListener { if (usagePrompt === dialog) usagePrompt = null }
         usagePrompt = dialog
         showPopup(dialog, box)
     }
 
-    // ---------- Aviso de app bloqueado ----------
+    // ---------- Blocked app notice ----------
 
-    /** Pacote que a proteção acabou de fechar (aviso pendente). */
+    /** Package the protection just closed (pending notice). */
     private var blockedPackage: String? = null
     private var blockedPopup: Dialog? = null
 
-    /** A proteção fechou um app de fora e voltou para cá: guarda qual, para avisar. */
+    /** The protection closed an outside app and came back here: remembers which one, to tell. */
     private fun handleBlockedExtra(intent: Intent?) {
         val pkg = intent?.getStringExtra(EXTRA_BLOCKED) ?: return
         intent.removeExtra(EXTRA_BLOCKED)
         if (pkg != packageName) blockedPackage = pkg
     }
 
-    /** Avisa que o app não está na tela simples (só o "Entendi"). */
+    /** Tells that the app isn't on the simple screen (only "Got it"). */
     private fun showBlockedPopup() {
         val pkg = blockedPackage ?: return
         blockedPackage = null
@@ -212,7 +212,7 @@ class HomeActivity : Activity() {
         usagePrompt?.dismiss()
         blockedPopup?.dismiss()
 
-        // Nome e ícone como na tela simples (pacote de ícones); senão, os do sistema.
+        // Name and icon as on the simple screen (icon pack); otherwise, the system ones.
         val app = Apps.allowed(this, listOf(pkg)).firstOrNull()
         val label = app?.label ?: try {
             packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
@@ -247,15 +247,15 @@ class HomeActivity : Activity() {
         showPopup(dialog, box)
     }
 
-    // ---------- Popups no estilo da tela simples ----------
+    // ---------- Popups in the simple screen style ----------
 
-    /** Contexto com a fonte escolhida para o app (e as cores do tema atualizadas). */
+    /** Context with the font chosen for the app (and the theme colors up to date). */
     private fun popupContext(): Context {
         Theme.refresh(this, prefs)
         return Fonts.get(prefs.appFont).style?.let { ContextThemeWrapper(this, it) } ?: this
     }
 
-    /** Cartão arredondado com o fundo do tema (o mesmo do menu do app). */
+    /** Rounded card with the theme background (the same as the app menu). */
     private fun popupBox() = LinearLayout(this).apply {
         val p = Theme.current
         orientation = LinearLayout.VERTICAL
@@ -288,7 +288,7 @@ class HomeActivity : Activity() {
             return
         }
 
-        // Sem launcher alternativo: lista de todos os apps.
+        // No alternative launcher: list of all apps.
         screen.settingsButton.visibility = View.GONE
         screen.actionButton.apply {
             setImageResource(R.drawable.ic_settings)
@@ -300,7 +300,7 @@ class HomeActivity : Activity() {
         val apps = Apps.launchable(this)
         if (apps !== allApps) {
             allApps = apps
-            // Texto de busca de cada app preparado uma vez, e não a cada letra digitada.
+            // Search text of each app prepared once, not on every typed letter.
             val work = getString(R.string.work)
             searchKeys = apps.map { Apps.normalize(if (it.isWork) it.label + " " + work else it.label) }
         }
@@ -308,7 +308,7 @@ class HomeActivity : Activity() {
         showFiltered()
     }
 
-    // ---------- Pesquisa (lista de todos os apps) ----------
+    // ---------- Search (list of all apps) ----------
 
     private var allApps: List<AppEntry> = emptyList()
     private var searchKeys: List<String> = emptyList()
@@ -322,7 +322,7 @@ class HomeActivity : Activity() {
                 if (prefs.unlocked) { showFiltered(); screen.firstPage() }
             }
         })
-        // "Ir" no teclado abre o primeiro resultado.
+        // "Go" on the keyboard opens the first result.
         screen.searchBox.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_GO && filtered.isNotEmpty()) {
                 launchFromSearch(filtered.first()); true
@@ -346,7 +346,7 @@ class HomeActivity : Activity() {
         clearSearch()
     }
 
-    /** Limpa a pesquisa e esconde o teclado. */
+    /** Clears the search and hides the keyboard. */
     private fun clearSearch() {
         val box = screen.searchBox
         if (box.text.isNotEmpty()) box.setText("")
@@ -366,7 +366,7 @@ class HomeActivity : Activity() {
             }
             REQ_UNLOCK -> {
                 Stats.countExit(this)
-                prefs.unlocked = true // onResume cuida do resto
+                prefs.unlocked = true // onResume takes care of the rest
             }
             REQ_APP_ACTION -> {
                 val action = pendingAction
@@ -376,14 +376,14 @@ class HomeActivity : Activity() {
         }
     }
 
-    // ---------- Menu do app (toque longo) ----------
+    // ---------- App menu (long press) ----------
 
     private fun showAppMenu(app: AppEntry) {
         menu?.dismiss()
         val simple = !prefs.unlocked
         val dialog = Dialog(this)
-        Theme.refresh(this, prefs) // o menu usa as cores do tema do app
-        // ... e a fonte escolhida para o app
+        Theme.refresh(this, prefs) // the menu uses the app theme colors
+        // ... and the font chosen for the app
         val ui: Context = Fonts.get(prefs.appFont).style?.let { ContextThemeWrapper(this, it) } ?: this
 
         val box = LinearLayout(this).apply {
@@ -405,7 +405,7 @@ class HomeActivity : Activity() {
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         box.addView(header)
 
-        /** [locked]: pede o PIN no modo simples (mostra o cadeado pequeno). */
+        /** [locked]: asks for the PIN in simple mode (shows the small lock). */
         fun item(text: String, color: Int = Ui.TILE, locked: Boolean = false, action: () -> Unit) =
             box.addView(Ui.button(ui, text, color) { dialog.dismiss(); action() }.apply {
                 if (locked && simple) Ui.markLocked(this)
@@ -450,7 +450,7 @@ class HomeActivity : Activity() {
         dialog.show()
     }
 
-    /** No modo simples, pede o PIN antes da ação. */
+    /** In simple mode, asks for the PIN before the action. */
     private fun withPin(required: Boolean, action: () -> Unit) {
         if (!required) return action()
         pendingAction = action
@@ -458,7 +458,7 @@ class HomeActivity : Activity() {
         startActivityForResult(PinActivity.verify(this), REQ_APP_ACTION)
     }
 
-    /** Abre uma tela do sistema; com o bloqueio total, ela é liberada só até voltar para cá. */
+    /** Opens a system screen; with full lock, it's allowed only until coming back here. */
     private fun openExternal(intent: Intent, open: () -> Unit) {
         Kiosk.allowExternal(this, prefs, intent)
         openingExternal = true
@@ -481,17 +481,17 @@ class HomeActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        // Launcher: o botão voltar não faz nada.
+        // Launcher: the back button does nothing.
     }
 
     companion object {
         const val EXTRA_LOCK = "lock"
-        /** Pacote que a proteção fechou (para o aviso na tela simples). */
+        /** Package the protection closed (for the notice on the simple screen). */
         const val EXTRA_BLOCKED = "blocked"
         private const val REQ_SETUP = 1
         private const val REQ_UNLOCK = 2
         private const val REQ_APP_ACTION = 3
-        /** "Agora não": pergunta de novo depois de um dia. */
+        /** "Not now": asks again after a day. */
         private const val SNOOZE_MS = 24L * 3600_000L
     }
 }

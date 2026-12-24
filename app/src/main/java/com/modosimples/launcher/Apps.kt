@@ -15,9 +15,9 @@ import android.widget.Toast
 import java.util.concurrent.Future
 
 /**
- * Um app da gaveta, de qualquer perfil (pessoal ou de trabalho).
- * [key] identifica o app nas preferências: o pacote no perfil pessoal e
- * "pacote@serial" nos outros perfis (o mesmo app pode existir nos dois).
+ * An app from the drawer, from any profile (personal or work).
+ * [key] identifies the app in the preferences: the package in the personal profile and
+ * "package@serial" in the other profiles (the same app can exist in both).
  */
 data class AppEntry(
     val pkg: String,
@@ -28,38 +28,38 @@ data class AppEntry(
     val info: LauncherActivityInfo,
 ) {
     /**
-     * Ícone do pacote de ícones escolhido (se ele tiver um para este app) ou o do sistema,
-     * com a maleta nos apps de trabalho.
+     * Icon from the chosen icon pack (if it has one for this app) or the system one,
+     * with the briefcase on work apps.
      */
     fun icon(ctx: Context): Drawable = IconPacks.iconFor(ctx, this) ?: info.getBadgedIcon(0)
 }
 
 object Apps {
 
-    /** Ordem alfabética do idioma do aparelho, ignorando acentos e maiúsculas ("Câmera" junto do "C"). */
+    /** Alphabetical order of the device language, ignoring accents and case ("Câmera" next to "C"). */
     private fun labelCollator() = java.text.Collator.getInstance(java.util.Locale.getDefault()).apply {
         strength = java.text.Collator.PRIMARY
     }
 
-    /** Texto sem acentos e em minúsculas, para a busca ("camera" encontra "Câmera"). */
+    /** Text without accents and in lower case, for search ("camera" finds "Câmera"). */
     fun normalize(s: String): String =
         java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)
             .replace(MARKS, "")
             .lowercase(java.util.Locale.getDefault())
 
-    /** Pacote de uma chave salva ("pacote" ou "pacote@serial"). */
+    /** Package of a saved key ("package" or "package@serial"). */
     fun packageOf(key: String) = key.substringBefore('@')
 
-    /** true se a chave é de um app do perfil pessoal. */
+    /** true if the key belongs to an app of the personal profile. */
     fun isPersonalKey(key: String) = '@' !in key
 
-    /** Texto sem acentos reaproveitado: compilar a regex a cada letra digitada pesa. */
+    /** Reused accent-free text: compiling the regex on every typed letter is costly. */
     private val MARKS = Regex("\\p{Mn}+")
 
-    // ---------- Cache da lista de apps ----------
-    // Ler os apps de todos os perfis é caro (chamadas ao sistema + ordenação), e a tela
-    // inicial faz isso a cada volta ao início. A lista fica guardada e só é refeita quando
-    // o sistema avisa que algum app mudou (instalado, removido, atualizado...) ou o idioma mudou.
+    // ---------- App list cache ----------
+    // Reading the apps of every profile is expensive (system calls + sorting), and the home
+    // screen does it every time it goes back home. The list is kept and only rebuilt when
+    // the system says some app changed (installed, removed, updated...) or the language changed.
 
     private val lock = Any()
     @Volatile private var cached: List<AppEntry>? = null
@@ -67,24 +67,24 @@ object Apps {
     @Volatile private var version = 0
     private var watching = false
 
-    /** Esquece a lista guardada; a próxima leitura busca de novo no sistema. */
+    /** Forgets the kept list; the next read asks the system again. */
     fun invalidate() {
         synchronized(lock) { cached = null; entries.clear(); version++ }
     }
 
-    /** Apps já lidos um a um (modo simples), por chave; null = não existe mais. */
+    /** Apps already read one by one (simple mode), by key; null = no longer exists. */
     private val entries = HashMap<String, AppEntry?>()
     private var entriesLocale: java.util.Locale? = null
 
-    /** Número que muda a cada aviso do sistema de app instalado, removido ou atualizado. */
+    /** Number that changes on every system notice of an app installed, removed or updated. */
     val changeCount: Int get() = version
 
-    /** Leitura antecipada dos apps da tela simples, iniciada com o processo ([prefetchSimple]). */
+    /** Early read of the simple screen apps, started with the process ([prefetchSimple]). */
     @Volatile private var simplePrefetch: Future<*>? = null
 
     /**
-     * Na criação do processo: lê em segundo plano os apps escolhidos e começa a ler os ícones
-     * deles, enquanto a tela inicial ainda está sendo criada.
+     * When the process is created: reads the chosen apps in the background and starts reading their
+     * icons, while the home screen is still being created.
      */
     fun prefetchSimple(ctx: Context) {
         val app = ctx.applicationContext
@@ -96,19 +96,19 @@ object Apps {
         Thread(task, "apps-prefetch").apply { isDaemon = true }.start()
     }
 
-    /** Para não pedir a lista completa duas vezes ao mesmo tempo em segundo plano. */
+    /** So the full list isn't requested twice at the same time in the background. */
     private val prewarming = java.util.concurrent.atomic.AtomicBoolean(false)
 
     /**
-     * Lê a lista completa em segundo plano, se ainda não estiver guardada (para o modo normal
-     * e a busca abrirem rápido depois). Seguro chamar a cada volta ao início.
+     * Reads the full list in the background, if it isn't kept yet (so normal mode
+     * and search open fast later). Safe to call every time it goes back home.
      */
     fun prewarm(ctx: Context) {
         if (cached != null && cachedLocale == java.util.Locale.getDefault()) return
         if (!prewarming.compareAndSet(false, true)) return
         val app = ctx.applicationContext
         kotlin.concurrent.thread(name = "apps-prewarm", isDaemon = true) {
-            // Prioridade baixa: é só para depois, não pode disputar com a tela.
+            // Low priority: it's only for later, it must not compete with the screen.
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
             try { launchable(app) } catch (_: Exception) { } finally { prewarming.set(false) }
         }
@@ -126,7 +126,7 @@ object Apps {
             override fun onPackagesAvailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) = invalidate()
             override fun onPackagesUnavailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) = invalidate()
         }, main)
-        // Perfil de trabalho criado/removido/pausado: a lista de perfis muda.
+        // Work profile created/removed/paused: the list of profiles changes.
         val filter = android.content.IntentFilter().apply {
             addAction(Intent.ACTION_MANAGED_PROFILE_ADDED)
             addAction(Intent.ACTION_MANAGED_PROFILE_REMOVED)
@@ -136,24 +136,24 @@ object Apps {
         val receiver = object : android.content.BroadcastReceiver() {
             override fun onReceive(c: Context, i: Intent) = invalidate()
         }
-        // Avisos do sistema chegam mesmo com NOT_EXPORTED (que o Android 14+ exige informar).
+        // System notices arrive even with NOT_EXPORTED (which Android 14+ requires to be stated).
         if (android.os.Build.VERSION.SDK_INT >= 33) app.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
         else app.registerReceiver(receiver, filter)
     }
 
-    /** Todos os apps com ícone na gaveta, de todos os perfis, exceto este (lista guardada). */
+    /** All apps with an icon in the drawer, from every profile, except this one (kept list). */
     fun launchable(ctx: Context): List<AppEntry> {
         val locale = java.util.Locale.getDefault()
         cached?.takeIf { cachedLocale == locale }?.let { return it }
         val v: Int
         synchronized(lock) {
-            // Em qualquer thread: sem os avisos do sistema, a lista guardada nunca seria refeita.
+            // On any thread: without the system notices, the kept list would never be rebuilt.
             watch(ctx)
             v = version
         }
         val list = Perf.section("Apps.launchable") { loadLaunchable(ctx) }
         synchronized(lock) {
-            // Só guarda se nada mudou enquanto lia (senão a lista já estaria velha).
+            // Only keeps it if nothing changed while reading (otherwise the list would already be stale).
             if (version == v) { cached = list; cachedLocale = locale }
         }
         return list
@@ -186,12 +186,12 @@ object Apps {
     }
 
     /**
-     * Apps permitidos, na ordem escolhida, ignorando os que foram desinstalados.
-     * Lê só esses apps (poucos), e não a lista completa: ler o nome de todos os apps do
-     * aparelho levava quase 0,7 s na primeira abertura num celular com perfil de trabalho.
+     * Allowed apps, in the chosen order, skipping the ones that were uninstalled.
+     * Reads only these apps (a few), not the full list: reading the name of every app on the
+     * device took almost 0.7 s on the first launch on a phone with a work profile.
      */
     fun allowed(ctx: Context, keys: List<String>): List<AppEntry> {
-        // A leitura antecipada já está fazendo isto (em paralelo): espera por ela em vez de repetir.
+        // The early read is already doing this (in parallel): waits for it instead of repeating it.
         simplePrefetch?.let { f ->
             if (Thread.currentThread().name != "apps-prefetch") {
                 runCatching { f.get() }
@@ -207,13 +207,13 @@ object Apps {
             v = version
             known = HashMap(entries)
         }
-        // As mesmas entradas de antes sempre que possível: a grade só é remontada se elas mudarem.
+        // The same entries as before whenever possible: the grid is only rebuilt if they change.
         val missing = keys.filter { it !in known }
         if (missing.isEmpty()) return keys.mapNotNull { known[it] }
         val all = cached?.takeIf { cachedLocale == locale }?.associateBy { it.key }
         val loaded = if (all != null) missing.associateWith { all[it] }
             else Perf.section("Apps.allowed") {
-                // Em paralelo: cada app é uma ida ao sistema para ler o nome.
+                // In parallel: each app is a trip to the system to read the name.
                 val app = ctx.applicationContext
                 missing.map { k -> Icons.pool.submit<AppEntry?> { loadOne(app, k) } }
                     .mapIndexed { i, f -> missing[i] to (try { f.get() } catch (_: Exception) { null }) }
@@ -225,7 +225,7 @@ object Apps {
         return keys.mapNotNull { known[it] ?: loaded[it] }
     }
 
-    /** Um app pela chave salva ("pacote" ou "pacote@serial"), ou null se não existe mais. */
+    /** An app by its saved key ("package" or "package@serial"), or null if it no longer exists. */
     private fun loadOne(ctx: Context, key: String): AppEntry? {
         val la = ctx.getSystemService(LauncherApps::class.java)
         val pkg = packageOf(key)
@@ -237,7 +237,7 @@ object Apps {
         }
         if (user !in la.profiles) return null
         val info = try { la.getActivityList(pkg, user).firstOrNull() } catch (_: Exception) { null } ?: return null
-        // O nome pede os recursos do app (lento); o salvo em disco vale enquanto o APK for o mesmo.
+        // The name needs the app's resources (slow); the one saved on disk is valid while the APK is the same.
         val component = info.componentName.flattenToString()
         val stamp = AppCache.stampOf(info.applicationInfo.sourceDir)
         val label = AppCache.label(ctx, key, component, stamp)
@@ -247,10 +247,10 @@ object Apps {
 
     fun launch(ctx: Context, app: AppEntry) {
         val um = ctx.getSystemService(UserManager::class.java)
-        // Perfil de trabalho pausado: pede para reativar (o launcher padrão pode fazer isso).
+        // Work profile paused: asks to turn it back on (the default launcher can do that).
         if (app.isWork && um.isQuietModeEnabled(app.user)) {
             try {
-                // requestQuietModeEnabled só existe a partir do Android 9 (API 28).
+                // requestQuietModeEnabled only exists from Android 9 (API 28) on.
                 if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.P) error("API < 28")
                 um.requestQuietModeEnabled(false, app.user)
             } catch (_: Exception) {
@@ -266,16 +266,16 @@ object Apps {
         }
     }
 
-    /** Outros launchers instalados (candidatos a "modo normal"). */
+    /** Other installed launchers (candidates for "normal mode"). */
     fun otherLaunchers(ctx: Context): List<ResolveInfo> {
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
         return ctx.packageManager.queryIntentActivities(intent, 0)
             .filter { it.activityInfo.packageName != ctx.packageName }
-            // "Settings FallbackHome" não é um launcher de verdade
+            // "Settings FallbackHome" isn't a real launcher
             .filter { it.activityInfo.packageName != "com.android.settings" }
     }
 
-    /** Intent para abrir o launcher do modo normal, ou null se não existir mais. */
+    /** Intent to open the normal mode launcher, or null if it no longer exists. */
     fun normalLauncherIntent(ctx: Context, flattened: String?): Intent? {
         val cn = flattened?.let { ComponentName.unflattenFromString(it) } ?: return null
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(cn)
@@ -289,7 +289,7 @@ object Apps {
         return ri?.activityInfo?.packageName == ctx.packageName
     }
 
-    /** false para apps de fábrica, que não podem ser desinstalados. */
+    /** false for preinstalled apps, which can't be uninstalled. */
     fun canUninstall(app: AppEntry): Boolean {
         val flags = app.info.applicationInfo.flags
         return flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM == 0
@@ -304,7 +304,7 @@ object Apps {
         Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
             android.net.Uri.fromParts("package", app.pkg, null))
 
-    /** Tela "Informações do app" do sistema (no perfil certo). */
+    /** System "App info" screen (in the right profile). */
     fun openAppInfo(ctx: Context, app: AppEntry) {
         try {
             ctx.getSystemService(LauncherApps::class.java)

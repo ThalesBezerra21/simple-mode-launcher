@@ -17,8 +17,8 @@ import com.modosimples.launcher.Ui.dp
 import com.modosimples.launcher.Ui.padForSystemBars
 
 /**
- * Nova versão: o resumo do que mudou (das notas da release) e o botão para baixar e instalar.
- * Aberta pelo aviso no topo das configurações. No modo simples, instalar pede o PIN.
+ * New version: the summary of what changed (from the release notes) and the button to download and install.
+ * Opened by the notice at the top of the settings. In simple mode, installing asks for the PIN.
  */
 class UpdateActivity : ThemedActivity() {
 
@@ -128,7 +128,7 @@ class UpdateActivity : ThemedActivity() {
 
     private fun start() {
         val rel = release ?: return
-        // Sem Device Owner o Android só instala se este app puder instalar apps (permissão do usuário).
+        // Without Device Owner Android only installs if this app may install apps (user permission).
         if (!Kiosk.isOwner(this) && !packageManager.canRequestPackageInstalls()) {
             AlertDialog.Builder(this)
                 .setTitle(getString(R.string.update_title))
@@ -143,7 +143,7 @@ class UpdateActivity : ThemedActivity() {
 
     private fun openInstallPermission() {
         val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
-        // A proteção (GuardService) libera essa tela do sistema até voltar para cá.
+        // The protection (GuardService) allows this system screen until coming back here.
         if (locked) Kiosk.allowExternal(this, prefs, intent)
         try {
             startActivity(intent)
@@ -155,7 +155,7 @@ class UpdateActivity : ThemedActivity() {
 
     private var pendingAction: (() -> Unit)? = null
 
-    /** No modo simples pede o PIN antes (uma vez por visita). */
+    /** In simple mode it asks for the PIN first (once per visit). */
     private fun protectedAction(action: () -> Unit) {
         if (!locked || pinOk) {
             action()
@@ -181,7 +181,7 @@ class UpdateActivity : ThemedActivity() {
     }
 
     companion object {
-        /** O PIN já foi digitado nas configurações: não pede de novo. */
+        /** The PIN was already entered in the settings: doesn't ask again. */
         const val EXTRA_PIN_OK = "pin_ok"
         private const val REQ_PIN = 1
     }

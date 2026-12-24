@@ -212,7 +212,7 @@
     <string name="blocked_body">In simple mode, only the apps on the simple screen can be opened.</string>
     <string name="blocked_ok">Got it</string>
 
-    <!-- Atualizações -->
+    <!-- Updates -->
     <string name="update_available">New version available</string>
     <string name="update_available_hint">Version %1$s · Tap to see what\'s new and install</string>
     <string name="update_title">New version</string>

@@ -23,18 +23,18 @@ import com.modosimples.launcher.Ui.dp
 import java.io.File
 import kotlin.math.max
 
-/** Fundos, estilos dos blocos e tamanhos da tela simples. */
+/** Backgrounds, tile styles and sizes of the simple screen. */
 object Look {
 
-    // ---------- Fundos ----------
+    // ---------- Backgrounds ----------
 
     /**
-     * Fundo pronto: gradiente simples ([colors]) ou desenho em código ([art]).
-     * [theme] = cores do app no tema "Do fundo". É OBRIGATÓRIO (sem valor padrão): um fundo
-     * novo sem tema próprio não compila.
-     * [light] = fundo claro (pastel): a película escura por cima fica mais forte, para o
-     * relógio e os nomes brancos continuarem legíveis.
-     * A posição na lista é salva nas preferências ("preset:N"): só acrescente no fim.
+     * Built-in background: simple gradient ([colors]) or drawn in code ([art]).
+     * [theme] = app colors in the "From background" theme. It's REQUIRED (no default value): a new
+     * background without its own theme doesn't compile.
+     * [light] = light (pastel) background: the dark overlay on top is stronger, so the
+     * clock and the white names stay readable.
+     * The position in the list is saved in the preferences ("preset:N"): only append at the end.
      */
     class Preset(
         val name: Int, // R.string.wp_*
@@ -55,7 +55,7 @@ object Look {
         Preset(R.string.wp_sunset, theme = Palette.of(0xFF24121F, 0xFF3A1E33, 0xFFFFFFFF, 0xFFD9B0B8, 0xFFFF7E5F, light = false), colors = intArrayOf(c(0xFFFF7E5F), c(0xFF6A3093))),
         Preset(R.string.wp_forest, theme = Palette.of(0xFF0C1E20, 0xFF173234, 0xFFFFFFFF, 0xFFA3C4B4, 0xFF71B280, light = false), colors = intArrayOf(c(0xFF134E5E), c(0xFF71B280))),
         Preset(R.string.wp_graphite, theme = Palette.of(0xFF161718, 0xFF2A2C2E, 0xFFFFFFFF, 0xFFA8AAAD, 0xFFB0B6BE, light = false), colors = intArrayOf(c(0xFF232526), c(0xFF414345))),
-        // ---- "Aesthetic": desenhados em código (ArtWallpaper) ----
+        // ---- "Aesthetic": drawn in code (ArtWallpaper) ----
         Preset(R.string.wp_peach, theme = Palette.of(0xFFFFF4EE, 0xFFFFFFFF, 0xFF3A2420, 0xFF8A6A62, 0xFFD9644A, light = true), light = true, art = ArtWallpaper.Art.Mesh(c(0xFFFFD9C7), c(0xFFF6B8B8), listOf(
             blob(0.1f, 0.12f, 0.55f, 0xFFFFC3A0), blob(0.95f, 0.3f, 0.5f, 0xFFF7A8C4),
             blob(0.2f, 0.75f, 0.55f, 0xFFC9B6F2), blob(0.9f, 0.95f, 0.45f, 0xFFFFE3B8),
@@ -95,7 +95,7 @@ object Look {
     private var photoPalette: Palette? = null
     private var photoPaletteStamp = -1L
 
-    /** Paleta do tema "Do fundo": a do fundo pronto, ou gerada a partir da foto. */
+    /** Palette of the "From background" theme: the built-in background's, or generated from the photo. */
     fun wallpaperPalette(ctx: Context, prefs: Prefs): Palette {
         if (prefs.wallpaper == "image") {
             val bmp = wallpaperBitmap(ctx)
@@ -116,7 +116,7 @@ object Look {
     private var cachedBitmap: Bitmap? = null
     private var cachedStamp = 0L
 
-    /** Foto escolhida pelo usuário (redimensionada), ou null. */
+    /** Photo chosen by the user (resized), or null. */
     fun wallpaperBitmap(ctx: Context): Bitmap? {
         val f = wallpaperFile(ctx)
         if (!f.exists()) return null
@@ -127,7 +127,7 @@ object Look {
         return cachedBitmap
     }
 
-    /** Copia a foto escolhida para o armazenamento do app, reduzida ao tamanho da tela. */
+    /** Copies the chosen photo to the app's storage, scaled down to the screen size. */
     fun saveWallpaper(ctx: Context, uri: Uri): Boolean = try {
         val dm = ctx.resources.displayMetrics
         val target = max(dm.widthPixels, dm.heightPixels)
@@ -156,18 +156,18 @@ object Look {
         false
     }
 
-    /** Identifica o fundo atual: muda quando a escolha ou a foto salva mudam. */
+    /** Identifies the current background: changes when the choice or the saved photo changes. */
     fun wallpaperKey(ctx: Context, prefs: Prefs): String {
         val choice = prefs.wallpaper
         return if (choice == "image") choice + "|" + wallpaperFile(ctx).lastModified() else choice
     }
 
-    /** Aplica o fundo escolhido a um ImageView e ajusta a película escura por cima. */
+    /** Applies the chosen background to an ImageView and adjusts the dark overlay on top. */
     fun applyWallpaper(ctx: Context, prefs: Prefs, image: ImageView, scrim: View) {
         val bmp = if (prefs.wallpaper == "image") wallpaperBitmap(ctx) else null
         if (bmp != null) {
             image.setImageBitmap(bmp)
-            // Escurece mais em cima (relógio) e embaixo, para o texto ficar legível.
+            // Darkens more at the top (clock) and at the bottom, so the text stays readable.
             scrim.background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
                 intArrayOf(Color.argb(150, 0, 0, 0), Color.argb(60, 0, 0, 0), Color.argb(110, 0, 0, 0))
@@ -183,20 +183,20 @@ object Look {
         }
     }
 
-    // ---------- Tela de bloqueio ----------
+    // ---------- Lock screen ----------
 
-    /** Uma aplicação por vez, na ordem dos toques (trocar rápido de fundo não embaralha). */
+    /** One apply at a time, in the order of the taps (switching backgrounds fast doesn't mix them up). */
     private val lockExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
 
-    /** O aparelho deixa este app trocar o fundo da tela de bloqueio? */
+    /** Does the device let this app change the lock screen wallpaper? */
     fun lockScreenSupported(ctx: Context): Boolean {
         val wm = android.app.WallpaperManager.getInstance(ctx)
         return wm.isWallpaperSupported && wm.isSetWallpaperAllowed
     }
 
     /**
-     * Coloca o fundo escolhido (sem a película escura) na tela de bloqueio, em segundo plano.
-     * [onDone] roda na thread principal com true se deu certo.
+     * Puts the chosen background (without the dark overlay) on the lock screen, in the background.
+     * [onDone] runs on the main thread with true if it worked.
      */
     fun applyToLockScreen(ctx: Context, prefs: Prefs, onDone: (Boolean) -> Unit) {
         val app = ctx.applicationContext
@@ -214,7 +214,7 @@ object Look {
         }
     }
 
-    /** O fundo [choice] desenhado no tamanho real da tela (foto cortada ao centro). */
+    /** The background [choice] drawn at the real screen size (photo cropped to the center). */
     private fun renderFullScreen(ctx: Context, choice: String): Bitmap {
         val dm = android.util.DisplayMetrics()
         @Suppress("DEPRECATION")
@@ -236,17 +236,17 @@ object Look {
         return out
     }
 
-    // ---------- Cores dos apps ----------
+    // ---------- App colors ----------
 
-    /** O estilo usa a cor do ícone (só o "cores do app" desenha o fundo com ela). */
+    /** The style uses the icon color (only "app colors" paints the tile background with it). */
     fun usesAppColor(size: Int, style: Int) = size != SIZE_MINI && style == STYLE_COLOR
 
-    /** Cor do bloco de [app] (guardada por pacote de ícones e app). */
+    /** Tile color of [app] (kept per icon pack and app). */
     fun appColorFor(app: AppEntry, icon: Drawable): Int = appColor("${IconPacks.generation}|${app.key}", icon)
 
     private val colorCache = HashMap<String, Int>()
 
-    /** Cor predominante do ícone, ajustada para ficar bonita como fundo do bloco. */
+    /** Dominant color of the icon, adjusted to look good as the tile background. */
     fun appColor(pkg: String, icon: Drawable): Int = colorCache.getOrPut(pkg) {
         val size = 32
         val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
@@ -254,7 +254,7 @@ object Look {
         icon.draw(Canvas(bmp))
         val px = IntArray(size * size).also { bmp.getPixels(it, 0, size, 0, 0, size, size) }
 
-        // Agrupa os pixels por matiz (12 faixas) e escolhe a faixa mais "colorida".
+        // Groups the pixels by hue (12 bands) and picks the most "colorful" band.
         val weight = FloatArray(12)
         val sums = Array(12) { FloatArray(3) }
         val hsv = FloatArray(3)
@@ -268,7 +268,7 @@ object Look {
             sums[b][0] += Color.red(c) * w; sums[b][1] += Color.green(c) * w; sums[b][2] += Color.blue(c) * w
         }
         val best = weight.indices.maxByOrNull { weight[it] }!!
-        if (weight[best] < 3f) return@getOrPut Color.rgb(70, 74, 86) // ícone sem cor: cinza azulado
+        if (weight[best] < 3f) return@getOrPut Color.rgb(70, 74, 86) // colorless icon: bluish gray
         val w = weight[best]
         val avg = Color.rgb((sums[best][0] / w).toInt(), (sums[best][1] / w).toInt(), (sums[best][2] / w).toInt())
         Color.colorToHSV(avg, hsv)
@@ -283,17 +283,17 @@ object Look {
         return Color.HSVToColor(hsv)
     }
 
-    // ---------- Blocos ----------
+    // ---------- Tiles ----------
 
     const val SIZE_SMALL = 0
     const val SIZE_MEDIUM = 1
     const val SIZE_LARGE = 2
-    const val SIZE_MINI = 3 // lista de todos os apps no modo normal
+    const val SIZE_MINI = 3 // list of all apps in normal mode
 
     const val STYLE_COLOR = 0
     const val STYLE_GLASS = 1
     const val STYLE_DARK = 2
-    const val STYLE_NONE = 3 // sem quadrado: só o ícone
+    const val STYLE_NONE = 3 // no square: icon only
 
     fun columns(size: Int) = when (size) {
         SIZE_SMALL -> 3
@@ -318,12 +318,12 @@ object Look {
         return RippleDrawable(ColorStateList.valueOf(Color.argb(70, 255, 255, 255)), shape, null)
     }
 
-    /** Fonte escolhida para os nomes dos apps (null = a do sistema). Leia uma vez por grade. */
+    /** Font chosen for the app names (null = the system one). Read it once per grid. */
     fun labelTypeface(ctx: Context): Typeface? = Fonts.typeface(ctx, Prefs(ctx).labelFont)
 
     private val defaultBold: Typeface by lazy { Typeface.create("sans-serif-medium", Typeface.BOLD) }
 
-    /** Cria o bloco de um app no tamanho e estilo escolhidos. [font] vem de [labelTypeface]. */
+    /** Creates an app tile at the chosen size and style. [font] comes from [labelTypeface]. */
     fun tile(
         ctx: Context, app: AppEntry, icon: Drawable, size: Int, style: Int, showLabel: Boolean = true,
         font: Typeface? = labelTypeface(ctx),
@@ -339,14 +339,14 @@ object Look {
         val textSp = when (size) { SIZE_SMALL -> 16f; SIZE_MEDIUM -> 21f; SIZE_LARGE -> 28f; else -> 13f }
 
         if (size != SIZE_MINI && style == STYLE_NONE) {
-            // Sem quadrado: só um brilho leve ao tocar, do tamanho do bloco.
+            // No square: just a light glow on tap, the size of the tile.
             layout.background = RippleDrawable(
                 ColorStateList.valueOf(Color.argb(50, 255, 255, 255)),
                 null, GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = ctx.dp(28).toFloat() }
             )
             layout.setPadding(ctx.dp(4), ctx.dp(12), ctx.dp(4), ctx.dp(10))
         } else if (size != SIZE_MINI) {
-            // Vidro e escuro não usam a cor do ícone: não vale a pena calculá-la.
+            // Glass and dark don't use the icon color: not worth computing it.
             layout.background = tileBackground(ctx, style, if (style == STYLE_COLOR) appColorFor(app, icon) else 0)
             layout.elevation = ctx.dp(3).toFloat()
             when (size) {
@@ -388,7 +388,7 @@ object Look {
         return layout
     }
 
-    /** Leve "afundar" ao tocar. */
+    /** Slight "press in" on tap. */
     private fun addPressEffect(layout: View) {
         layout.setOnTouchListener { v, e ->
             when (e.actionMasked) {

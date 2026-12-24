@@ -11,14 +11,14 @@ android {
         applicationId = "com.modosimples.launcher"
         minSdk = 26
         targetSdk = 35
-        // Versão MAJOR.MINOR.PATCH (SemVer); versionCode derivado dela:
-        // MAJOR*10000 + MINOR*100 + PATCH (MINOR e PATCH até 99). Tag da release: vMAJOR.MINOR.PATCH.
+        // Version MAJOR.MINOR.PATCH (SemVer); versionCode derived from it:
+        // MAJOR*10000 + MINOR*100 + PATCH (MINOR and PATCH up to 99). Release tag: vMAJOR.MINOR.PATCH.
         versionCode = 10101
         versionName = "1.1.1"
     }
 
-    // Assinatura de release: só quando as variáveis SIGNING_* existem (no CI vêm dos secrets
-    // do GitHub; veja CONTRIBUTING.md). Sem elas, assembleRelease gera um APK não assinado.
+    // Release signing: only when the SIGNING_* variables exist (in CI they come from the GitHub
+    // secrets; see CONTRIBUTING.md). Without them, assembleRelease builds an unsigned APK.
     val storeFilePath = System.getenv("SIGNING_STORE_FILE")
     if (!storeFilePath.isNullOrBlank()) {
         signingConfigs {
@@ -46,44 +46,44 @@ android {
         jvmTarget = "17"
     }
 
-    // Gera o locales_config a partir das pastas values-xx: no Android 13+ o app aparece
-    // em Configurações → Idioma do app, com todas as línguas que ele tem.
+    // Generates locales_config from the values-xx folders: on Android 13+ the app shows up
+    // in Settings → App language, with every language it has.
     androidResources {
         generateLocaleConfig = true
     }
 
-    // Tradução obrigatória: o build quebra se faltar uma string em alguma língua
-    // ou se houver texto fixo (não vindo de strings.xml) em textos da interface.
+    // Translations are required: the build breaks if a string is missing in some language
+    // or if there's hard-coded text (not from strings.xml) in UI texts.
     lint {
         fatal += setOf(
-            "MissingTranslation", // string sem tradução em values-pt / values-es
-            "ExtraTranslation",   // tradução de uma string que não existe em values/
-            "MissingQuantity",    // plural sem as quantidades exigidas pela língua
-            "HardcodedText",      // android:text="..." fixo em XML
-            "SetTextI18n",        // setText("...") / text = "..." com texto fixo no Kotlin
-            "StringFormatCount",  // %1$d presente numa língua e ausente em outra
+            "MissingTranslation", // string without a translation in values-pt / values-es
+            "ExtraTranslation",   // translation of a string that doesn't exist in values/
+            "MissingQuantity",    // plural without the quantities the language requires
+            "HardcodedText",      // hard-coded android:text="..." in XML
+            "SetTextI18n",        // setText("...") / text = "..." with hard-coded text in Kotlin
+            "StringFormatCount",  // %1$d present in one language and missing in another
             "StringFormatMatches",
-            // Desempenho: padrões que deixam o app lento ou vazam memória.
-            "ApplySharedPref",       // commit() trava a thread até gravar no disco; use apply()
-            "DrawAllocation",        // criar objetos em onDraw/onMeasure/onLayout (roda a cada quadro)
-            "Recycle",               // TypedArray, VelocityTracker, Cursor... sem recycle()/close()
-            "StaticFieldLeak",       // Context/View guardado em campo estático (vaza a tela inteira)
-            "UseSparseArrays",       // HashMap<Int, X> no lugar de SparseArray
-            "UseValueOf",            // new Integer(...) em vez de valueOf
-            "UnspecifiedRegisterReceiverFlag", // registerReceiver sem EXPORTED/NOT_EXPORTED (Android 14+ quebra)
-            "WakelockTimeout",       // wakelock sem tempo limite (gasta bateria)
+            // Performance: patterns that make the app slow or leak memory.
+            "ApplySharedPref",       // commit() blocks the thread until it's written to disk; use apply()
+            "DrawAllocation",        // creating objects in onDraw/onMeasure/onLayout (runs every frame)
+            "Recycle",               // TypedArray, VelocityTracker, Cursor... without recycle()/close()
+            "StaticFieldLeak",       // Context/View kept in a static field (leaks the whole screen)
+            "UseSparseArrays",       // HashMap<Int, X> instead of SparseArray
+            "UseValueOf",            // new Integer(...) instead of valueOf
+            "UnspecifiedRegisterReceiverFlag", // registerReceiver without EXPORTED/NOT_EXPORTED (breaks on Android 14+)
+            "WakelockTimeout",       // wakelock without a timeout (drains the battery)
         )
         abortOnError = true
         checkReleaseBuilds = true
     }
 }
 
-// O Lint pega setText("..."), mas não a forma Kotlin `view.text = "..."`, nem Toast,
-// contentDescription, hint ou title. Esta checagem cobre esses casos. Literais sem
-// letras ("+", "●") passam; para liberar uma linha de propósito, use `// i18n-ignore`.
+// Lint catches setText("..."), but not the Kotlin form `view.text = "..."`, nor Toast,
+// contentDescription, hint or title. This check covers those cases. Literals without
+// letters ("+", "●") pass; to allow a line on purpose, use `// i18n-ignore`.
 val checkHardcodedUiText by tasks.registering {
     group = "verification"
-    description = "Falha se houver texto de interface fixo no código Kotlin."
+    description = "Fails if there is hard-coded UI text in the Kotlin code."
     val sources = fileTree("src/main/java") { include("**/*.kt") }
     inputs.files(sources)
     doLast {
@@ -100,28 +100,28 @@ val checkHardcodedUiText by tasks.registering {
                     re.find(line)?.takeIf { m ->
                         m.groupValues[2].replace(template, "").any(Char::isLetter)
                     }
-                }?.let { "${file.relativeTo(projectDir)}:${i + 1}: texto fixo ${it.groupValues[2]} — use getString(R.string.…)" }
+                }?.let { "${file.relativeTo(projectDir)}:${i + 1}: hard-coded text ${it.groupValues[2]}, use getString(R.string.…)" }
             }
         }
-        if (problems.isNotEmpty()) throw GradleException("Textos sem tradução:\n" + problems.joinToString("\n"))
+        if (problems.isNotEmpty()) throw GradleException("Untranslated texts:\n" + problems.joinToString("\n"))
     }
 }
 
-// ---------- Notas da versão (release-notes/X.Y.Z.md; veja CONTRIBUTING.md) ----------
+// ---------- Release notes (release-notes/X.Y.Z.md; see CONTRIBUTING.md) ----------
 
 /**
- * Formato das notas:
- * - "## What's new": explicação didática, em inglês. É o texto da release do GitHub (as notas
- *   geradas pelo GitHub entram depois, pelo --generate-notes).
- * - "## In-app summary": resumo curto, um bloco "### xx" para cada língua do app. Não vai para o
- *   texto da release: vira o anexo in-app-summary.json, que o app mostra na tela de nova versão.
+ * Notes format:
+ * - "## What's new": didactic explanation, in English. It's the GitHub release text (the notes
+ *   GitHub generates come after it, through --generate-notes).
+ * - "## In-app summary": short summary, one "### xx" block per app language. It doesn't go into
+ *   the release text: it becomes the in-app-summary.json asset, which the app shows on the new version screen.
  */
 object ReleaseNotes {
     const val DETAILS = "what's new"
     const val SUMMARY = "in-app summary"
     const val SUMMARY_MAX = 700
 
-    /** Seções "## Título" (em minúsculas) → conteúdo, sem comentários HTML. */
+    /** "## Title" sections (lower case) → content, without HTML comments. */
     fun sections(text: String): Map<String, String> {
         val clean = text.replace("\r\n", "\n").replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), "")
         val out = LinkedHashMap<String, StringBuilder>()
@@ -134,12 +134,12 @@ object ReleaseNotes {
         return out.mapValues { it.value.toString().trim() }
     }
 
-    /** Texto sem títulos e sem itens de lista vazios (o que sobra de um modelo não preenchido). */
+    /** Text without headings and without empty list items (what's left of an unfilled template). */
     private fun meaningful(text: String) = text.lines().map { it.trim() }
         .filter { it.isNotEmpty() && !it.startsWith("#") && !Regex("""[-*+]\s*(…|\.\.\.)?""").matches(it) }
         .joinToString(" ")
 
-    /** Blocos do resumo: língua (null = texto antes do primeiro ###) → texto. */
+    /** Summary blocks: language (null = text before the first ###) → text. */
     fun blocks(summary: String): List<Pair<String?, String>> {
         val out = mutableListOf<Pair<String?, StringBuilder>>(null to StringBuilder())
         for (line in summary.lines()) {
@@ -151,8 +151,8 @@ object ReleaseNotes {
     }
 
     /**
-     * Problemas de formato. [languages] = línguas exigidas no resumo (as do app); null = não
-     * exige todas (notas de versões antigas, escritas quando o app tinha outras línguas).
+     * Format problems. [languages] = languages required in the summary (the app's); null = doesn't
+     * require all of them (notes of old versions, written when the app had other languages).
      */
     fun problems(text: String, languages: List<String>?): List<String> {
         val s = sections(text)
@@ -178,18 +178,18 @@ object ReleaseNotes {
         return errors
     }
 
-    /** Texto da release do GitHub: só a explicação, em inglês. */
+    /** GitHub release text: only the explanation, in English. */
     fun releaseBody(text: String) = "## What's new\n\n${sections(text)[DETAILS]}\n"
 
-    /** Anexo in-app-summary.json: {"en": "...", "pt": "...", ...} com o Markdown de cada língua. */
+    /** in-app-summary.json asset: {"en": "...", "pt": "...", ...} with each language's Markdown. */
     fun summaryJson(text: String): String {
         val map = blocks(sections(text)[SUMMARY].orEmpty()).filter { it.first != null }.associate { it.first!! to it.second }
         return groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(map)) + "\n"
     }
 
     /**
-     * Línguas do app, das pastas values-xx que têm strings.xml: values = en, values-pt = pt,
-     * values-zh-rCN = zh-CN; values-in (nome antigo do Android) = id.
+     * App languages, from the values-xx folders that have a strings.xml: values = en, values-pt = pt,
+     * values-zh-rCN = zh-CN; values-in (Android's old name) = id.
      */
     fun appLanguages(res: File): List<String> = res.listFiles().orEmpty()
         .filter { it.isDirectory && File(it, "strings.xml").isFile }
@@ -210,11 +210,11 @@ val currentVersion = android.defaultConfig.versionName!!
 val versionFile = Regex("""\d+\.\d+\.\d+\.md""")
 val appLanguages = ReleaseNotes.appLanguages(file("src/main/res"))
 
-// Confere as notas e exige a da versão atual, com o resumo em todas as línguas do app:
-// quem aumenta a versão escreve as notas junto.
+// Checks the notes and requires the one for the current version, with the summary in every app language:
+// whoever bumps the version writes the notes along with it.
 val checkReleaseNotes by tasks.registering {
     group = "verification"
-    description = "Falha se faltar release-notes/<versionName>.md ou se alguma nota estiver fora do formato."
+    description = "Fails if release-notes/<versionName>.md is missing or a notes file is malformed."
     val dir = releaseNotesDir
     val version = currentVersion
     val languages = appLanguages
@@ -238,11 +238,11 @@ val checkReleaseNotes by tasks.registering {
     }
 }
 
-// Para o workflow de release: app/build/release-notes.md (texto da release) e
-// app/build/in-app-summary.json (anexo da release lido pelo app).
+// For the release workflow: app/build/release-notes.md (release text) and
+// app/build/in-app-summary.json (release asset read by the app).
 val releaseNotes by tasks.registering {
     group = "distribution"
-    description = "Gera o texto da release e o in-app-summary.json a partir de release-notes/<versionName>.md."
+    description = "Generates the release text and in-app-summary.json from release-notes/<versionName>.md."
     dependsOn(checkReleaseNotes)
     val source = File(releaseNotesDir, "$currentVersion.md")
     val body = layout.buildDirectory.file("release-notes.md")
@@ -256,10 +256,38 @@ val releaseNotes by tasks.registering {
     }
 }
 
-// lintVital (só checagens "fatal") já roda no assembleRelease; aqui também no debug.
+// Points git at the versioned hooks in .githooks/ (commit message and English checks, see
+// "Language and commits" in CONTRIBUTING.md) the first time someone builds a clone. Leaves a
+// core.hooksPath that is already set alone, and does nothing in CI or without git.
+val installGitHooks by tasks.registering {
+    group = "build setup"
+    description = "Sets git core.hooksPath to .githooks if it isn't set yet."
+    val root = rootProject.projectDir
+    onlyIf { System.getenv("CI") == null && File(root, ".git").exists() }
+    doLast {
+        fun git(vararg args: String): Pair<Int, String> = try {
+            val process = ProcessBuilder("git", *args).directory(root).redirectErrorStream(true).start()
+            val out = process.inputStream.bufferedReader().readText().trim()
+            process.waitFor() to out
+        } catch (e: java.io.IOException) {
+            -1 to ""
+        }
+        val (code, current) = git("config", "--get", "core.hooksPath")
+        when {
+            code == -1 -> logger.warn("git not found: run `git config core.hooksPath .githooks` to turn on the commit hooks.")
+            current.isEmpty() -> {
+                git("config", "core.hooksPath", ".githooks")
+                logger.lifecycle("Git hooks turned on (core.hooksPath = .githooks). See \"Language and commits\" in CONTRIBUTING.md.")
+            }
+            current != ".githooks" -> logger.warn("core.hooksPath is \"$current\", so the repository's hooks in .githooks/ are off (see CONTRIBUTING.md).")
+        }
+    }
+}
+
+// lintVital (only "fatal" checks) already runs in assembleRelease; here it runs in debug too.
 tasks.matching { it.name == "assembleDebug" }.configureEach {
     dependsOn("lintDebug")
 }
 tasks.matching { it.name == "preBuild" }.configureEach {
-    dependsOn(checkHardcodedUiText, checkReleaseNotes)
+    dependsOn(installGitHooks, checkHardcodedUiText, checkReleaseNotes)
 }

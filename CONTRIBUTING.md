@@ -16,8 +16,9 @@ a release PR. Locally, `git fetch --prune` removes the deleted branches from `or
 ### Regular work
 
 1. Branch off `develop`: `git switch develop && git pull && git switch -c feature/my-change`.
-2. Open a PR into `develop`. CI must pass (see [Checks](#checks)).
-3. Merge it. Squash merge is fine for feature branches.
+2. Open a PR into `develop`, with a Conventional Commits title in English (see
+   [Language and commits](#language-and-commits)). CI must pass (see [Checks](#checks)).
+3. Merge it. Squash merge is fine for feature branches: the PR title becomes the commit message.
 
 ### Releasing
 
@@ -109,6 +110,71 @@ not change (see `Updates.kt`).
 - Android only accepts the update when it's signed with the same key as the installed app, so it
   works for copies installed from release APKs, not for debug builds.
 
+## Language and commits
+
+Everything written for contributors is in **English**: code comments, function, class and object
+names, `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, the *What's new* part of release notes, commit
+messages, and PR titles and descriptions. (UI text is the exception: it lives in
+`values-xx/strings.xml`, one file per language.)
+
+Commit messages and PR titles follow [Conventional Commits](https://www.conventionalcommits.org):
+
+```text
+<type>[(scope)][!]: <description>
+
+[optional body]
+
+[optional trailers]
+```
+
+- `type` is one of `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`,
+  `chore`, `revert`. `!` marks a breaking change.
+- The header is at most 72 characters, with a blank line before the body.
+- Examples: `feat(appearance): add the Aurora background`, `fix(pin): keep the lockout after a
+  reboot`, `chore(release): 1.2.0`, `ci: check commit messages`.
+- Git's own `Merge …` and `Revert "…"` messages are accepted, and so are `fixup!`/`squash!`
+  commits locally (squash them before the PR).
+
+[`.github/scripts/conventions.py`](.github/scripts/conventions.py) checks all of this, with only
+the Python 3 standard library. The English check is a heuristic tuned to catch Portuguese; if it
+flags a line that is fine (a Portuguese name, say), add `lang-ignore` to that line.
+
+**Locally**, the git hooks in [`.githooks/`](.githooks/) check each commit: `commit-msg` checks
+the message and `pre-commit` checks the staged lines, both in well under a second. Git can't turn
+on a repository's hooks by itself, so the first Gradle build of a clone does it (task
+`installGitHooks`, run before every build): it sets `core.hooksPath` to `.githooks` when it isn't
+set yet, leaves another value alone (with a warning), and does nothing in CI. To turn them on
+without building:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+The hooks need `python3`; without it they print a warning and let the commit through. They can be
+skipped with `git commit --no-verify`, so CI checks everything again.
+
+To run the checks by hand:
+
+```bash
+python3 .github/scripts/conventions.py lang --diff origin/develop
+```
+
+```bash
+python3 .github/scripts/conventions.py commits origin/develop HEAD
+```
+
+`lang --all` checks every file, not only your changes. Code written before these rules still has
+Portuguese comments, so it reports them; they are translated over time, and `--diff` only looks
+at the lines you add.
+
+**In CI**, the [Conventions workflow](.github/workflows/conventions.yml) runs on every PR into
+`develop` or `main`, and again when the PR title or description is edited. It checks the title
+and description, every commit of the PR, and the lines the PR adds. Release (`develop` → `main`)
+and back-merge (`main` → `develop`) PRs only get the title and description checked, since their
+commits and lines were checked in their own PRs. The workflow also runs on pushes to `main`, so
+the `main` → `develop` PR opened by the release workflow (which triggers no workflows) gets a
+**Conventions** check from its head commit, like it does for **Build**.
+
 ## Versions
 
 Versions follow `MAJOR.MINOR.PATCH` (MINOR and PATCH go up to 99). In `app/build.gradle.kts`:
@@ -139,6 +205,9 @@ The [CI workflow](.github/workflows/ci.yml) runs on every PR and on every push t
 - for PRs into `main`, a check that the PR comes from `develop` or `hotfix/*`, and a check that
   it bumps the version: `versionName` must be greater than the one on `main`, and its tag
   `vX.Y.Z` must not exist yet. A PR that forgets the bump can't be merged.
+
+The separate [Conventions workflow](.github/workflows/conventions.yml) checks the language and the
+commit messages (see [Language and commits](#language-and-commits)).
 
 Run the same build locally before opening a PR:
 
@@ -199,9 +268,13 @@ GitHub Actions to create and approve pull requests*. This lets the release workf
 `main` → `develop` PR.
 
 **3. Branch protection** for `main` and `develop` (Settings → Branches or Rules): require a pull
-request before merging, and require the **Build** status check to pass.
+request before merging, and require the **Build** and **Conventions** status checks to pass.
 
 **4. Default branch**: `develop`, so new PRs target it by default.
 
 **5. Delete merged branches**: Settings → General → Pull Requests → enable *Automatically delete
 head branches*.
+
+**6. Squash commit message**: Settings → General → Pull Requests → *Allow squash merging* →
+default message *Pull request title and description*, so the squash commit is the checked PR
+title.

@@ -10,4 +10,9 @@ Follow [CONTRIBUTING.md](CONTRIBUTING.md) for branches, versions, releases and c
   (template in `release-notes/README.md`). The build checks it.
 - Run `./gradlew assembleDebug assembleRelease` before opening a PR. New UI strings need a
   translation in every `values-xx/strings.xml`.
+- Write comments, function/class names, docs, commit messages and PR titles/descriptions in
+  English. Commit messages and PR titles follow Conventional Commits (`feat(scope): …`, `fix: …`).
+  Check with `python3 .github/scripts/conventions.py lang --diff origin/develop` (see
+  *Language and commits* in CONTRIBUTING.md); the Conventions workflow fails the PR otherwise.
+  The git hooks in `.githooks/` run the same checks on each commit (the Gradle build turns them on).
 - Never commit the keystore (`release-key/`) or APKs.

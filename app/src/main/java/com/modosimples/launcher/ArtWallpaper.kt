@@ -14,20 +14,20 @@ import android.graphics.drawable.Drawable
 import kotlin.math.max
 
 /**
- * Fundos "aesthetic" desenhados em código (sem imagens: o APK não cresce).
- * Tudo é proporcional ao tamanho, então o mesmo desenho serve para a tela e a miniatura.
+ * "Aesthetic" backgrounds drawn in code (no images: the APK doesn't grow).
+ * Everything is proportional to the size, so the same drawing works for the screen and the thumbnail.
  */
 class ArtWallpaper(private val art: Art) : Drawable() {
 
-    /** Mancha de cor desfocada: centro (x, y) e raio em frações do tamanho. */
+    /** Blurred color blob: center (x, y) and radius as fractions of the size. */
     class Blob(val x: Float, val y: Float, val r: Float, val color: Int)
 
     sealed class Art {
-        /** Gradiente de base com manchas suaves por cima ("mesh gradient"). */
+        /** Base gradient with soft blobs on top ("mesh gradient"). */
         class Mesh(val top: Int, val bottom: Int, val blobs: List<Blob>) : Art()
-        /** Minimalista "boho": sol e morros em tons de terra. */
+        /** Minimalist "boho": sun and hills in earth tones. */
         class Boho(val sky: IntArray, val sun: Int, val hills: IntArray) : Art()
-        /** Camadas de dunas/ondas, da cor do céu até a mais próxima. */
+        /** Layers of dunes/waves, from the sky color to the closest one. */
         class Dunes(val sky: IntArray, val layers: IntArray) : Art()
     }
 
@@ -64,7 +64,7 @@ class ArtWallpaper(private val art: Art) : Drawable() {
             val cy = blob.y * h
             val r = blob.r * big
             val clear = blob.color and 0x00FFFFFF
-            // Três paradas: o miolo fica cheio e a borda some devagar, como um desfoque.
+            // Three stops: the core stays solid and the edge fades out slowly, like a blur.
             paint.shader = RadialGradient(
                 cx, cy, r, intArrayOf(blob.color, withAlpha(blob.color, 0.45f), clear),
                 floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP
@@ -78,7 +78,7 @@ class ArtWallpaper(private val art: Art) : Drawable() {
         vertical(canvas, a.sky, w, h)
         paint.color = a.sun
         canvas.drawCircle(w * 0.62f, h * 0.56f, w * 0.26f, paint)
-        // Morros: arcos grandes que saem da borda de baixo, cada um mais à frente.
+        // Hills: large arcs rising from the bottom edge, each one further in front.
         val hills = listOf(
             floatArrayOf(-0.25f, 0.70f, 0.95f),
             floatArrayOf(0.55f, 0.76f, 0.85f),
@@ -100,7 +100,7 @@ class ArtWallpaper(private val art: Art) : Drawable() {
             path.reset()
             path.moveTo(0f, h)
             path.lineTo(0f, base)
-            // Curvas suaves de lado a lado.
+            // Smooth curves from side to side.
             val step = w / 2f
             var x = 0f
             var up = (i % 2 == 0)

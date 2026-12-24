@@ -37,8 +37,8 @@ import com.modosimples.launcher.Ui.padForSystemBars
 import java.util.Date
 
 /**
- * Configurações. Abrem em qualquer modo. Com o modo simples ativo, as mudanças
- * importantes (apps, PIN, launcher, sair do modo simples…) pedem o PIN; a aparência não.
+ * Settings. They open in any mode. With simple mode on, the important changes
+ * (apps, PIN, launcher, leaving simple mode…) ask for the PIN; the appearance doesn't.
  */
 class AdminActivity : ThemedActivity() {
 
@@ -46,7 +46,7 @@ class AdminActivity : ThemedActivity() {
     private lateinit var scroll: ScrollView
     private lateinit var content: LinearLayout
 
-    /** PIN já digitado nesta visita às configurações. */
+    /** PIN already entered during this visit to the settings. */
     private var pinOk = false
     private var pendingAction: (() -> Unit)? = null
 
@@ -58,12 +58,12 @@ class AdminActivity : ThemedActivity() {
         }
     }
     private var statsCard: View? = null
-    /** Últimos números calculados (a tela reaparece com eles enquanto recalcula). */
+    /** Last numbers computed (the screen shows them again while it recomputes). */
     private var lastDay: Stats.Day? = null
-    /** Só o pedido mais recente vale (um mais antigo pode terminar depois). */
+    /** Only the latest request counts (an older one may finish later). */
     private var statsRequest = 0
 
-    /** Calcula os números de hoje em segundo plano e troca o cartão quando ficam prontos. */
+    /** Computes today's numbers in the background and swaps the card when they're ready. */
     private fun loadStats() {
         val req = ++statsRequest
         val app = applicationContext
@@ -88,7 +88,7 @@ class AdminActivity : ThemedActivity() {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
         if (!prefs.hasPin()) {
-            // Ainda não configurado: a HomeActivity cuida da criação do PIN.
+            // Not set up yet: HomeActivity takes care of creating the PIN.
             startActivity(Intent(this, HomeActivity::class.java)); finish(); return
         }
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -104,13 +104,13 @@ class AdminActivity : ThemedActivity() {
     override fun onResume() {
         super.onResume()
         Kiosk.clearExternal(this, prefs)
-        // Voltando de uma subtela sem nada mudado: só os números de hoje são atualizados.
+        // Coming back from a sub-screen with nothing changed: only today's numbers are updated.
         if (builtState == null || builtState != screenState()) build() else loadStats()
         handler.postDelayed(refreshStats, 30_000)
         Updates.addListener(updatesListener)
         Updates.checkIfDue(this)
-        // A Aparência costuma ser a próxima tela: a lista de pacotes de ícones (que lê o APK dos
-        // baixados) já fica pronta em segundo plano.
+        // Appearance is usually the next screen: the list of icon packs (which reads the APK of the
+        // downloaded ones) gets ready in the background.
         val app = applicationContext
         handler.postDelayed({ Icons.pool.execute { runCatching { IconPacks.available(app) } } }, 500)
     }
@@ -123,10 +123,10 @@ class AdminActivity : ThemedActivity() {
 
     private val locked get() = !prefs.unlocked
 
-    /** Uma verificação de atualização terminou: mostra ou tira o aviso de nova versão. */
+    /** An update check finished: shows or removes the new version notice. */
     private val updatesListener: () -> Unit = { if (builtState != screenState()) build() }
 
-    /** Executa a ação; no modo simples pede o PIN antes (uma vez por visita). */
+    /** Runs the action; in simple mode it asks for the PIN first (once per visit). */
     private fun protectedAction(action: () -> Unit) {
         if (!locked || pinOk) {
             action()
@@ -155,11 +155,11 @@ class AdminActivity : ThemedActivity() {
         }
     }
 
-    // ---------- Tela ----------
+    // ---------- Screen ----------
 
     private fun build() = Perf.section("Admin.build") { builtState = screenState(); buildNow() }
 
-    /** Tudo o que a tela mostra (fora os números de hoje); se não mudou, não precisa remontar. */
+    /** Everything the screen shows (except today's numbers); if it didn't change, no rebuild is needed. */
     private var builtState: List<Any?>? = null
     private fun screenState(): List<Any?> = Perf.section("Admin.state") {
         listOf(
@@ -244,7 +244,7 @@ class AdminActivity : ThemedActivity() {
 
     private fun onOff(on: Boolean) = getString(if (on) R.string.state_on else R.string.state_off)
 
-    /** Marca o botão com o cadeado pequeno quando ele vai pedir o PIN. */
+    /** Marks the button with the small lock when it's going to ask for the PIN. */
     private fun Button.withLock(): Button {
         if (locked && !pinOk) Ui.markLocked(this)
         return this
@@ -265,7 +265,7 @@ class AdminActivity : ThemedActivity() {
         }
     }
 
-    /** Aviso de nova versão, no topo e na cor de destaque; abre a tela com o resumo e o download. */
+    /** New version notice, at the top and in the accent color; opens the screen with the summary and the download. */
     private fun updateBanner(release: Updates.Release): View {
         val fg = Ui.onColor(Ui.ACCENT)
         return LinearLayout(this).apply {
@@ -293,7 +293,7 @@ class AdminActivity : ThemedActivity() {
         startActivity(Intent(this, UpdateActivity::class.java).putExtra(UpdateActivity.EXTRA_PIN_OK, pinOk))
     }
 
-    /** Toque na linha "Versão": procura uma versão nova agora. */
+    /** Tap on the "Version" row: looks for a new version now. */
     private fun checkForUpdate() {
         Toast.makeText(this, getString(R.string.update_checking), Toast.LENGTH_SHORT).show()
         Updates.check(this) { result ->
@@ -308,7 +308,7 @@ class AdminActivity : ThemedActivity() {
         }
     }
 
-    /** Cartão com os números de hoje. */
+    /** Card with today's numbers. */
     private fun buildStatsCard(day: Stats.Day): View {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -320,15 +320,15 @@ class AdminActivity : ThemedActivity() {
         }
         card.addView(heading(Ui.text(this, getString(R.string.today), 12f, Ui.MUTED, bold = true)))
 
-        // Saídas do modo simples
+        // Exits from simple mode
         card.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            // Centraliza o texto no número: alinhar pela base depende do espaço que cada fonte
-            // reserva abaixo dos algarismos (na Samsung o texto ficava baixo demais).
+            // Centers the text on the number: aligning by the baseline depends on the space each font
+            // reserves below the digits (on Samsung the text sat too low).
             gravity = Gravity.CENTER_VERTICAL
             isBaselineAligned = false
             setPadding(0, dp(4), 0, dp(12))
-            // Sem cortar padding da fonte: em fontes como a da Samsung os números são mais altos.
+            // Without cutting the font padding: in fonts like Samsung's the digits are taller.
             addView(Ui.text(context, "${day.exits}", 44f, Ui.TEXT, bold = true))
             addView(Ui.text(context,
                 resources.getQuantityString(R.plurals.exits_label, day.exits),
@@ -336,7 +336,7 @@ class AdminActivity : ThemedActivity() {
         })
 
         if (!day.hasAccess) {
-            // Sem a permissão não dá para saber quando a tela esteve em uso.
+            // Without the permission there's no way to know when the screen was in use.
             card.addView(Ui.text(this,
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P)
                     getString(R.string.usage_needs_p)
@@ -356,7 +356,7 @@ class AdminActivity : ThemedActivity() {
         card.addView(heading(Ui.text(this, getString(R.string.usage_header), 12f, Ui.MUTED, bold = true))
             .apply { setPadding(0, 0, 0, dp(8)) })
 
-        // Barra de proporção
+        // Proportion bar
         val total = (day.simpleMs + day.normalMs).coerceAtLeast(1)
         card.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -369,7 +369,7 @@ class AdminActivity : ThemedActivity() {
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, day.normalMs.toFloat() / total))
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(8)))
 
-        // Tempos
+        // Times
         card.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, dp(12), 0, 0)
@@ -384,7 +384,7 @@ class AdminActivity : ThemedActivity() {
         return card
     }
 
-    /** [ms] null = ainda calculando (mostra "…" no lugar, com a mesma altura). */
+    /** [ms] null = still computing (shows "…" instead, with the same height). */
     private fun timeColumn(label: String, ms: Long?, color: Int) = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         addView(LinearLayout(context).apply {
@@ -406,12 +406,12 @@ class AdminActivity : ThemedActivity() {
         })
     }
 
-    /** Títulos da tela com a fonte escolhida para o launcher (a dos nomes dos apps). */
+    /** Screen titles with the font chosen for the launcher (the one of the app names). */
     private fun heading(t: TextView): TextView = t.apply {
         Fonts.typeface(this@AdminActivity, prefs.labelFont, Typeface.BOLD)?.let { typeface = it }
     }
 
-    /** Linhas agrupadas num só cartão, separadas por um traço fino. */
+    /** Rows grouped in a single card, separated by a thin line. */
     private fun group(vararg rows: View) {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -439,7 +439,7 @@ class AdminActivity : ThemedActivity() {
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
     }
 
-    /** Linha: título à esquerda; valor, cadeado (se pede PIN) e seta à direita. */
+    /** Row: title on the left; value, lock (if it asks for the PIN) and arrow on the right. */
     private fun row(
         title: String, value: String? = null, valueColor: Int = Ui.MUTED,
         needsPin: Boolean = false, onClick: () -> Unit
@@ -458,7 +458,7 @@ class AdminActivity : ThemedActivity() {
         })
     }
 
-    /** Linha com interruptor; o toque passa por [onToggle] (que pode pedir o PIN antes). */
+    /** Row with a switch; the tap goes through [onToggle] (which may ask for the PIN first). */
     private fun switchRow(title: String, checked: Boolean, onToggle: () -> Unit): View = rowBase(title, onToggle).apply {
         if (locked && !pinOk) addView(ImageView(context).apply {
             setImageDrawable(Ui.lockIcon(context, 14, Ui.MUTED))
@@ -475,7 +475,7 @@ class AdminActivity : ThemedActivity() {
         content.addView(Ui.text(this, text, 14f, color).apply { setPadding(dp(4), dp(8), dp(4), 0) })
     }
 
-    // ---------- Explicações (ficam num diálogo para a tela não encher de texto) ----------
+    // ---------- Explanations (kept in a dialog so the screen doesn't fill up with text) ----------
 
     private fun showFullLockInfo(on: Boolean) {
         val b = AlertDialog.Builder(this).setTitle(getString(R.string.full_lock))
@@ -501,9 +501,9 @@ class AdminActivity : ThemedActivity() {
     }
 
     /**
-     * [guard] = proteção antiga (acessibilidade) ligada; [usage] = Acesso ao uso liberado,
-     * que liga a proteção nova ([UsageGuardService]). A antiga faz apps de banco recusarem
-     * abrir, então o diálogo leva a pessoa para a nova e depois a desligar a antiga.
+     * [guard] = old protection (accessibility) on; [usage] = usage access granted,
+     * which turns on the new protection ([UsageGuardService]). The old one makes banking apps refuse
+     * to open, so the dialog takes the person to the new one and then to turning off the old one.
      */
     private fun showRecentsInfo(guard: Boolean, usage: Boolean) {
         val b = AlertDialog.Builder(this).setTitle(getString(R.string.recents_protection))
@@ -532,7 +532,7 @@ class AdminActivity : ThemedActivity() {
         b.show()
     }
 
-    // ---------- Ações ----------
+    // ---------- Actions ----------
 
     private fun activateSimpleMode() {
         if (prefs.allowedApps.isEmpty()) {
@@ -548,17 +548,17 @@ class AdminActivity : ThemedActivity() {
     private fun exitSimpleMode() = protectedAction {
         Stats.countExit(this)
         prefs.unlocked = true
-        // A HomeActivity encerra o bloqueio total e abre o modo normal.
+        // HomeActivity ends the full lock and opens normal mode.
         startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         finish()
     }
 
-    /** Abre outro app; com o bloqueio total ativo isso não é permitido. */
+    /** Opens another app; with full lock on this isn't allowed. */
     private fun openOutside(intent: Intent) {
         if (Kiosk.isActive(this)) {
             Toast.makeText(this, getString(R.string.available_in_normal_mode), Toast.LENGTH_LONG).show()
         } else {
-            // A proteção (GuardService) libera essa tela do sistema até voltar para cá.
+            // The protection (GuardService) allows this system screen until coming back here.
             if (locked) Kiosk.allowExternal(this, prefs, intent)
             try {
                 startActivity(intent)
@@ -569,12 +569,12 @@ class AdminActivity : ThemedActivity() {
         }
     }
 
-    /** Abre a tela do sistema onde se libera o acesso aos dados de uso. */
+    /** Opens the system screen where usage data access is granted. */
     private fun openUsageAccessSettings() {
         openOutside(Stats.usageAccessIntent(this))
     }
 
-    /** A notificação "Voltar ao modo simples" precisa dessa permissão no Android 13+. */
+    /** The "Back to simple mode" notification needs this permission on Android 13+. */
     private fun askNotificationPermission() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
         val perm = Manifest.permission.POST_NOTIFICATIONS
@@ -620,7 +620,7 @@ class AdminActivity : ThemedActivity() {
     }
 
     companion object {
-        /** Um cálculo de estatísticas por vez, fora da thread principal. */
+        /** One statistics computation at a time, off the main thread. */
         private val statsExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
         private const val REQ_PIN = 1
         private const val REQ_NEW_PIN = 2

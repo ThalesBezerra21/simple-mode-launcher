@@ -7,8 +7,8 @@ import android.os.Handler
 import android.os.Looper
 
 /**
- * Atualizar o app apaga a escolha de launcher padrão. Como Device Owner, o app
- * se define de novo como tela inicial e volta para ela.
+ * Updating the app wipes the default launcher choice. As Device Owner, the app
+ * sets itself as the home screen again and goes back to it.
  */
 class UpdateReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -17,15 +17,15 @@ class UpdateReceiver : BroadcastReceiver() {
         val pending = goAsync()
         val handler = Handler(Looper.getMainLooper())
 
-        // Logo após a atualização o Android pode ainda não ter registrado o administrador
-        // de novo; tenta por alguns segundos.
+        // Right after the update Android may not have registered the admin
+        // again yet; tries for a few seconds.
         fun attempt(n: Int) {
             try {
                 val owner = Kiosk.isOwner(app)
-                android.util.Log.i("ModoSimples", "pacote atualizado; device owner=$owner (tentativa $n)")
+                android.util.Log.i("ModoSimples", "package updated; device owner=$owner (attempt $n)")
                 if (owner) {
                     Kiosk.pinAsHome(app)
-                    // Abre como tela inicial (não como tarefa comum), igual ao botão Home.
+                    // Opens as the home screen (not as a regular task), like the Home button.
                     app.startActivity(
                         Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
                             .setPackage(app.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -33,7 +33,7 @@ class UpdateReceiver : BroadcastReceiver() {
                 }
                 pending.finish()
             } catch (e: SecurityException) {
-                android.util.Log.w("ModoSimples", "admin ainda não disponível: ${e.message}")
+                android.util.Log.w("ModoSimples", "admin not available yet: ${e.message}")
                 if (n < 8) handler.postDelayed({ attempt(n + 1) }, 1000) else pending.finish()
             } catch (e: Exception) {
                 pending.finish()

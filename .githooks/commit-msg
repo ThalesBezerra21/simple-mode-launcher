@@ -1,0 +1,9 @@
+#!/bin/sh
+# Rejects commit messages that aren't Conventional Commits in English.
+# Turned on by the first Gradle build (task installGitHooks), or by hand:
+# git config core.hooksPath .githooks
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "warning: python3 not found, skipping the $(basename "$0") check (CI still runs it)." >&2
+  exit 0
+fi
+exec python3 "$(git rev-parse --show-toplevel)/.github/scripts/conventions.py" commit-msg "$1" --local

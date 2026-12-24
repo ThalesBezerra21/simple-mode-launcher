@@ -1,7 +1,7 @@
-# Roda em todo PR (para develop ou main) e em todo push na develop ou na main.
-# Compila debug e release (com o Lint fatal e a checagem de textos fixos) e confere a versão.
-# O push na main serve ao PR main → develop aberto pelo workflow de release: PRs abertos pelo
-# token do Actions não disparam a CI, mas o check "Build" do commit da main vale para o PR.
+# Runs on every PR (into develop or main) and on every push to develop or main.
+# Builds debug and release (with fatal Lint and the hard-coded text check) and checks the version.
+# The push to main is for the main → develop PR opened by the release workflow: PRs opened with
+# the Actions token don't trigger CI, but the "Build" check of the main commit counts for the PR.
 name: CI
 
 on:
@@ -22,14 +22,14 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     steps:
-      # Na main só entram PRs vindos da develop (release) ou de hotfix/* (emergência).
-      - name: Origem do PR para a main
+      # Only PRs from develop (release) or hotfix/* (emergency) go into main.
+      - name: Source of the PR into main
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
         env:
           HEAD_REF: ${{ github.head_ref }}
         run: |
           if [[ "$HEAD_REF" != "develop" && "$HEAD_REF" != hotfix/* ]]; then
-            echo "::error::PRs para a main só podem vir da develop ou de hotfix/* (este vem de $HEAD_REF). Abra o PR para a develop."
+            echo "::error::PRs into main can only come from develop or hotfix/* (this one comes from $HEAD_REF). Open the PR into develop."
             exit 1
           fi
 
@@ -37,25 +37,25 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Versão
-        run: echo "Versão $(.github/scripts/version.sh)"
+      - name: Version
+        run: echo "Version $(.github/scripts/version.sh)"
 
-      # Todo merge na main vira release: o PR precisa aumentar a versão em relação à main.
-      - name: Bump de versão (PR para a main)
+      # Every merge into main becomes a release: the PR must bump the version relative to main.
+      - name: Version bump (PR into main)
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
         run: |
           new=$(.github/scripts/version.sh)
           git show "origin/main:app/build.gradle.kts" > "$RUNNER_TEMP/base.gradle.kts"
           old=$(.github/scripts/version.sh "$RUNNER_TEMP/base.gradle.kts")
           if git rev-parse -q --verify "refs/tags/v$new" >/dev/null; then
-            echo "::error file=app/build.gradle.kts::A tag v$new já existe. Aumente versionName e versionCode."
+            echo "::error file=app/build.gradle.kts::The tag v$new already exists. Bump versionName and versionCode."
             exit 1
           fi
           if [[ "$new" == "$old" || "$(printf '%s\n%s\n' "$old" "$new" | sort -V | tail -1)" != "$new" ]]; then
-            echo "::error file=app/build.gradle.kts::A versão $new não é maior que a da main ($old). Aumente versionName e versionCode."
+            echo "::error file=app/build.gradle.kts::Version $new is not greater than the one on main ($old). Bump versionName and versionCode."
             exit 1
           fi
-          echo "Versão $old → $new"
+          echo "Version $old → $new"
 
       - uses: actions/setup-java@v5
         with:

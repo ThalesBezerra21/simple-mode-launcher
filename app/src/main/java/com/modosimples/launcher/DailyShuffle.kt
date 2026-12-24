@@ -5,19 +5,19 @@ import java.time.LocalDate
 import kotlin.random.Random
 
 /**
- * Surpresa do dia: com a opção ligada, uma vez por dia o app sorteia um fundo pronto,
- * uma fonte (a mesma para as telas do app e para os nomes) e um pacote de ícones
- * (entre os instalados/baixados e os ícones do sistema). Sempre diferente do de ontem
- * quando há mais de uma opção.
+ * Surprise of the day: with the option on, once a day the app draws a built-in background,
+ * a font (the same for the app's screens and for the names) and an icon pack
+ * (among the installed/downloaded ones and the system icons). Always different from yesterday's
+ * when there's more than one option.
  *
- * Chamado ao abrir a tela inicial e as telas do app: o sorteio acontece na primeira
- * abertura de cada dia.
+ * Called when opening the home screen and the app's screens: the draw happens on the first
+ * launch of each day.
  */
 object DailyShuffle {
 
     private fun today(): Long = LocalDate.now().toEpochDay()
 
-    /** Sorteia de novo se a opção está ligada e ainda não houve sorteio hoje. Devolve true se mudou algo. */
+    /** Draws again if the option is on and there was no draw today yet. Returns true if something changed. */
     fun applyIfDue(ctx: Context, prefs: Prefs = Prefs(ctx)): Boolean {
         if (!prefs.dailyShuffle) return false
         val day = today()
@@ -27,7 +27,7 @@ object DailyShuffle {
         return true
     }
 
-    /** Sorteia agora (ao ligar a opção, por exemplo) e marca o dia de hoje como feito. */
+    /** Draws now (when turning the option on, for example) and marks today as done. */
     fun shuffleNow(ctx: Context, prefs: Prefs = Prefs(ctx)) {
         shuffle(ctx, prefs)
         prefs.dailyShuffleDay = today()
@@ -46,7 +46,7 @@ object DailyShuffle {
         if (prefs.lockScreenWallpaper && Look.lockScreenSupported(ctx)) Look.applyToLockScreen(ctx, prefs) {}
     }
 
-    /** Um item ao acaso, evitando repetir [current] quando há outra opção. */
+    /** A random item, avoiding [current] when there's another option. */
     private fun <T> pick(options: List<T>, current: T): T {
         val others = options.filter { it != current }
         return (others.ifEmpty { options }).random(Random)

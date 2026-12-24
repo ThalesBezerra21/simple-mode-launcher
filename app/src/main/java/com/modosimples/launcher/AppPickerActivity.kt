@@ -19,7 +19,7 @@ import android.widget.TextView
 import com.modosimples.launcher.Ui.dp
 import com.modosimples.launcher.Ui.padForSystemBars
 
-/** Lista de todos os apps com caixas de seleção. A ordem de seleção define a ordem na tela. */
+/** List of all apps with checkboxes. The selection order sets the order on the screen. */
 class AppPickerActivity : ThemedActivity() {
 
     private lateinit var prefs: Prefs
@@ -42,7 +42,7 @@ class AppPickerActivity : ThemedActivity() {
         root.addView(counter)
         updateCounter()
 
-        // Barra de pesquisa
+        // Search bar
         val search = EditText(this).apply {
             hint = getString(R.string.search_app)
             setHintTextColor(Ui.MUTED)
