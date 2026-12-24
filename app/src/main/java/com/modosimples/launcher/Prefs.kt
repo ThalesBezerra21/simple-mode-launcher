@@ -16,7 +16,11 @@ class Prefs(ctx: Context) {
         get() = sp.getString(KEY_APPS, "")!!.split(',').filter { it.isNotBlank() }
         set(v) = sp.edit().putString(KEY_APPS, v.joinToString(",")).apply()
 
-    /** true = modo normal liberado; false = modo simples. */
+    /**
+     * true = modo normal liberado; false = modo simples.
+     * Gravado com commit() de propósito: a troca de modo não pode se perder se o processo morrer logo depois.
+     */
+    @set:android.annotation.SuppressLint("ApplySharedPref")
     var unlocked: Boolean
         get() = sp.getBoolean(KEY_UNLOCKED, false)
         set(v) {
@@ -30,7 +34,7 @@ class Prefs(ctx: Context) {
     /** Desde quando o modo atual está ativo. */
     val modeSince: Long
         get() {
-            if (!sp.contains(KEY_MODE_SINCE)) sp.edit().putLong(KEY_MODE_SINCE, System.currentTimeMillis()).commit()
+            if (!sp.contains(KEY_MODE_SINCE)) sp.edit().putLong(KEY_MODE_SINCE, System.currentTimeMillis()).apply()
             return sp.getLong(KEY_MODE_SINCE, 0)
         }
 
@@ -94,6 +98,8 @@ class Prefs(ctx: Context) {
 
     fun hasPin() = sp.contains(KEY_PIN_HASH)
 
+    /** commit() de propósito: um PIN novo não pode se perder se o processo morrer logo depois. */
+    @android.annotation.SuppressLint("ApplySharedPref")
     fun setPin(pin: String) {
         val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
         sp.edit()

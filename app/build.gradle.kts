@@ -46,6 +46,15 @@ android {
             "SetTextI18n",        // setText("...") / text = "..." com texto fixo no Kotlin
             "StringFormatCount",  // %1$d presente numa língua e ausente em outra
             "StringFormatMatches",
+            // Desempenho: padrões que deixam o app lento ou vazam memória.
+            "ApplySharedPref",       // commit() trava a thread até gravar no disco; use apply()
+            "DrawAllocation",        // criar objetos em onDraw/onMeasure/onLayout (roda a cada quadro)
+            "Recycle",               // TypedArray, VelocityTracker, Cursor... sem recycle()/close()
+            "StaticFieldLeak",       // Context/View guardado em campo estático (vaza a tela inteira)
+            "UseSparseArrays",       // HashMap<Int, X> no lugar de SparseArray
+            "UseValueOf",            // new Integer(...) em vez de valueOf
+            "UnspecifiedRegisterReceiverFlag", // registerReceiver sem EXPORTED/NOT_EXPORTED (Android 14+ quebra)
+            "WakelockTimeout",       // wakelock sem tempo limite (gasta bateria)
         )
         abortOnError = true
         checkReleaseBuilds = true

@@ -107,7 +107,7 @@ object Apps {
             if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) watch(ctx)
             v = version
         }
-        val list = loadLaunchable(ctx)
+        val list = Perf.section("Apps.launchable") { loadLaunchable(ctx) }
         synchronized(lock) {
             // Só guarda se nada mudou enquanto lia (senão a lista já estaria velha).
             if (version == v) { cached = list; cachedLocale = locale }

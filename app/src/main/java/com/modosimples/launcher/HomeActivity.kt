@@ -75,15 +75,17 @@ class HomeActivity : Activity() {
         // Voltando de uma tela do sistema (desinstalar, informações): bloqueia de novo.
         if (openingExternal) openingExternal = false else Kiosk.clearExternal(this, prefs)
 
-        screen.applyWallpaper(prefs)
+        Perf.section("Home.applyWallpaper") { screen.applyWallpaper(prefs) }
         // Pacote de ícones: lido em segundo plano; os ícones trocam sozinhos quando fica pronto.
         IconPacks.sync(this, prefs.iconPack) { if (!isDestroyed) screen.refreshIcons() }
         if (prefs.unlocked) showNormalMode() else showSimpleMode()
     }
 
-    private fun showSimpleMode() {
+    private fun showSimpleMode() = Perf.section("Home.showSimpleMode") { showSimpleModeNow() }
+
+    private fun showSimpleModeNow() {
         NormalModeService.stop(this)
-        Kiosk.enter(this, prefs)
+        Perf.section("Kiosk.enter") { Kiosk.enter(this, prefs) }
         val apps = Apps.allowed(this, prefs.allowedApps)
 
         screen.actionButton.apply {
@@ -112,7 +114,9 @@ class HomeActivity : Activity() {
         }
     }
 
-    private fun showNormalMode() {
+    private fun showNormalMode() = Perf.section("Home.showNormalMode") { showNormalModeNow() }
+
+    private fun showNormalModeNow() {
         Kiosk.exit(this)
         NormalModeService.start(this)
 

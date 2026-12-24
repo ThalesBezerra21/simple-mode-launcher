@@ -121,7 +121,7 @@ object Look {
         val f = wallpaperFile(ctx)
         if (!f.exists()) return null
         if (cachedBitmap == null || cachedStamp != f.lastModified()) {
-            cachedBitmap = BitmapFactory.decodeFile(f.path)
+            cachedBitmap = Perf.section("Look.decodeWallpaper") { BitmapFactory.decodeFile(f.path) }
             cachedStamp = f.lastModified()
         }
         return cachedBitmap

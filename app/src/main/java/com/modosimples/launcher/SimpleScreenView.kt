@@ -201,7 +201,9 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
     /** Volta para a primeira página. */
     fun firstPage() = pager.setPage(0)
 
-    private fun buildPages() {
+    private fun buildPages() = Perf.section("SimpleScreen.buildPages") { buildPagesNow() }
+
+    private fun buildPagesNow() {
         val req = request ?: return
         val w = pager.width
         val h = pager.height

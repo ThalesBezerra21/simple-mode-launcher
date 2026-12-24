@@ -162,7 +162,9 @@ object Stats {
     }
 
     /** Números de hoje. */
-    fun today(ctx: Context, prefs: Prefs): Day {
+    fun today(ctx: Context, prefs: Prefs): Day = Perf.section("Stats.today") { todayNow(ctx, prefs) }
+
+    private fun todayNow(ctx: Context, prefs: Prefs): Day {
         val now = System.currentTimeMillis()
         val exits = sp(ctx).getInt(dayKey(now) + ":exits", 0)
         if (!hasUsageAccess(ctx)) return Day(0, 0, exits, hasAccess = false)
