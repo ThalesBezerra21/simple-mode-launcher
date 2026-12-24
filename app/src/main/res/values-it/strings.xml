@@ -214,4 +214,26 @@
     <string name="blocked_title_generic">Questa app non è nella schermata semplice</string>
     <string name="blocked_body">In modalità semplice si possono aprire solo le app della schermata semplice.</string>
     <string name="blocked_ok">Ho capito</string>
+
+    <!-- Atualizações -->
+    <string name="update_available">Nuova versione disponibile</string>
+    <string name="update_available_hint">Versione %1$s · Tocca per vedere le novità e installare</string>
+    <string name="update_title">Nuova versione</string>
+    <string name="update_versions">Installata: %1$s · Nuova: %2$s</string>
+    <string name="update_whats_new">Novità</string>
+    <string name="update_no_notes">Questa versione non ha un riepilogo delle modifiche.</string>
+    <string name="update_download">Scarica e installa</string>
+    <string name="update_download_size">Scarica e installa (%1$s)</string>
+    <string name="update_downloading">Download… %1$d%%</string>
+    <string name="update_installing">Installazione…</string>
+    <string name="update_later">Non ora</string>
+    <string name="update_failed_network">Download non riuscito. Controlla la connessione a internet e riprova.</string>
+    <string name="update_failed_file">Il file scaricato non è valido. Riprova più tardi.</string>
+    <string name="update_failed_install">Impossibile installare l\'aggiornamento. Riprova.</string>
+    <string name="update_allow_install">Per installare gli aggiornamenti, consenti a Modalità Semplice di installare app nella schermata successiva. Poi torna qui e tocca di nuovo il pulsante.</string>
+    <string name="update_open_settings">Apri impostazioni</string>
+    <string name="version">Versione</string>
+    <string name="update_checking">Ricerca di una nuova versione…</string>
+    <string name="update_up_to_date">Hai la versione più recente.</string>
+    <string name="update_check_failed">Impossibile cercare una nuova versione. Controlla la connessione a internet.</string>
 </resources>

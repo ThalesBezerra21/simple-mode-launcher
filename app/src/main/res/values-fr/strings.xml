@@ -214,4 +214,26 @@
     <string name="blocked_title_generic">Cette appli n\'est pas sur l\'écran simple</string>
     <string name="blocked_body">En mode simple, seules les applis de l\'écran simple peuvent être ouvertes.</string>
     <string name="blocked_ok">Compris</string>
+
+    <!-- Atualizações -->
+    <string name="update_available">Nouvelle version disponible</string>
+    <string name="update_available_hint">Version %1$s · Touchez pour voir les nouveautés et installer</string>
+    <string name="update_title">Nouvelle version</string>
+    <string name="update_versions">Installée : %1$s · Nouvelle : %2$s</string>
+    <string name="update_whats_new">Nouveautés</string>
+    <string name="update_no_notes">Cette version n\'a pas de résumé des changements.</string>
+    <string name="update_download">Télécharger et installer</string>
+    <string name="update_download_size">Télécharger et installer (%1$s)</string>
+    <string name="update_downloading">Téléchargement… %1$d%%</string>
+    <string name="update_installing">Installation…</string>
+    <string name="update_later">Plus tard</string>
+    <string name="update_failed_network">Échec du téléchargement. Vérifiez la connexion Internet et réessayez.</string>
+    <string name="update_failed_file">Le fichier téléchargé n\'est pas valide. Réessayez plus tard.</string>
+    <string name="update_failed_install">Impossible d\'installer la mise à jour. Réessayez.</string>
+    <string name="update_allow_install">Pour installer les mises à jour, autorisez Mode Simple à installer des applis sur l\'écran suivant. Revenez ensuite ici et touchez à nouveau le bouton.</string>
+    <string name="update_open_settings">Ouvrir les paramètres</string>
+    <string name="version">Version</string>
+    <string name="update_checking">Recherche d\'une nouvelle version…</string>
+    <string name="update_up_to_date">Vous avez la version la plus récente.</string>
+    <string name="update_check_failed">Impossible de rechercher une nouvelle version. Vérifiez la connexion Internet.</string>
 </resources>

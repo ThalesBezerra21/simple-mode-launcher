@@ -211,4 +211,26 @@
     <string name="blocked_title_generic">Diese App ist nicht auf dem einfachen Bildschirm</string>
     <string name="blocked_body">Im einfachen Modus lassen sich nur die Apps auf dem einfachen Bildschirm öffnen.</string>
     <string name="blocked_ok">Verstanden</string>
+
+    <!-- Atualizações -->
+    <string name="update_available">Neue Version verfügbar</string>
+    <string name="update_available_hint">Version %1$s · Tippen, um Neuerungen zu sehen und zu installieren</string>
+    <string name="update_title">Neue Version</string>
+    <string name="update_versions">Installiert: %1$s · Neu: %2$s</string>
+    <string name="update_whats_new">Neuerungen</string>
+    <string name="update_no_notes">Für diese Version gibt es keine Zusammenfassung.</string>
+    <string name="update_download">Herunterladen und installieren</string>
+    <string name="update_download_size">Herunterladen und installieren (%1$s)</string>
+    <string name="update_downloading">Wird heruntergeladen… %1$d%%</string>
+    <string name="update_installing">Wird installiert…</string>
+    <string name="update_later">Nicht jetzt</string>
+    <string name="update_failed_network">Download fehlgeschlagen. Prüfe die Internetverbindung und versuche es erneut.</string>
+    <string name="update_failed_file">Die heruntergeladene Datei ist ungültig. Versuche es später erneut.</string>
+    <string name="update_failed_install">Das Update konnte nicht installiert werden. Versuche es erneut.</string>
+    <string name="update_allow_install">Um Updates zu installieren, erlaube „Einfacher Modus“ auf dem nächsten Bildschirm, Apps zu installieren. Komm dann hierher zurück und tippe erneut auf die Schaltfläche.</string>
+    <string name="update_open_settings">Einstellungen öffnen</string>
+    <string name="version">Version</string>
+    <string name="update_checking">Suche nach neuer Version…</string>
+    <string name="update_up_to_date">Du hast die neueste Version.</string>
+    <string name="update_check_failed">Suche nach neuer Version fehlgeschlagen. Prüfe die Internetverbindung.</string>
 </resources>

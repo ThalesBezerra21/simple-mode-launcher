@@ -211,4 +211,26 @@
     <string name="blocked_title_generic">This app is not on the simple screen</string>
     <string name="blocked_body">In simple mode, only the apps on the simple screen can be opened.</string>
     <string name="blocked_ok">Got it</string>
+
+    <!-- Atualizações -->
+    <string name="update_available">New version available</string>
+    <string name="update_available_hint">Version %1$s · Tap to see what\'s new and install</string>
+    <string name="update_title">New version</string>
+    <string name="update_versions">Installed: %1$s · New: %2$s</string>
+    <string name="update_whats_new">What\'s new</string>
+    <string name="update_no_notes">This version has no summary of changes.</string>
+    <string name="update_download">Download and install</string>
+    <string name="update_download_size">Download and install (%1$s)</string>
+    <string name="update_downloading">Downloading… %1$d%%</string>
+    <string name="update_installing">Installing…</string>
+    <string name="update_later">Not now</string>
+    <string name="update_failed_network">Couldn\'t download. Check the internet connection and try again.</string>
+    <string name="update_failed_file">The downloaded file isn\'t valid. Try again later.</string>
+    <string name="update_failed_install">Couldn\'t install the update. Try again.</string>
+    <string name="update_allow_install">To install updates, allow Simple Mode to install apps on the next screen. Then come back here and tap the button again.</string>
+    <string name="update_open_settings">Open settings</string>
+    <string name="version">Version</string>
+    <string name="update_checking">Checking for a new version…</string>
+    <string name="update_up_to_date">You have the latest version.</string>
+    <string name="update_check_failed">Couldn\'t check for a new version. Check the internet connection.</string>
 </resources>

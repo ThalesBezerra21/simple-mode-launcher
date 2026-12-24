@@ -36,6 +36,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
+
       - name: Chave de assinatura
         env:
           KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
@@ -65,7 +66,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
 
       - name: Build
-        run: ./gradlew --no-daemon assembleRelease assembleDebug
+        # releaseNotes: texto da release a partir de release-notes/X.Y.Z.md (o build já confere o formato).
+        run: ./gradlew --no-daemon assembleRelease assembleDebug releaseNotes
 
       - name: Conferir assinatura e renomear APKs
         env:
@@ -88,6 +90,7 @@ jobs:
           gh release create "$TAG" dist/*.apk \
             --target "$GITHUB_SHA" \
             --title "Simple Mode $VERSION" \
+            --notes-file app/build/release-notes.md \
             --generate-notes
 
       - name: Remover a chave
