@@ -1,12 +1,14 @@
-# Roda em todo PR (para develop ou main) e em todo push na develop.
+# Roda em todo PR (para develop ou main) e em todo push na develop ou na main.
 # Compila debug e release (com o Lint fatal e a checagem de textos fixos) e confere a versão.
+# O push na main serve ao PR main → develop aberto pelo workflow de release: PRs abertos pelo
+# token do Actions não disparam a CI, mas o check "Build" do commit da main vale para o PR.
 name: CI
 
 on:
   pull_request:
     branches: [develop, main]
   push:
-    branches: [develop]
+    branches: [develop, main]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -31,7 +33,7 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
@@ -55,17 +57,17 @@ jobs:
           fi
           echo "Versão $old → $new"
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
 
       - name: Build
         run: ./gradlew --no-daemon assembleDebug assembleRelease
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: apk-debug
           path: app/build/outputs/apk/debug/*.apk
