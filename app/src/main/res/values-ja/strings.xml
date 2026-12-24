@@ -204,4 +204,8 @@
     <string name="usage_access_screen">使用状況へのアクセス</string>
     <string name="usage_prompt_anim_desc">アニメーション：指が「%1$s」のスイッチをタップしてオンにします。</string>
     <string name="protection_enabled">保護をオンにしました</string>
+    <string name="blocked_title">「%1$s」はシンプル画面にありません</string>
+    <string name="blocked_title_generic">このアプリはシンプル画面にありません</string>
+    <string name="blocked_body">シンプルモードでは、シンプル画面にあるアプリだけを開けます。</string>
+    <string name="blocked_ok">OK</string>
 </resources>

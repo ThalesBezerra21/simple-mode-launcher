@@ -207,4 +207,8 @@
     <string name="usage_access_screen">Usage access</string>
     <string name="usage_prompt_anim_desc">Animation: a finger taps the %1$s switch and it turns on.</string>
     <string name="protection_enabled">Protection turned on</string>
+    <string name="blocked_title">%1$s is not on the simple screen</string>
+    <string name="blocked_title_generic">This app is not on the simple screen</string>
+    <string name="blocked_body">In simple mode, only the apps on the simple screen can be opened.</string>
+    <string name="blocked_ok">Got it</string>
 </resources>

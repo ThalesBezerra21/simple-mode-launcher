@@ -204,4 +204,8 @@
     <string name="usage_access_screen">Akses penggunaan</string>
     <string name="usage_prompt_anim_desc">Animasi: jari mengetuk tombol %1$s dan tombol itu aktif.</string>
     <string name="protection_enabled">Perlindungan aktif</string>
+    <string name="blocked_title">%1$s tidak ada di layar sederhana</string>
+    <string name="blocked_title_generic">Aplikasi ini tidak ada di layar sederhana</string>
+    <string name="blocked_body">Di mode sederhana, hanya aplikasi di layar sederhana yang bisa dibuka.</string>
+    <string name="blocked_ok">Mengerti</string>
 </resources>

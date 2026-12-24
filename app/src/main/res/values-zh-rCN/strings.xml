@@ -204,4 +204,8 @@
     <string name="usage_access_screen">使用情况访问权限</string>
     <string name="usage_prompt_anim_desc">动画：手指点按“%1$s”的开关，开关随即打开。</string>
     <string name="protection_enabled">保护已开启</string>
+    <string name="blocked_title">“%1$s”不在简易屏幕上</string>
+    <string name="blocked_title_generic">此应用不在简易屏幕上</string>
+    <string name="blocked_body">在简易模式下，只能打开简易屏幕上的应用。</string>
+    <string name="blocked_ok">知道了</string>
 </resources>

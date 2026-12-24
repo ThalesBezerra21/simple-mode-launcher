@@ -37,7 +37,8 @@ class GuardService : AccessibilityService() {
         // Garante a tela simples mesmo se o botão Home levar a outro launcher.
         try {
             startActivity(Intent(this, HomeActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                .putExtra(HomeActivity.EXTRA_BLOCKED, pkg))
         } catch (_: Exception) { }
     }
 

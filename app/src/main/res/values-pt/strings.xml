@@ -202,4 +202,8 @@
     <string name="usage_access_screen">Acesso aos dados de uso</string>
     <string name="usage_prompt_anim_desc">Animação: um dedo toca na chave do %1$s e ela liga.</string>
     <string name="protection_enabled">Proteção ativada</string>
+    <string name="blocked_title">%1$s não está na tela simples</string>
+    <string name="blocked_title_generic">Este app não está na tela simples</string>
+    <string name="blocked_body">No modo simples, só os apps da tela simples podem ser abertos.</string>
+    <string name="blocked_ok">Entendi</string>
 </resources>

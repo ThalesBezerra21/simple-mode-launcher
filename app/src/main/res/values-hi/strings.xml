@@ -207,4 +207,8 @@
     <string name="usage_access_screen">उपयोग की जानकारी का ऐक्सेस</string>
     <string name="usage_prompt_anim_desc">ऐनिमेशन: एक उँगली %1$s के स्विच को छूती है और वह चालू हो जाता है।</string>
     <string name="protection_enabled">सुरक्षा चालू हो गई</string>
+    <string name="blocked_title">%1$s सरल स्क्रीन पर नहीं है</string>
+    <string name="blocked_title_generic">यह ऐप सरल स्क्रीन पर नहीं है</string>
+    <string name="blocked_body">सरल मोड में सिर्फ़ सरल स्क्रीन के ऐप खोले जा सकते हैं।</string>
+    <string name="blocked_ok">समझ गया</string>
 </resources>

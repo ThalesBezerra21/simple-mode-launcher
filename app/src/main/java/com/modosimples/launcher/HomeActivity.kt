@@ -45,6 +45,7 @@ class HomeActivity : Activity() {
         setContentView(screen)
         setupSearch()
         handleLockExtra(intent)
+        handleBlockedExtra(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -53,6 +54,7 @@ class HomeActivity : Activity() {
         if (hasWindowFocus()) screen.firstPage()
         clearSearch()
         handleLockExtra(intent)
+        handleBlockedExtra(intent)
     }
 
     /** Toque na notificação "Voltar ao modo simples". */
@@ -119,7 +121,7 @@ class HomeActivity : Activity() {
         }
         // Depois que a tela já apareceu: lista completa em segundo plano (modo normal e busca).
         screen.postDelayed({ if (!isDestroyed) Apps.prewarm(this) }, 3000)
-        checkUsageAccess()
+        if (blockedPackage != null) showBlockedPopup() else checkUsageAccess()
     }
 
     // ---------- Pedido do acesso ao uso (proteção do modo simples) ----------
@@ -148,7 +150,8 @@ class HomeActivity : Activity() {
         if (usagePrompt?.isShowing == true) return
         // Um instante depois: a tela simples aparece primeiro.
         screen.postDelayed({
-            if (resumed && !prefs.unlocked && usagePrompt?.isShowing != true && !Stats.hasUsageAccess(this)) {
+            if (resumed && !prefs.unlocked && usagePrompt?.isShowing != true && blockedPopup?.isShowing != true &&
+                !Stats.hasUsageAccess(this)) {
                 showUsagePrompt()
             }
         }, 500)
@@ -157,15 +160,8 @@ class HomeActivity : Activity() {
     private fun showUsagePrompt() {
         menu?.dismiss()
         val dialog = Dialog(this)
-        Theme.refresh(this, prefs)
-        val ui: Context = Fonts.get(prefs.appFont).style?.let { ContextThemeWrapper(this, it) } ?: this
-        val p = Theme.current
-
-        val box = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = Ui.rounded(this@HomeActivity, if (p.light) p.bg else Palette.blend(p.bg, p.surface, 0.75f), 28)
-            setPadding(dp(20), dp(22), dp(20), dp(16))
-        }
+        val ui = popupContext()
+        val box = popupBox()
         box.addView(Ui.text(ui, getString(R.string.usage_prompt_title), 23f, bold = true).apply {
             setPadding(dp(4), 0, dp(4), dp(14))
         })
@@ -187,16 +183,93 @@ class HomeActivity : Activity() {
             dialog.dismiss()
         }.apply { gravity = Gravity.CENTER })
 
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.setContentView(box)
         dialog.setCanceledOnTouchOutside(false)
         dialog.setOnCancelListener { later() } // botão voltar = "Agora não"
+        dialog.setOnDismissListener { if (usagePrompt === dialog) usagePrompt = null }
+        usagePrompt = dialog
+        showPopup(dialog, box)
+    }
+
+    // ---------- Aviso de app bloqueado ----------
+
+    /** Pacote que a proteção acabou de fechar (aviso pendente). */
+    private var blockedPackage: String? = null
+    private var blockedPopup: Dialog? = null
+
+    /** A proteção fechou um app de fora e voltou para cá: guarda qual, para avisar. */
+    private fun handleBlockedExtra(intent: Intent?) {
+        val pkg = intent?.getStringExtra(EXTRA_BLOCKED) ?: return
+        intent.removeExtra(EXTRA_BLOCKED)
+        if (pkg != packageName) blockedPackage = pkg
+    }
+
+    /** Avisa que o app não está na tela simples (só o "Entendi"). */
+    private fun showBlockedPopup() {
+        val pkg = blockedPackage ?: return
+        blockedPackage = null
+        if (prefs.unlocked) return
+        menu?.dismiss()
+        usagePrompt?.dismiss()
+        blockedPopup?.dismiss()
+
+        // Nome e ícone como na tela simples (pacote de ícones); senão, os do sistema.
+        val app = Apps.allowed(this, listOf(pkg)).firstOrNull()
+        val label = app?.label ?: try {
+            packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+        } catch (_: Exception) { null }
+        val icon = try { app?.icon(this) ?: packageManager.getApplicationIcon(pkg) } catch (_: Exception) { null }
+
+        val dialog = Dialog(this)
+        val ui = popupContext()
+        val box = popupBox()
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(4), 0, dp(4), dp(12))
+        }
+        if (icon != null) {
+            header.addView(ImageView(this).apply {
+                setImageDrawable(icon)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LinearLayout.LayoutParams(dp(52), dp(52)).apply { marginEnd = dp(16) })
+        }
+        header.addView(Ui.text(ui,
+            if (label != null) getString(R.string.blocked_title, label) else getString(R.string.blocked_title_generic),
+            21f, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        box.addView(header)
+        box.addView(Ui.text(ui, getString(R.string.blocked_body), 17f, Ui.MUTED).apply {
+            setPadding(dp(4), 0, dp(4), dp(6))
+        })
+        box.addView(Ui.button(ui, getString(R.string.blocked_ok), Ui.ACCENT) { dialog.dismiss() }
+            .apply { gravity = Gravity.CENTER })
+        dialog.setOnDismissListener { if (blockedPopup === dialog) blockedPopup = null }
+        blockedPopup = dialog
+        showPopup(dialog, box)
+    }
+
+    // ---------- Popups no estilo da tela simples ----------
+
+    /** Contexto com a fonte escolhida para o app (e as cores do tema atualizadas). */
+    private fun popupContext(): Context {
+        Theme.refresh(this, prefs)
+        return Fonts.get(prefs.appFont).style?.let { ContextThemeWrapper(this, it) } ?: this
+    }
+
+    /** Cartão arredondado com o fundo do tema (o mesmo do menu do app). */
+    private fun popupBox() = LinearLayout(this).apply {
+        val p = Theme.current
+        orientation = LinearLayout.VERTICAL
+        background = Ui.rounded(this@HomeActivity, if (p.light) p.bg else Palette.blend(p.bg, p.surface, 0.75f), 28)
+        setPadding(dp(20), dp(22), dp(20), dp(16))
+    }
+
+    private fun showPopup(dialog: Dialog, box: View) {
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.setContentView(box)
         dialog.window?.apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             setLayout(resources.displayMetrics.widthPixels - dp(40), ViewGroup.LayoutParams.WRAP_CONTENT)
         }
-        dialog.setOnDismissListener { if (usagePrompt === dialog) usagePrompt = null }
-        usagePrompt = dialog
         dialog.show()
     }
 
@@ -402,6 +475,7 @@ class HomeActivity : Activity() {
         resumed = false
         menu?.dismiss()
         usagePrompt?.dismiss()
+        blockedPopup?.dismiss()
         super.onPause()
     }
 
@@ -412,6 +486,8 @@ class HomeActivity : Activity() {
 
     companion object {
         const val EXTRA_LOCK = "lock"
+        /** Pacote que a proteção fechou (para o aviso na tela simples). */
+        const val EXTRA_BLOCKED = "blocked"
         private const val REQ_SETUP = 1
         private const val REQ_UNLOCK = 2
         private const val REQ_APP_ACTION = 3

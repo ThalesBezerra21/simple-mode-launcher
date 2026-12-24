@@ -207,4 +207,8 @@
     <string name="usage_access_screen">Zugriff auf Nutzungsdaten</string>
     <string name="usage_prompt_anim_desc">Animation: Ein Finger tippt auf den Schalter von %1$s und er geht an.</string>
     <string name="protection_enabled">Schutz eingeschaltet</string>
+    <string name="blocked_title">%1$s ist nicht auf dem einfachen Bildschirm</string>
+    <string name="blocked_title_generic">Diese App ist nicht auf dem einfachen Bildschirm</string>
+    <string name="blocked_body">Im einfachen Modus lassen sich nur die Apps auf dem einfachen Bildschirm öffnen.</string>
+    <string name="blocked_ok">Verstanden</string>
 </resources>

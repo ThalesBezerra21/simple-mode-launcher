@@ -210,4 +210,8 @@
     <string name="usage_access_screen">Accès aux données d\'utilisation</string>
     <string name="usage_prompt_anim_desc">Animation : un doigt touche l\'interrupteur de %1$s et il s\'active.</string>
     <string name="protection_enabled">Protection activée</string>
+    <string name="blocked_title">%1$s n\'est pas sur l\'écran simple</string>
+    <string name="blocked_title_generic">Cette appli n\'est pas sur l\'écran simple</string>
+    <string name="blocked_body">En mode simple, seules les applis de l\'écran simple peuvent être ouvertes.</string>
+    <string name="blocked_ok">Compris</string>
 </resources>

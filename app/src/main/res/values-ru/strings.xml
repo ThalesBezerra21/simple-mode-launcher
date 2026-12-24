@@ -213,4 +213,8 @@
     <string name="usage_access_screen">Доступ к истории использования</string>
     <string name="usage_prompt_anim_desc">Анимация: палец нажимает переключатель «%1$s», и он включается.</string>
     <string name="protection_enabled">Защита включена</string>
+    <string name="blocked_title">«%1$s» нет на простом экране</string>
+    <string name="blocked_title_generic">Этого приложения нет на простом экране</string>
+    <string name="blocked_body">В простом режиме можно открывать только приложения с простого экрана.</string>
+    <string name="blocked_ok">Понятно</string>
 </resources>

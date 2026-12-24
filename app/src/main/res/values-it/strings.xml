@@ -210,4 +210,8 @@
     <string name="usage_access_screen">Accesso ai dati di utilizzo</string>
     <string name="usage_prompt_anim_desc">Animazione: un dito tocca l\'interruttore di %1$s e si attiva.</string>
     <string name="protection_enabled">Protezione attivata</string>
+    <string name="blocked_title">%1$s non è nella schermata semplice</string>
+    <string name="blocked_title_generic">Questa app non è nella schermata semplice</string>
+    <string name="blocked_body">In modalità semplice si possono aprire solo le app della schermata semplice.</string>
+    <string name="blocked_ok">Ho capito</string>
 </resources>
