@@ -13,8 +13,8 @@ android {
         targetSdk = 35
         // Versão MAJOR.MINOR.PATCH (SemVer); versionCode derivado dela:
         // MAJOR*10000 + MINOR*100 + PATCH (MINOR e PATCH até 99). Tag da release: vMAJOR.MINOR.PATCH.
-        versionCode = 10001
-        versionName = "1.0.1"
+        versionCode = 10100
+        versionName = "1.1.0"
     }
 
     // Assinatura de release: só quando as variáveis SIGNING_* existem (no CI vêm dos secrets
@@ -107,10 +107,120 @@ val checkHardcodedUiText by tasks.registering {
     }
 }
 
+// ---------- Notas da versão (release-notes/X.Y.Z.md; veja CONTRIBUTING.md) ----------
+
+/**
+ * Formato das notas: "## O que mudou" (didático, vai para a release do GitHub) e
+ * "## Resumo no app" (curto, mostrado no app; blocos "### pt", "### en"... opcionais).
+ * Na release, o resumo fica entre os marcadores que o app procura (Updates.kt).
+ */
+object ReleaseNotes {
+    const val DETAILS = "o que mudou"
+    const val SUMMARY = "resumo no app"
+    const val SUMMARY_MAX = 700
+    const val APP_START = "<!-- app-summary:start -->"
+    const val APP_END = "<!-- app-summary:end -->"
+    private val lang = Regex("""^[a-z]{2,3}(-[A-Za-z0-9]{2,4})?$""")
+
+    /** Seções "## Título" (em minúsculas) → conteúdo, sem comentários HTML. */
+    fun sections(text: String): Map<String, String> {
+        val clean = text.replace("\r\n", "\n").replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), "")
+        val out = LinkedHashMap<String, StringBuilder>()
+        var current: StringBuilder? = null
+        for (line in clean.lines()) {
+            val m = Regex("""^##\s+(.+?)\s*#*\s*$""").find(line)
+            if (m != null) current = StringBuilder().also { out[m.groupValues[1].trim().lowercase()] = it }
+            else current?.append(line)?.append('\n')
+        }
+        return out.mapValues { it.value.toString().trim() }
+    }
+
+    /** Texto sem títulos e sem itens de lista vazios (o que sobra de um modelo não preenchido). */
+    private fun meaningful(text: String) = text.lines().map { it.trim() }
+        .filter { it.isNotEmpty() && !it.startsWith("#") && !Regex("""[-*+]\s*(…|\.\.\.)?""").matches(it) }
+        .joinToString(" ")
+
+    /** Blocos do resumo: língua (null = texto antes do primeiro ###) → texto. */
+    fun blocks(summary: String): List<Pair<String?, String>> {
+        val out = mutableListOf<Pair<String?, StringBuilder>>(null to StringBuilder())
+        for (line in summary.lines()) {
+            val m = Regex("""^###\s+(.+?)\s*#*\s*$""").find(line)
+            if (m != null) out += m.groupValues[1].trim() to StringBuilder()
+            else out.last().second.append(line).append('\n')
+        }
+        return out.map { it.first to it.second.toString().trim() }.filter { it.first != null || it.second.isNotEmpty() }
+    }
+
+    fun problems(text: String): List<String> {
+        val s = sections(text)
+        val errors = mutableListOf<String>()
+        val details = s[DETAILS]
+        if (details == null) errors += "falta a seção \"## O que mudou\""
+        else if (meaningful(details).length < 30) errors += "\"## O que mudou\" está vazia ou curta demais: explique o que mudou"
+        val summary = s[SUMMARY]
+        if (summary == null) { errors += "falta a seção \"## Resumo no app\""; return errors }
+        val blocks = blocks(summary)
+        if (blocks.isEmpty()) errors += "\"## Resumo no app\" está vazia"
+        for ((l, t) in blocks) {
+            val where = if (l != null) "\"## Resumo no app\" ($l)" else "\"## Resumo no app\""
+            if (l != null && !lang.matches(l)) errors += "$where: \"### $l\" não é um código de língua (use pt, en, es...)"
+            if (meaningful(t).length < 10) errors += "$where está vazio ou curto demais"
+            if (t.length > SUMMARY_MAX) errors += "$where tem ${t.length} caracteres; o máximo é $SUMMARY_MAX (aparece na tela do celular)"
+        }
+        return errors
+    }
+
+    /** Texto da release do GitHub (as notas geradas pelo GitHub entram depois, pelo --generate-notes). */
+    fun releaseBody(text: String): String {
+        val s = sections(text)
+        return "$APP_START\n## Resumo\n\n${s[SUMMARY]}\n$APP_END\n\n## O que mudou\n\n${s[DETAILS]}\n"
+    }
+}
+
+val releaseNotesDir = rootProject.file("release-notes")
+val currentVersion = android.defaultConfig.versionName!!
+val versionFile = Regex("""\d+\.\d+\.\d+\.md""")
+
+// Confere todas as notas e exige a da versão atual: quem aumenta a versão escreve as notas junto.
+val checkReleaseNotes by tasks.registering {
+    group = "verification"
+    description = "Falha se faltar release-notes/<versionName>.md ou se alguma nota estiver fora do formato."
+    val dir = releaseNotesDir
+    val version = currentVersion
+    inputs.dir(dir)
+    inputs.property("version", version)
+    doLast {
+        val files = dir.listFiles().orEmpty().filter { it.isFile && it.name != "README.md" }
+        val problems = mutableListOf<String>()
+        files.filterNot { versionFile.matches(it.name) }.forEach {
+            problems += "release-notes/${it.name}: o nome deve ser a versão (X.Y.Z.md)"
+        }
+        if (files.none { it.name == "$version.md" }) {
+            problems += "release-notes/$version.md não existe: crie as notas da versão $version (modelo em release-notes/README.md)"
+        }
+        files.filter { versionFile.matches(it.name) }.sortedBy { it.name }.forEach { f ->
+            ReleaseNotes.problems(f.readText()).forEach { problems += "release-notes/${f.name}: $it" }
+        }
+        if (problems.isNotEmpty()) throw GradleException("Notas da versão:\n" + problems.joinToString("\n"))
+    }
+}
+
+// Texto da release do GitHub, usado pelo workflow de release: app/build/release-notes.md
+val releaseNotes by tasks.registering {
+    group = "distribution"
+    description = "Gera app/build/release-notes.md a partir de release-notes/<versionName>.md."
+    dependsOn(checkReleaseNotes)
+    val source = File(releaseNotesDir, "$currentVersion.md")
+    val target = layout.buildDirectory.file("release-notes.md")
+    inputs.file(source)
+    outputs.file(target)
+    doLast { target.get().asFile.writeText(ReleaseNotes.releaseBody(source.readText())) }
+}
+
 // lintVital (só checagens "fatal") já roda no assembleRelease; aqui também no debug.
 tasks.matching { it.name == "assembleDebug" }.configureEach {
     dependsOn("lintDebug")
 }
 tasks.matching { it.name == "preBuild" }.configureEach {
-    dependsOn(checkHardcodedUiText)
+    dependsOn(checkHardcodedUiText, checkReleaseNotes)
 }

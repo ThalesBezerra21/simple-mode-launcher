@@ -9,6 +9,10 @@
 
 CI rejects a PR into `main` from any other branch. Nobody pushes directly to `main` or `develop`.
 
+When a PR is merged, GitHub deletes its source branch automatically (`feature/*`, `hotfix/*`, …).
+`main` and `develop` are protected and are never deleted, including when `develop` is the source of
+a release PR. Locally, `git fetch --prune` removes the deleted branches from `origin/*`.
+
 ### Regular work
 
 1. Branch off `develop`: `git switch develop && git pull && git switch -c feature/my-change`.
@@ -17,26 +21,89 @@ CI rejects a PR into `main` from any other branch. Nobody pushes directly to `ma
 
 ### Releasing
 
-1. Open a PR **from `develop` into `main`**.
-2. In that PR, bump the version in `app/build.gradle.kts` (see [Versions](#versions)). Bump it in
-   `develop` first and then open the PR.
+1. In `develop`, bump the version in `app/build.gradle.kts` (see [Versions](#versions)) and add
+   `release-notes/X.Y.Z.md` for that version in the same PR (see [Release notes](#release-notes)).
+   The build fails without the notes file.
+2. Open a PR **from `develop` into `main`**.
 3. Merge with a **merge commit** (not squash), so `main` and `develop` keep the same history.
 4. The [Release workflow](.github/workflows/release.yml) then:
    - creates the tag `vX.Y.Z` from `versionName`, and fails if that tag already exists (you forgot
      to bump the version);
    - builds the release APK signed with the release key, and the debug APK;
    - publishes a GitHub Release `Simple Mode X.Y.Z` with `modo-simples-X.Y.Z.apk` and
-     `modo-simples-X.Y.Z-debug.apk`, plus notes generated from the merged PRs. Edit the notes on
-     the release page afterwards if you want to.
+     `modo-simples-X.Y.Z-debug.apk`. Its notes are `release-notes/X.Y.Z.md`, followed by the
+     notes GitHub generates from the merged PRs.
+5. Within a few hours, installed copies of the app show **New version available** at the top
+   of their settings (see [In-app updates](#in-app-updates)).
 
 ### Hotfix (emergency)
 
 1. Branch off `main`: `git switch main && git pull && git switch -c hotfix/what-broke`.
-2. Fix it and bump the **PATCH** version (e.g. 1.0.0 → 1.0.1).
+2. Fix it, bump the **PATCH** version (e.g. 1.0.0 → 1.0.1) and add `release-notes/1.0.1.md`.
 3. Open a PR into `main`, then merge it with a merge commit. A release is published as above.
 4. The release workflow opens a **`main` → `develop` PR** so the fix also lands in `develop`. Merge
    it with a merge commit. If the PR can't be opened automatically (see [Setup](#one-time-setup)),
    open it yourself. Don't skip this step, or the next release from `develop` will undo the fix.
+   (After a normal release from `develop` there's nothing to bring back, so no PR is opened.)
+
+## Release notes
+
+Each version has its notes in [`release-notes/X.Y.Z.md`](release-notes/), in Portuguese, written
+in the same PR that bumps the version. They're reviewed like code, and the build checks them:
+the `checkReleaseNotes` task runs before every build (like `checkHardcodedUiText`), so
+`./gradlew assembleDebug` fails locally and in CI when
+
+- `release-notes/<versionName>.md` doesn't exist for the current `versionName`;
+- a file is missing `## O que mudou` or `## Resumo no app`, or one of them is still the empty
+  template;
+- a `### xx` block in *Resumo no app* isn't a language code, or a block is over 700 characters;
+- a file in `release-notes/` isn't named `X.Y.Z.md` (other than its README).
+
+Format (the template, with comments explaining each part, is in
+[`release-notes/README.md`](release-notes/README.md)):
+
+```markdown
+## O que mudou
+
+Didactic explanation for someone who didn't follow development: what changed, why, and what
+people will notice. Optional ### Novidades / ### Correções / ### Outras mudanças subsections.
+
+## Resumo no app
+
+### pt
+- Short, plain sentences for whoever looks after the phone. No technical terms.
+
+### en
+- Optional: one block per language.
+```
+
+- **O que mudou** goes on the GitHub release page, before the list of PRs that GitHub generates.
+- **Resumo no app** is what the app shows when someone taps *New version available*. Language
+  blocks (`### pt`, `### en`, `### es`…) are optional: the app shows the device's language, else
+  English, else the first block. Without `###` blocks the same text is shown in every language.
+- HTML comments (`<!-- -->`) are ignored.
+
+To see the release text that will be published:
+
+```bash
+./gradlew releaseNotes && cat app/build/release-notes.md
+```
+
+## In-app updates
+
+The app checks `releases/latest` of this repository at most every 6 hours while the settings are
+open, or right away when you tap **Version** in the settings. When the release is newer than the
+installed app, the settings show a **New version available** card at the top. It opens a screen
+with the *Resumo no app* and a button that downloads `modo-simples-X.Y.Z.apk` from the release and
+installs it. That's why the asset name and the
+`<!-- app-summary:start -->` / `<!-- app-summary:end -->` markers in the release notes must not
+change (see `Updates.kt`).
+
+- In simple mode, installing asks for the PIN.
+- With full lock (device owner) the update installs silently. Otherwise Android asks for
+  confirmation, and the first time it asks to allow Simple Mode to install apps.
+- Android only accepts the update when it's signed with the same key as the installed app, so it
+  works for copies installed from release APKs, not for debug builds.
 
 ## Versions
 
@@ -60,7 +127,7 @@ in CI, and you can run it locally too:
 
 ## Checks
 
-The [CI workflow](.github/workflows/ci.yml) runs on every PR and on every push to `develop`:
+The [CI workflow](.github/workflows/ci.yml) runs on every PR and on every push to `develop` and `main`:
 
 - `./gradlew assembleDebug assembleRelease`, which also runs the fatal Lint rules (missing
   translations, hard-coded UI text, performance issues) and the `checkHardcodedUiText` task;
@@ -131,3 +198,6 @@ GitHub Actions to create and approve pull requests*. This lets the release workf
 request before merging, and require the **Build** status check to pass.
 
 **4. Default branch**: `develop`, so new PRs target it by default.
+
+**5. Delete merged branches**: Settings → General → Pull Requests → enable *Automatically delete
+head branches*.

@@ -107,6 +107,8 @@ class AdminActivity : ThemedActivity() {
         // Voltando de uma subtela sem nada mudado: só os números de hoje são atualizados.
         if (builtState == null || builtState != screenState()) build() else loadStats()
         handler.postDelayed(refreshStats, 30_000)
+        Updates.addListener(updatesListener)
+        Updates.checkIfDue(this)
         // A Aparência costuma ser a próxima tela: a lista de pacotes de ícones (que lê o APK dos
         // baixados) já fica pronta em segundo plano.
         val app = applicationContext
@@ -115,10 +117,14 @@ class AdminActivity : ThemedActivity() {
 
     override fun onPause() {
         handler.removeCallbacks(refreshStats)
+        Updates.removeListener(updatesListener)
         super.onPause()
     }
 
     private val locked get() = !prefs.unlocked
+
+    /** Uma verificação de atualização terminou: mostra ou tira o aviso de nova versão. */
+    private val updatesListener: () -> Unit = { if (builtState != screenState()) build() }
 
     /** Executa a ação; no modo simples pede o PIN antes (uma vez por visita). */
     private fun protectedAction(action: () -> Unit) {
@@ -158,7 +164,7 @@ class AdminActivity : ThemedActivity() {
     private fun screenState(): List<Any?> = Perf.section("Admin.state") {
         listOf(
             prefs.snapshot(), pinOk, Apps.isDefaultHome(this), Kiosk.isOwner(this), GuardService.isEnabled(this),
-            Apps.changeCount, palette, DateFormat.is24HourFormat(this),
+            Apps.changeCount, palette, DateFormat.is24HourFormat(this), Updates.available(this)?.version,
         )
     }
 
@@ -168,6 +174,7 @@ class AdminActivity : ThemedActivity() {
 
         content.addView(heading(Ui.text(this, getString(R.string.app_name), 30f, bold = true)))
         content.addView(statusLine())
+        Updates.available(this)?.let { content.addView(updateBanner(it)) }
 
         statsCard = buildStatsCard(lastDay ?: Stats.quick(this))
         content.addView(statsCard)
@@ -220,6 +227,7 @@ class AdminActivity : ThemedActivity() {
             val usage = Stats.hasUsageAccess(this)
             rows += row(getString(R.string.recents_protection), onOff(guard || usage)) { showRecentsInfo(guard, usage) }
         }
+        rows += row(getString(R.string.version), Updates.installedVersion(this)) { checkForUpdate() }
         group(*rows.toTypedArray())
         if (!isDefault) note(getString(R.string.not_default_launcher), Ui.DANGER)
 
@@ -254,6 +262,49 @@ class AdminActivity : ThemedActivity() {
                 background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(color) }
             }, LinearLayout.LayoutParams(dp(8), dp(8)).apply { marginEnd = dp(8) })
             addView(Ui.text(context, getString(R.string.status_since, label, since), 15f, Ui.MUTED))
+        }
+    }
+
+    /** Aviso de nova versão, no topo e na cor de destaque; abre a tela com o resumo e o download. */
+    private fun updateBanner(release: Updates.Release): View {
+        val fg = Ui.onColor(Ui.ACCENT)
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = Ui.rounded(this@AdminActivity, Ui.ACCENT, 20)
+            setPadding(dp(20), dp(18), dp(16), dp(18))
+            isClickable = true
+            setOnClickListener { openUpdate() }
+            addView(Ui.text(context, "↓", 26f, fg, bold = true).apply { setPadding(0, 0, dp(16), 0) })
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(heading(Ui.text(context, getString(R.string.update_available), 19f, fg, bold = true)))
+                addView(Ui.text(context, getString(R.string.update_available_hint, release.version), 15f,
+                    Palette.withAlpha(fg, 210)).apply { setPadding(0, dp(2), 0, 0) })
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(Ui.text(context, "›", 26f, fg).apply { setPadding(dp(10), 0, 0, dp(2)) })
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(20) }
+        }
+    }
+
+    private fun openUpdate() {
+        startActivity(Intent(this, UpdateActivity::class.java).putExtra(UpdateActivity.EXTRA_PIN_OK, pinOk))
+    }
+
+    /** Toque na linha "Versão": procura uma versão nova agora. */
+    private fun checkForUpdate() {
+        Toast.makeText(this, getString(R.string.update_checking), Toast.LENGTH_SHORT).show()
+        Updates.check(this) { result ->
+            if (isDestroyed) return@check
+            when (result) {
+                Updates.CheckResult.NEW -> openUpdate()
+                Updates.CheckResult.UP_TO_DATE ->
+                    Toast.makeText(this, getString(R.string.update_up_to_date), Toast.LENGTH_SHORT).show()
+                Updates.CheckResult.FAILED ->
+                    Toast.makeText(this, getString(R.string.update_check_failed), Toast.LENGTH_SHORT).show()
+            }
         }
     }
 

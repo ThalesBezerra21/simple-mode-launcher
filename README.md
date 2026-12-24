@@ -183,4 +183,13 @@ list of languages shown in Android's app language setting is generated from thes
 | `NormalModeService.kt` | Notification and automatic return to simple mode when the screen turns off |
 | `Stats.kt` | Daily stats (exits and time in each mode) |
 | `UpdateReceiver.kt` | After an app update, restores the home screen (with full lock) |
+| `Updates.kt` | Checks the latest GitHub release, downloads the APK and installs it (PackageInstaller) |
+| `UpdateActivity.kt` | New version screen: summary from the release notes and the download button |
 | `Prefs.kt` | Preferences; PIN stored as a salted PBKDF2 hash |
+
+## License
+
+Source-available, **all rights reserved**. You may read the code, install the official APKs from
+Releases and build it for your own personal use. Redistributing it, publishing it (or a modified
+version) in any app store, and any commercial use are not allowed without written permission.
+See [LICENSE](LICENSE).

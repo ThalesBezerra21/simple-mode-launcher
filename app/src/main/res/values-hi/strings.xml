@@ -211,4 +211,26 @@
     <string name="blocked_title_generic">यह ऐप सरल स्क्रीन पर नहीं है</string>
     <string name="blocked_body">सरल मोड में सिर्फ़ सरल स्क्रीन के ऐप खोले जा सकते हैं।</string>
     <string name="blocked_ok">समझ गया</string>
+
+    <!-- Atualizações -->
+    <string name="update_available">नया वर्ज़न उपलब्ध है</string>
+    <string name="update_available_hint">वर्ज़न %1$s · क्या नया है देखने और इंस्टॉल करने के लिए टैप करें</string>
+    <string name="update_title">नया वर्ज़न</string>
+    <string name="update_versions">इंस्टॉल: %1$s · नया: %2$s</string>
+    <string name="update_whats_new">क्या नया है</string>
+    <string name="update_no_notes">इस वर्ज़न में बदलावों का सारांश नहीं है।</string>
+    <string name="update_download">डाउनलोड करें और इंस्टॉल करें</string>
+    <string name="update_download_size">डाउनलोड करें और इंस्टॉल करें (%1$s)</string>
+    <string name="update_downloading">डाउनलोड हो रहा है… %1$d%%</string>
+    <string name="update_installing">इंस्टॉल हो रहा है…</string>
+    <string name="update_later">अभी नहीं</string>
+    <string name="update_failed_network">डाउनलोड नहीं हो सका। इंटरनेट कनेक्शन जांचें और फिर से कोशिश करें।</string>
+    <string name="update_failed_file">डाउनलोड की गई फ़ाइल सही नहीं है। बाद में कोशिश करें।</string>
+    <string name="update_failed_install">अपडेट इंस्टॉल नहीं हो सका। फिर से कोशिश करें।</string>
+    <string name="update_allow_install">अपडेट इंस्टॉल करने के लिए, अगली स्क्रीन पर सरल मोड को ऐप इंस्टॉल करने की अनुमति दें। फिर यहां लौटकर बटन दोबारा टैप करें।</string>
+    <string name="update_open_settings">सेटिंग खोलें</string>
+    <string name="version">वर्ज़न</string>
+    <string name="update_checking">नया वर्ज़न खोजा जा रहा है…</string>
+    <string name="update_up_to_date">आपके पास सबसे नया वर्ज़न है।</string>
+    <string name="update_check_failed">नया वर्ज़न नहीं खोजा जा सका। इंटरनेट कनेक्शन जांचें।</string>
 </resources>

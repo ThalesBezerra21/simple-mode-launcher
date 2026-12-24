@@ -1,0 +1,61 @@
+Simple Mode — Source-Available License (All Rights Reserved)
+
+Copyright (c) 2025-2026 Thales de Oliveira. All rights reserved.
+
+This repository is published so that people can read the code, audit it and
+install the official builds. Publishing the source does NOT make it open source
+and does NOT grant any license except the limited permissions written below.
+
+1. What you MAY do
+
+   a. View and read the source code on GitHub.
+   b. Download the official APKs from this repository's Releases page and
+      install and use them on your own devices, or on the devices of family
+      members or people you care for, free of charge.
+   c. Build the app from source for your own private, personal use, without
+      distributing the result to anyone.
+   d. Fork the repository on GitHub only to the extent required by the GitHub
+      Terms of Service, and open pull requests to this repository. By opening a
+      pull request you agree that the copyright holder may use, modify and
+      relicense your contribution under any terms.
+
+2. What you MAY NOT do without prior written permission from the copyright holder
+
+   a. Copy, clone, mirror or redistribute the source code, or any substantial
+      part of it, outside of what section 1 allows.
+   b. Publish, upload or distribute the app or any modified version, derivative
+      work, rebrand or repackage of it, in any app store (including Google Play,
+      F-Droid, Amazon Appstore, Galaxy Store, Huawei AppGallery), website,
+      download mirror or pre-installed device image.
+   c. Use the code, the app, its design, its name ("Simple Mode" / "Modo
+      Simples"), its icon or its screenshots for any commercial purpose,
+      including selling it, charging for it, showing ads in it, adding in-app
+      purchases or subscriptions, bundling it with paid products or services,
+      or using it in a business offering.
+   d. Create derivative works based on the code for distribution or for any of
+      the uses listed above.
+   e. Remove or alter this license or the copyright notices.
+
+3. Third-party components
+
+   Third-party libraries and assets, including the icon packs the app can
+   download at runtime (Lawnicons, Delta, Arcticons), remain under their own
+   licenses. This license does not change those terms.
+
+4. Termination
+
+   Any use that breaks these terms ends all permissions granted here,
+   automatically and immediately. The copyright holder may take any legal
+   action available under copyright law.
+
+5. No warranty
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+   WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+   IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+For permission requests, open an issue at
+https://github.com/ThalesBezerra21/simple-mode-launcher/issues
