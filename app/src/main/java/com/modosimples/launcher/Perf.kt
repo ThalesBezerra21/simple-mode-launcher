@@ -103,6 +103,12 @@ object Perf {
                 created[a] = SystemClock.elapsedRealtime()
             }
 
+            override fun onActivityPostCreated(a: Activity, b: Bundle?) {
+                val start = created[a] ?: return
+                val ms = SystemClock.elapsedRealtime() - start
+                if (ms >= SLOW_RESUME_MS) Log.w(TAG, "${a.javaClass.simpleName}.onCreate levou $ms ms")
+            }
+
             override fun onActivityCreated(a: Activity, b: Bundle?) {
                 created.putIfAbsent(a, SystemClock.elapsedRealtime()) // Android < 10 não tem o "Pre"
             }
@@ -182,5 +188,7 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         Perf.install(this)
+        // Apps e ícones da tela simples começam a ser lidos antes da tela inicial existir.
+        Apps.prefetchSimple(this)
     }
 }

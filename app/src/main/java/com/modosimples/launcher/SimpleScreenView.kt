@@ -244,11 +244,14 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
         val cols = Look.columns(req.size)
         val gap = if (req.size == Look.SIZE_MINI) 0 else context.dp(if (req.size == Look.SIZE_SMALL) 6 else 8)
         val font = labelTypeface ?: Look.labelTypeface(context).also { labelTypeface = it }
-        return req.apps.chunked(cols).map { rowApps ->
+        Perf.section("SimpleScreen.icons") { loadIcons(req.apps) }
+        if (Look.usesAppColor(req.size, req.style)) Perf.section("SimpleScreen.colors") {
+            for (app in req.apps) Look.appColorFor(app, icons.getValue(app.key).second)
+        }
+        return Perf.section("SimpleScreen.tiles") { req.apps.chunked(cols).map { rowApps ->
             val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
             for (app in rowApps) {
-                val icon = icons[app.key]?.takeIf { it.first === app }?.second
-                    ?: app.icon(context).also { icons[app.key] = app to it }
+                val icon = icons.getValue(app.key).second
                 val tile = Look.tile(context, app, icon, req.size, req.style, req.showLabels, font)
                 // Lê o pedido atual: a grade pode ser reaproveitada com callbacks novos.
                 tile.setOnClickListener { request?.onClick?.invoke(app) }
@@ -266,7 +269,14 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
                 })
             }
             row
-        }
+        } }
+    }
+
+    /** Garante em [icons] o ícone de cada app (reaproveita os já carregados; os novos, em paralelo). */
+    private fun loadIcons(apps: List<AppEntry>) {
+        val missing = apps.filter { icons[it.key]?.first !== it }
+        if (missing.isEmpty()) return
+        Icons.get(context, missing).forEachIndexed { i, d -> icons[missing[i].key] = missing[i] to d }
     }
 
     /** Bolinhas de página. Ficam invisíveis (não somem) para o espaço das páginas não mudar. */

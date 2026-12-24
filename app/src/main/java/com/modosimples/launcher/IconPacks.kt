@@ -41,6 +41,17 @@ object IconPacks {
 
     /** Pacotes de ícones instalados e baixados, em ordem alfabética. */
     fun available(ctx: Context): List<Info> {
+        // Guardada até algum app ser instalado/removido/atualizado ou um pacote ser baixado/apagado:
+        // a Aparência pede esta lista toda vez que aparece, e montá-la lê o APK dos baixados.
+        val key = Apps.changeCount.toString() + "|" +
+            IconPackDownloads.CATALOG.joinToString(",") { IconPackDownloads.file(ctx, it.pkg).lastModified().toString() }
+        availableCache?.let { (k, list) -> if (k == key) return list }
+        return loadAvailable(ctx).also { availableCache = key to it }
+    }
+
+    @Volatile private var availableCache: Pair<String, List<Info>>? = null
+
+    private fun loadAvailable(ctx: Context): List<Info> {
         val pm = ctx.packageManager
         val found = LinkedHashMap<String, Info>()
         val intents = ACTIONS.map { Intent(it) } +
@@ -115,9 +126,10 @@ object IconPacks {
             val loaded = try { load(app, pkg, stamp) } catch (e: Exception) { null }
             // Já carrega os ícones da tela simples, para não pesar na hora de desenhar.
             if (loaded != null) {
-                val keys = Prefs(app).allowedApps.toSet()
+                // Só os apps escolhidos (poucos): ler a lista completa disputava o processador
+                // com a abertura da tela inicial.
                 runCatching {
-                    Apps.launchable(app).filter { it.key in keys }.forEach { packIcon(loaded, it) }
+                    Apps.allowed(app, Prefs(app).allowedApps).forEach { packIcon(loaded, it) }
                 }
             }
             main.post {

@@ -238,6 +238,12 @@ object Look {
 
     // ---------- Cores dos apps ----------
 
+    /** O estilo usa a cor do ícone (só o "cores do app" desenha o fundo com ela). */
+    fun usesAppColor(size: Int, style: Int) = size != SIZE_MINI && style == STYLE_COLOR
+
+    /** Cor do bloco de [app] (guardada por pacote de ícones e app). */
+    fun appColorFor(app: AppEntry, icon: Drawable): Int = appColor("${IconPacks.generation}|${app.key}", icon)
+
     private val colorCache = HashMap<String, Int>()
 
     /** Cor predominante do ícone, ajustada para ficar bonita como fundo do bloco. */
@@ -340,7 +346,8 @@ object Look {
             )
             layout.setPadding(ctx.dp(4), ctx.dp(12), ctx.dp(4), ctx.dp(10))
         } else if (size != SIZE_MINI) {
-            layout.background = tileBackground(ctx, style, appColor("${IconPacks.generation}|${app.key}", icon))
+            // Vidro e escuro não usam a cor do ícone: não vale a pena calculá-la.
+            layout.background = tileBackground(ctx, style, if (style == STYLE_COLOR) appColorFor(app, icon) else 0)
             layout.elevation = ctx.dp(3).toFloat()
             when (size) {
                 SIZE_SMALL -> layout.setPadding(ctx.dp(8), ctx.dp(18), ctx.dp(8), ctx.dp(14))

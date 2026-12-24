@@ -67,13 +67,21 @@ class AppearanceActivity : ThemedActivity() {
     override fun onResume() {
         super.onResume()
         Kiosk.clearExternal(this, prefs)
-        packs = IconPacks.available(this)
+        packs = Perf.section("Appearance.iconPacks") { IconPacks.available(this) }
         IconPackDownloads.addListener(downloadListener)
         // Pacote escolhido foi desinstalado: volta para os ícones do sistema.
         if (prefs.iconPack != null && packs.none { it.pkg == prefs.iconPack }) prefs.iconPack = null
         syncIconPack()
-        build()
+        // Voltando de uma subtela (ordem, seletor de foto...) sem nada mudado: a tela fica como está.
+        if (builtState == null || builtState != screenState()) Perf.section("Appearance.build") { build() }
     }
+
+    /** Tudo o que a tela mostra; se não mudou, não precisa remontar. */
+    private var builtState: List<Any?>? = null
+    private fun screenState(): List<Any?> = listOf(
+        prefs.snapshot(), Look.wallpaperKey(this, prefs), IconPacks.generation, packs, currentDownloadState(),
+        Apps.changeCount, palette,
+    )
 
     override fun onPause() {
         super.onPause()
@@ -86,15 +94,18 @@ class AppearanceActivity : ThemedActivity() {
     }
 
     private fun build() {
+        builtState = screenState()
         val y = restoreScrollY ?: scroll.scrollY
         restoreScrollY = null
         val x = wallpaperRow?.scrollX // null na primeira vez: rola até o fundo escolhido
         content.removeAllViews()
 
         content.addView(Ui.text(this, getString(R.string.appearance), 30f, bold = true))
-        content.addView(previewWrapper ?: previewFrame().also { previewWrapper = it })
-        previewBorder?.setStroke(dp(2), palette.line)
-        refreshPreview()
+        Perf.section("Appearance.preview") {
+            content.addView(previewWrapper ?: previewFrame().also { previewWrapper = it })
+            previewBorder?.setStroke(dp(2), palette.line)
+            refreshPreview()
+        }
 
         content.addView(dailyShuffleSwitch())
 
@@ -110,7 +121,7 @@ class AppearanceActivity : ThemedActivity() {
         ) { prefs.themeMode = it; applyTheme() })
 
         section(getString(R.string.background))
-        content.addView(wallpaperPicker())
+        content.addView(Perf.section("Appearance.wallpapers") { wallpaperPicker() })
         if (Look.lockScreenSupported(this)) content.addView(lockScreenSwitch())
 
         section(getString(R.string.icon_size))
@@ -126,7 +137,7 @@ class AppearanceActivity : ThemedActivity() {
         ) { prefs.tileStyle = it; build() })
 
         section(getString(R.string.icon_pack))
-        content.addView(iconPackPicker())
+        content.addView(Perf.section("Appearance.iconPackList") { iconPackPicker() })
 
         section(getString(R.string.app_names))
         content.addView(segmented(
@@ -135,7 +146,7 @@ class AppearanceActivity : ThemedActivity() {
         ) { prefs.showLabels = it == 0; build() })
 
         section(getString(R.string.font_labels))
-        content.addView(fontPicker("labels", prefs.labelFont) { prefs.labelFont = it; build() })
+        content.addView(Perf.section("Appearance.fonts") { fontPicker("labels", prefs.labelFont) { prefs.labelFont = it; build() } })
 
         section(getString(R.string.font_app))
         content.addView(fontPicker("app", prefs.appFont) {

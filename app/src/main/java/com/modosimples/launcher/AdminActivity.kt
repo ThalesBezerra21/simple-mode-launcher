@@ -104,8 +104,13 @@ class AdminActivity : ThemedActivity() {
     override fun onResume() {
         super.onResume()
         Kiosk.clearExternal(this, prefs)
-        build()
+        // Voltando de uma subtela sem nada mudado: só os números de hoje são atualizados.
+        if (builtState == null || builtState != screenState()) build() else loadStats()
         handler.postDelayed(refreshStats, 30_000)
+        // A Aparência costuma ser a próxima tela: a lista de pacotes de ícones (que lê o APK dos
+        // baixados) já fica pronta em segundo plano.
+        val app = applicationContext
+        handler.postDelayed({ Icons.pool.execute { runCatching { IconPacks.available(app) } } }, 500)
     }
 
     override fun onPause() {
@@ -146,7 +151,18 @@ class AdminActivity : ThemedActivity() {
 
     // ---------- Tela ----------
 
-    private fun build() {
+    private fun build() = Perf.section("Admin.build") { builtState = screenState(); buildNow() }
+
+    /** Tudo o que a tela mostra (fora os números de hoje); se não mudou, não precisa remontar. */
+    private var builtState: List<Any?>? = null
+    private fun screenState(): List<Any?> = Perf.section("Admin.state") {
+        listOf(
+            prefs.snapshot(), pinOk, Apps.isDefaultHome(this), Kiosk.isOwner(this), GuardService.isEnabled(this),
+            Apps.changeCount, palette, DateFormat.is24HourFormat(this),
+        )
+    }
+
+    private fun buildNow() {
         val y = scroll.scrollY
         content.removeAllViews()
 
@@ -174,7 +190,7 @@ class AdminActivity : ThemedActivity() {
 
         section(getString(R.string.security))
         group(
-            row(getString(R.string.on_exit_label), normalLauncherLabel(), needsPin = true) {
+            row(getString(R.string.on_exit_label), Perf.section("Admin.launcherLabel") { normalLauncherLabel() }, needsPin = true) {
                 protectedAction { chooseNormalLauncher() }
             },
             switchRow(getString(R.string.autolock), prefs.autoLockOnScreenOff) {
@@ -189,8 +205,8 @@ class AdminActivity : ThemedActivity() {
         )
 
         section(getString(R.string.system))
-        val isDefault = Apps.isDefaultHome(this)
-        val owner = Kiosk.isOwner(this)
+        val isDefault = Perf.section("Admin.isDefaultHome") { Apps.isDefaultHome(this) }
+        val owner = Perf.section("Admin.isOwner") { Kiosk.isOwner(this) }
         val rows = mutableListOf(
             row(getString(R.string.default_launcher),
                 getString(if (isDefault) R.string.yes else R.string.no),
@@ -200,7 +216,7 @@ class AdminActivity : ThemedActivity() {
             row(getString(R.string.full_lock), onOff(owner)) { showFullLockInfo(owner) },
         )
         if (!owner) {
-            val guard = GuardService.isEnabled(this)
+            val guard = Perf.section("Admin.guardEnabled") { GuardService.isEnabled(this) }
             rows += row(getString(R.string.recents_protection), onOff(guard)) { showRecentsInfo(guard) }
         }
         group(*rows.toTypedArray())

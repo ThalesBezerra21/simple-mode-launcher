@@ -115,7 +115,7 @@ class HomeActivity : Activity() {
             Apps.launch(this, it)
         }
         // Depois que a tela já apareceu: lista completa em segundo plano (modo normal e busca).
-        screen.postDelayed({ if (!isDestroyed) Apps.prewarm(this) }, 1500)
+        screen.postDelayed({ if (!isDestroyed) Apps.prewarm(this) }, 3000)
     }
 
     private fun showNormalMode() = Perf.section("Home.showNormalMode") { showNormalModeNow() }

@@ -104,6 +104,9 @@ class Prefs(ctx: Context) {
         get() = sp.getLong(KEY_DAILY_SHUFFLE_DAY, -1)
         set(v) = sp.edit().putLong(KEY_DAILY_SHUFFLE_DAY, v).apply()
 
+    /** Cópia de todas as preferências: comparar duas cópias diz se alguma coisa mudou. */
+    fun snapshot(): Map<String, *> = sp.all
+
     // ---------- PIN ----------
 
     fun hasPin() = sp.contains(KEY_PIN_HASH)

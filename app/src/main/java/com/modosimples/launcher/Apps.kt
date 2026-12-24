@@ -12,6 +12,7 @@ import android.os.Process
 import android.os.UserHandle
 import android.os.UserManager
 import android.widget.Toast
+import java.util.concurrent.Future
 
 /**
  * Um app da gaveta, de qualquer perfil (pessoal ou de trabalho).
@@ -75,6 +76,26 @@ object Apps {
     private val entries = HashMap<String, AppEntry?>()
     private var entriesLocale: java.util.Locale? = null
 
+    /** Número que muda a cada aviso do sistema de app instalado, removido ou atualizado. */
+    val changeCount: Int get() = version
+
+    /** Leitura antecipada dos apps da tela simples, iniciada com o processo ([prefetchSimple]). */
+    @Volatile private var simplePrefetch: Future<*>? = null
+
+    /**
+     * Na criação do processo: lê em segundo plano os apps escolhidos e começa a ler os ícones
+     * deles, enquanto a tela inicial ainda está sendo criada.
+     */
+    fun prefetchSimple(ctx: Context) {
+        val app = ctx.applicationContext
+        val task = java.util.concurrent.FutureTask<Unit> {
+            val prefs = Prefs(app)
+            if (!prefs.unlocked) Icons.prefetch(app, allowed(app, prefs.allowedApps))
+        }
+        simplePrefetch = task
+        Thread(task, "apps-prefetch").apply { isDaemon = true }.start()
+    }
+
     /** Para não pedir a lista completa duas vezes ao mesmo tempo em segundo plano. */
     private val prewarming = java.util.concurrent.atomic.AtomicBoolean(false)
 
@@ -87,6 +108,8 @@ object Apps {
         if (!prewarming.compareAndSet(false, true)) return
         val app = ctx.applicationContext
         kotlin.concurrent.thread(name = "apps-prewarm", isDaemon = true) {
+            // Prioridade baixa: é só para depois, não pode disputar com a tela.
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
             try { launchable(app) } catch (_: Exception) { } finally { prewarming.set(false) }
         }
     }
@@ -168,6 +191,13 @@ object Apps {
      * aparelho levava quase 0,7 s na primeira abertura num celular com perfil de trabalho.
      */
     fun allowed(ctx: Context, keys: List<String>): List<AppEntry> {
+        // A leitura antecipada já está fazendo isto (em paralelo): espera por ela em vez de repetir.
+        simplePrefetch?.let { f ->
+            if (Thread.currentThread().name != "apps-prefetch") {
+                runCatching { f.get() }
+                simplePrefetch = null
+            }
+        }
         val locale = java.util.Locale.getDefault()
         val v: Int
         val known: Map<String, AppEntry?>
@@ -182,7 +212,13 @@ object Apps {
         if (missing.isEmpty()) return keys.mapNotNull { known[it] }
         val all = cached?.takeIf { cachedLocale == locale }?.associateBy { it.key }
         val loaded = if (all != null) missing.associateWith { all[it] }
-            else Perf.section("Apps.allowed") { missing.associateWith { loadOne(ctx, it) } }
+            else Perf.section("Apps.allowed") {
+                // Em paralelo: cada app é uma ida ao sistema para ler o nome.
+                val app = ctx.applicationContext
+                missing.map { k -> Icons.pool.submit<AppEntry?> { loadOne(app, k) } }
+                    .mapIndexed { i, f -> missing[i] to (try { f.get() } catch (_: Exception) { null }) }
+                    .toMap()
+            }
         synchronized(lock) {
             if (version == v && entriesLocale == locale) entries.putAll(loaded)
         }
