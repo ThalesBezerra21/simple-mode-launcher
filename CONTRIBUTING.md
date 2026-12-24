@@ -21,28 +21,26 @@ a release PR. Locally, `git fetch --prune` removes the deleted branches from `or
 
 ### Releasing
 
-1. Open a PR **from `develop` into `main`**, with the [release notes](#release-notes) in its
-   description. The quickest way is the release template:
-   <https://github.com/ThalesBezerra21/simple-mode-launcher/compare/main...develop?template=release.md&expand=1>
-2. In that PR, bump the version in `app/build.gradle.kts` (see [Versions](#versions)). Bump it in
-   `develop` first and then open the PR.
+1. In `develop`, bump the version in `app/build.gradle.kts` (see [Versions](#versions)) and add
+   `release-notes/X.Y.Z.md` for that version in the same PR (see [Release notes](#release-notes)).
+   The build fails without the notes file.
+2. Open a PR **from `develop` into `main`**.
 3. Merge with a **merge commit** (not squash), so `main` and `develop` keep the same history.
 4. The [Release workflow](.github/workflows/release.yml) then:
    - creates the tag `vX.Y.Z` from `versionName`, and fails if that tag already exists (you forgot
      to bump the version);
    - builds the release APK signed with the release key, and the debug APK;
    - publishes a GitHub Release `Simple Mode X.Y.Z` with `modo-simples-X.Y.Z.apk` and
-     `modo-simples-X.Y.Z-debug.apk`. Its notes are the release notes from the PR description,
-     followed by the notes GitHub generates from the merged PRs.
+     `modo-simples-X.Y.Z-debug.apk`. Its notes are `release-notes/X.Y.Z.md`, followed by the
+     notes GitHub generates from the merged PRs.
 5. Within a few hours, installed copies of the app show **New version available** at the top
    of their settings (see [In-app updates](#in-app-updates)).
 
 ### Hotfix (emergency)
 
 1. Branch off `main`: `git switch main && git pull && git switch -c hotfix/what-broke`.
-2. Fix it and bump the **PATCH** version (e.g. 1.0.0 → 1.0.1).
-3. Open a PR into `main` with the [release notes](#release-notes) in its description
-   (`?template=release.md`), then merge it with a merge commit. A release is published as above.
+2. Fix it, bump the **PATCH** version (e.g. 1.0.0 → 1.0.1) and add `release-notes/1.0.1.md`.
+3. Open a PR into `main`, then merge it with a merge commit. A release is published as above.
 4. The release workflow opens a **`main` → `develop` PR** so the fix also lands in `develop`. Merge
    it with a merge commit. If the PR can't be opened automatically (see [Setup](#one-time-setup)),
    open it yourself. Don't skip this step, or the next release from `develop` will undo the fix.
@@ -50,17 +48,25 @@ a release PR. Locally, `git fetch --prune` removes the deleted branches from `or
 
 ## Release notes
 
-Every PR into `main` is a release, so its **description** must contain the release notes, in
-Portuguese, in this format. The [Notas da versão workflow](.github/workflows/release-notes.yml)
-checks it on every edit and shows a preview in the run summary; the PR can't be merged until it
-passes. The template is [`.github/PULL_REQUEST_TEMPLATE/release.md`](.github/PULL_REQUEST_TEMPLATE/release.md).
+Each version has its notes in [`release-notes/X.Y.Z.md`](release-notes/), in Portuguese, written
+in the same PR that bumps the version. They're reviewed like code, and the build checks them:
+the `checkReleaseNotes` task runs before every build (like `checkHardcodedUiText`), so
+`./gradlew assembleDebug` fails locally and in CI when
+
+- `release-notes/<versionName>.md` doesn't exist for the current `versionName`;
+- a file is missing `## O que mudou` or `## Resumo no app`, or one of them is still the empty
+  template;
+- a `### xx` block in *Resumo no app* isn't a language code, or a block is over 700 characters;
+- a file in `release-notes/` isn't named `X.Y.Z.md` (other than its README).
+
+Format (the template, with comments explaining each part, is in
+[`release-notes/README.md`](release-notes/README.md)):
 
 ```markdown
 ## O que mudou
 
 Didactic explanation for someone who didn't follow development: what changed, why, and what
-people will notice. "Before… now…" examples help. Optional ### Novidades / ### Correções /
-### Outras mudanças subsections.
+people will notice. Optional ### Novidades / ### Correções / ### Outras mudanças subsections.
 
 ## Resumo no app
 
@@ -72,18 +78,15 @@ people will notice. "Before… now…" examples help. Optional ### Novidades / #
 ```
 
 - **O que mudou** goes on the GitHub release page, before the list of PRs that GitHub generates.
-- **Resumo no app** is what the app shows when someone taps *New version available*. Up to
-  700 characters per language. Language blocks (`### pt`, `### en`, `### es`…) are optional: the
-  app shows the device's language, else English, else the first block. Without `###` blocks the
-  same text is shown in every language.
-- HTML comments (`<!-- -->`) are ignored. Edit the description, not the release, if the notes
-  are wrong before merging.
+- **Resumo no app** is what the app shows when someone taps *New version available*. Language
+  blocks (`### pt`, `### en`, `### es`…) are optional: the app shows the device's language, else
+  English, else the first block. Without `###` blocks the same text is shown in every language.
+- HTML comments (`<!-- -->`) are ignored.
 
-[`.github/scripts/release_notes.py`](.github/scripts/release_notes.py) does the checking and
-builds the release text. To try it locally on a description saved to a file:
+To see the release text that will be published:
 
 ```bash
-python3 .github/scripts/release_notes.py build pr-body.md
+./gradlew releaseNotes && cat app/build/release-notes.md
 ```
 
 ## In-app updates
@@ -192,8 +195,7 @@ GitHub Actions to create and approve pull requests*. This lets the release workf
 `main` → `develop` PR.
 
 **3. Branch protection** for `main` and `develop` (Settings → Branches or Rules): require a pull
-request before merging, and require the **Build** status check to pass. On `main`, also require
-**Notas da versão** (the release notes check).
+request before merging, and require the **Build** status check to pass.
 
 **4. Default branch**: `develop`, so new PRs target it by default.
 

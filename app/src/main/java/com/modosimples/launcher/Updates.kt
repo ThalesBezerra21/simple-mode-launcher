@@ -181,7 +181,18 @@ object Updates {
         val texts = blocks.mapValues { it.value.toString().trim() }.filterValues { it.isNotEmpty() }
         val tag = locale.toLanguageTag().lowercase()
         val text = texts[tag] ?: texts[locale.language] ?: texts["en"] ?: texts.values.firstOrNull() ?: return ""
-        return text.lines().joinToString("\n") { line ->
+        // Como no Markdown, uma linha que continua a anterior (não é item novo nem linha vazia) é a mesma frase.
+        val merged = mutableListOf<String>()
+        for (raw in text.lines()) {
+            val line = raw.trim()
+            val prev = merged.lastOrNull()
+            if (line.isNotEmpty() && !prev.isNullOrEmpty() && !Regex("""^[-*+]\s+""").containsMatchIn(line)) {
+                merged[merged.lastIndex] = "$prev $line"
+            } else {
+                merged += line
+            }
+        }
+        return merged.joinToString("\n") { line ->
             line.replace(Regex("""^\s*[-*+]\s+"""), "• ")
                 .replace(Regex("""\*\*(.+?)\*\*|__(.+?)__"""), "$1$2")
                 .replace(Regex("""\[(.+?)]\((.+?)\)"""), "$1")
