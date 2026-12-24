@@ -32,9 +32,28 @@ jobs:
           fi
 
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Versão
         run: echo "Versão $(.github/scripts/version.sh)"
+
+      # Todo merge na main vira release: o PR precisa aumentar a versão em relação à main.
+      - name: Bump de versão (PR para a main)
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: |
+          new=$(.github/scripts/version.sh)
+          git show "origin/main:app/build.gradle.kts" > "$RUNNER_TEMP/base.gradle.kts"
+          old=$(.github/scripts/version.sh "$RUNNER_TEMP/base.gradle.kts")
+          if git rev-parse -q --verify "refs/tags/v$new" >/dev/null; then
+            echo "::error file=app/build.gradle.kts::A tag v$new já existe. Aumente versionName e versionCode."
+            exit 1
+          fi
+          if [[ "$new" == "$old" || "$(printf '%s\n%s\n' "$old" "$new" | sort -V | tail -1)" != "$new" ]]; then
+            echo "::error file=app/build.gradle.kts::A versão $new não é maior que a da main ($old). Aumente versionName e versionCode."
+            exit 1
+          fi
+          echo "Versão $old → $new"
 
       - uses: actions/setup-java@v4
         with:

@@ -65,7 +65,9 @@ The [CI workflow](.github/workflows/ci.yml) runs on every PR and on every push t
 - `./gradlew assembleDebug assembleRelease`, which also runs the fatal Lint rules (missing
   translations, hard-coded UI text, performance issues) and the `checkHardcodedUiText` task;
 - the version check above;
-- for PRs into `main`, a check that the PR comes from `develop` or `hotfix/*`.
+- for PRs into `main`, a check that the PR comes from `develop` or `hotfix/*`, and a check that
+  it bumps the version: `versionName` must be greater than the one on `main`, and its tag
+  `vX.Y.Z` must not exist yet. A PR that forgets the bump can't be merged.
 
 Run the same build locally before opening a PR:
 
