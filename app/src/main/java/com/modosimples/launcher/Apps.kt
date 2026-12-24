@@ -68,7 +68,27 @@ object Apps {
 
     /** Esquece a lista guardada; a próxima leitura busca de novo no sistema. */
     fun invalidate() {
-        synchronized(lock) { cached = null; version++ }
+        synchronized(lock) { cached = null; entries.clear(); version++ }
+    }
+
+    /** Apps já lidos um a um (modo simples), por chave; null = não existe mais. */
+    private val entries = HashMap<String, AppEntry?>()
+    private var entriesLocale: java.util.Locale? = null
+
+    /** Para não pedir a lista completa duas vezes ao mesmo tempo em segundo plano. */
+    private val prewarming = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /**
+     * Lê a lista completa em segundo plano, se ainda não estiver guardada (para o modo normal
+     * e a busca abrirem rápido depois). Seguro chamar a cada volta ao início.
+     */
+    fun prewarm(ctx: Context) {
+        if (cached != null && cachedLocale == java.util.Locale.getDefault()) return
+        if (!prewarming.compareAndSet(false, true)) return
+        val app = ctx.applicationContext
+        kotlin.concurrent.thread(name = "apps-prewarm", isDaemon = true) {
+            try { launchable(app) } catch (_: Exception) { } finally { prewarming.set(false) }
+        }
     }
 
     private fun watch(ctx: Context) {
@@ -104,7 +124,8 @@ object Apps {
         cached?.takeIf { cachedLocale == locale }?.let { return it }
         val v: Int
         synchronized(lock) {
-            if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) watch(ctx)
+            // Em qualquer thread: sem os avisos do sistema, a lista guardada nunca seria refeita.
+            watch(ctx)
             v = version
         }
         val list = Perf.section("Apps.launchable") { loadLaunchable(ctx) }
@@ -141,10 +162,46 @@ object Apps {
             .sortedWith(compareBy<AppEntry, String>(collator) { it.label }.thenBy { it.isWork })
     }
 
-    /** Apps permitidos, na ordem escolhida, ignorando os que foram desinstalados. */
+    /**
+     * Apps permitidos, na ordem escolhida, ignorando os que foram desinstalados.
+     * Lê só esses apps (poucos), e não a lista completa: ler o nome de todos os apps do
+     * aparelho levava quase 0,7 s na primeira abertura num celular com perfil de trabalho.
+     */
     fun allowed(ctx: Context, keys: List<String>): List<AppEntry> {
-        val byKey = launchable(ctx).associateBy { it.key }
-        return keys.mapNotNull { byKey[it] }
+        val locale = java.util.Locale.getDefault()
+        val v: Int
+        val known: Map<String, AppEntry?>
+        synchronized(lock) {
+            watch(ctx)
+            if (entriesLocale != locale) { entries.clear(); entriesLocale = locale }
+            v = version
+            known = HashMap(entries)
+        }
+        // As mesmas entradas de antes sempre que possível: a grade só é remontada se elas mudarem.
+        val missing = keys.filter { it !in known }
+        if (missing.isEmpty()) return keys.mapNotNull { known[it] }
+        val all = cached?.takeIf { cachedLocale == locale }?.associateBy { it.key }
+        val loaded = if (all != null) missing.associateWith { all[it] }
+            else Perf.section("Apps.allowed") { missing.associateWith { loadOne(ctx, it) } }
+        synchronized(lock) {
+            if (version == v && entriesLocale == locale) entries.putAll(loaded)
+        }
+        return keys.mapNotNull { known[it] ?: loaded[it] }
+    }
+
+    /** Um app pela chave salva ("pacote" ou "pacote@serial"), ou null se não existe mais. */
+    private fun loadOne(ctx: Context, key: String): AppEntry? {
+        val la = ctx.getSystemService(LauncherApps::class.java)
+        val pkg = packageOf(key)
+        val personal = isPersonalKey(key)
+        if (personal && pkg == ctx.packageName) return null
+        val user = if (personal) Process.myUserHandle() else {
+            val serial = key.substringAfter('@').toLongOrNull() ?: return null
+            ctx.getSystemService(UserManager::class.java).getUserForSerialNumber(serial) ?: return null
+        }
+        if (user !in la.profiles) return null
+        val info = try { la.getActivityList(pkg, user).firstOrNull() } catch (_: Exception) { null } ?: return null
+        return AppEntry(pkg = pkg, label = info.label.toString(), user = user, key = key, isWork = !personal, info = info)
     }
 
     fun launch(ctx: Context, app: AppEntry) {

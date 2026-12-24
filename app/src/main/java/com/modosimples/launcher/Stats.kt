@@ -19,7 +19,21 @@ import java.util.Locale
 object Stats {
 
     /** [hasAccess] = false quando falta a permissão; os tempos então ficam zerados. */
-    data class Day(val simpleMs: Long, val normalMs: Long, val exits: Int, val hasAccess: Boolean)
+    data class Day(
+        val simpleMs: Long, val normalMs: Long, val exits: Int, val hasAccess: Boolean,
+        /** true = tempos ainda sendo calculados ([quick]); só as saídas valem. */
+        val loading: Boolean = false,
+    )
+
+    /**
+     * Versão instantânea de [today]: saídas e permissão, sem os tempos (que leem os eventos
+     * do sistema e levam ~0,1 s). Para mostrar a tela já, enquanto [today] roda em segundo plano.
+     */
+    fun quick(ctx: Context): Day {
+        val exits = sp(ctx).getInt(dayKey(System.currentTimeMillis()) + ":exits", 0)
+        val access = hasUsageAccess(ctx)
+        return Day(0, 0, exits, hasAccess = access, loading = access)
+    }
 
     private const val KEEP_DAYS = 30
     private const val KEY_LOG = "mode_log"
@@ -161,7 +175,7 @@ object Stats {
         return out
     }
 
-    /** Números de hoje. */
+    /** Números de hoje. Lento (~0,1 s): chame fora da thread principal. */
     fun today(ctx: Context, prefs: Prefs): Day = Perf.section("Stats.today") { todayNow(ctx, prefs) }
 
     private fun todayNow(ctx: Context, prefs: Prefs): Day {

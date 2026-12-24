@@ -114,6 +114,8 @@ class HomeActivity : Activity() {
         screen.showApps(apps, prefs.iconSize, prefs.tileStyle, prefs.showLabels, onLongClick = { showAppMenu(it) }) {
             Apps.launch(this, it)
         }
+        // Depois que a tela já apareceu: lista completa em segundo plano (modo normal e busca).
+        screen.postDelayed({ if (!isDestroyed) Apps.prewarm(this) }, 1500)
     }
 
     private fun showNormalMode() = Perf.section("Home.showNormalMode") { showNormalModeNow() }

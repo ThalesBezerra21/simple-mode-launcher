@@ -53,17 +53,36 @@ class AdminActivity : ThemedActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private val refreshStats = object : Runnable {
         override fun run() {
-            statsCard?.let { old ->
-                val idx = content.indexOfChild(old)
-                if (idx >= 0) {
-                    content.removeViewAt(idx)
-                    content.addView(buildStatsCard(), idx)
-                }
-            }
+            loadStats()
             handler.postDelayed(this, 30_000)
         }
     }
     private var statsCard: View? = null
+    /** Últimos números calculados (a tela reaparece com eles enquanto recalcula). */
+    private var lastDay: Stats.Day? = null
+    /** Só o pedido mais recente vale (um mais antigo pode terminar depois). */
+    private var statsRequest = 0
+
+    /** Calcula os números de hoje em segundo plano e troca o cartão quando ficam prontos. */
+    private fun loadStats() {
+        val req = ++statsRequest
+        val app = applicationContext
+        statsExecutor.execute {
+            val day = try { Stats.today(app, Prefs(app)) } catch (_: Exception) { null }
+            handler.post {
+                if (day == null || req != statsRequest || isDestroyed) return@post
+                lastDay = day
+                statsCard?.let { old ->
+                    val idx = content.indexOfChild(old)
+                    if (idx >= 0) {
+                        content.removeViewAt(idx)
+                        statsCard = buildStatsCard(day)
+                        content.addView(statsCard, idx)
+                    }
+                }
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -134,8 +153,9 @@ class AdminActivity : ThemedActivity() {
         content.addView(heading(Ui.text(this, getString(R.string.app_name), 30f, bold = true)))
         content.addView(statusLine())
 
-        statsCard = buildStatsCard()
+        statsCard = buildStatsCard(lastDay ?: Stats.quick(this))
         content.addView(statsCard)
+        loadStats()
 
         content.addView(
             if (locked) Ui.button(this, getString(R.string.exit_simple_mode), Ui.ACCENT) { exitSimpleMode() }.withLock()
@@ -221,8 +241,7 @@ class AdminActivity : ThemedActivity() {
     }
 
     /** Cartão com os números de hoje. */
-    private fun buildStatsCard(): View {
-        val day = Stats.today(this, prefs)
+    private fun buildStatsCard(day: Stats.Day): View {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = Ui.rounded(this@AdminActivity, Ui.TILE, 20)
@@ -286,17 +305,19 @@ class AdminActivity : ThemedActivity() {
         card.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, dp(12), 0, 0)
-            addView(timeColumn(getString(R.string.simple_mode), day.simpleMs, SIMPLE_COLOR),
+            addView(timeColumn(getString(R.string.simple_mode), day.simpleMs.takeUnless { day.loading }, SIMPLE_COLOR),
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(timeColumn(getString(R.string.normal_mode), day.normalMs, NORMAL_COLOR),
+            addView(timeColumn(getString(R.string.normal_mode), day.normalMs.takeUnless { day.loading }, NORMAL_COLOR),
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         })
-        card.contentDescription = resources.getQuantityString(R.plurals.stats_desc_exits, day.exits, day.exits) + " " +
-            getString(R.string.stats_desc_times, Stats.formatDuration(day.simpleMs), Stats.formatDuration(day.normalMs))
+        card.contentDescription = resources.getQuantityString(R.plurals.stats_desc_exits, day.exits, day.exits) +
+            if (day.loading) "" else " " +
+                getString(R.string.stats_desc_times, Stats.formatDuration(day.simpleMs), Stats.formatDuration(day.normalMs))
         return card
     }
 
-    private fun timeColumn(label: String, ms: Long, color: Int) = LinearLayout(this).apply {
+    /** [ms] null = ainda calculando (mostra "…" no lugar, com a mesma altura). */
+    private fun timeColumn(label: String, ms: Long?, color: Int) = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         addView(LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -306,7 +327,7 @@ class AdminActivity : ThemedActivity() {
             }, LinearLayout.LayoutParams(dp(8), dp(8)).apply { marginEnd = dp(8) })
             addView(Ui.text(context, label, 14f, Ui.MUTED))
         })
-        addView(Ui.text(context, Stats.formatDuration(ms), 20f, Ui.TEXT, bold = true).apply {
+        addView(Ui.text(context, ms?.let { Stats.formatDuration(it) } ?: "…", 20f, Ui.TEXT, bold = true).apply {
             setPadding(0, dp(2), 0, 0)
         })
     }
@@ -518,6 +539,8 @@ class AdminActivity : ThemedActivity() {
     }
 
     companion object {
+        /** Um cálculo de estatísticas por vez, fora da thread principal. */
+        private val statsExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
         private const val REQ_PIN = 1
         private const val REQ_NEW_PIN = 2
         private val SIMPLE_COLOR = Color.rgb(76, 141, 255)
