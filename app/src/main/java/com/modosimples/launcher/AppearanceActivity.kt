@@ -96,6 +96,8 @@ class AppearanceActivity : ThemedActivity() {
         previewBorder?.setStroke(dp(2), palette.line)
         refreshPreview()
 
+        content.addView(dailyShuffleSwitch())
+
         section(getString(R.string.theme))
         content.addView(segmented(
             listOf(
@@ -204,6 +206,25 @@ class AppearanceActivity : ThemedActivity() {
         }
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply { topMargin = dp(12) }
+    }
+
+    /** "Surpresa do dia": fundo, fontes e ícones sorteados todo dia. Ao ligar, já sorteia. */
+    private fun dailyShuffleSwitch(): View = Switch(this).apply {
+        text = getString(R.string.daily_shuffle)
+        setTextColor(Ui.TEXT)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+        background = Ui.rounded(this@AppearanceActivity, Ui.TILE, 16)
+        setPadding(dp(16), dp(14), dp(16), dp(14))
+        Theme.tintSwitch(this, palette)
+        isChecked = prefs.dailyShuffle
+        setOnCheckedChangeListener { _, on ->
+            prefs.dailyShuffle = on
+            if (!on) return@setOnCheckedChangeListener
+            DailyShuffle.shuffleNow(this@AppearanceActivity, prefs)
+            recreate() // a fonte do app pode ter mudado
+        }
+        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            .apply { topMargin = dp(16) }
     }
 
     private fun markSwatch(sw: Swatch, selected: Boolean) {

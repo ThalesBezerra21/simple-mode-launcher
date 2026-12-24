@@ -179,6 +179,7 @@
     <string name="disable_full_lock_msg">Der einfache Modus funktioniert weiter, kann aber über die Benachrichtigungsleiste verlassen werden. Zum erneuten Einschalten ist wieder adb nötig. Erforderlich, um die App zu deinstallieren.</string>
     <string name="disable">Ausschalten</string>
     <string name="font_labels">Schrift der App-Namen</string>
+    <string name="daily_shuffle">Tagesüberraschung: jeden Tag neuer Hintergrund, Schrift und Symbole</string>
     <string name="font_app">App-Schrift</string>
     <string name="font_default">Standard</string>
     <string name="font_legible">Gut lesbar</string>

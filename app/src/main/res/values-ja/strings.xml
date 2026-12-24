@@ -176,6 +176,7 @@
     <string name="disable_full_lock_msg">シンプルモードは引き続き動作しますが、通知シェードから抜けられるようになります。再びオンにするには、もう一度 adb が必要です。アプリをアンインストールするには必要です。</string>
     <string name="disable">オフにする</string>
     <string name="font_labels">アプリ名のフォント</string>
+    <string name="daily_shuffle">今日のサプライズ：背景・フォント・アイコンが毎日変わる</string>
     <string name="font_app">アプリのフォント</string>
     <string name="font_default">標準</string>
     <string name="font_legible">読みやすい</string>

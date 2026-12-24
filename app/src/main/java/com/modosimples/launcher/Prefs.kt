@@ -54,9 +54,9 @@ class Prefs(ctx: Context) {
         get() = sp.getString(KEY_WALLPAPER, "preset:1")!!
         set(v) = sp.edit().putString(KEY_WALLPAPER, v).apply()
 
-    /** Tema das telas do app: [Theme.MODE_DARK], _LIGHT, _SYSTEM ou _WALLPAPER (cores do fundo). */
+    /** Tema das telas do app: [Theme.MODE_DARK], _LIGHT, _SYSTEM ou _WALLPAPER (cores do fundo, o padrão). */
     var themeMode: Int
-        get() = sp.getInt(KEY_THEME, Theme.MODE_DARK)
+        get() = sp.getInt(KEY_THEME, Theme.MODE_WALLPAPER)
         set(v) = sp.edit().putInt(KEY_THEME, v).apply()
 
     /** Usar o fundo escolhido também na tela de bloqueio do aparelho. */
@@ -93,6 +93,16 @@ class Prefs(ctx: Context) {
     var labelFont: String
         get() = sp.getString(KEY_LABEL_FONT, Fonts.DEFAULT)!!
         set(v) = sp.edit().putString(KEY_LABEL_FONT, v).apply()
+
+    /** Surpresa do dia: fundo, fontes e pacote de ícones sorteados uma vez por dia (ver [DailyShuffle]). */
+    var dailyShuffle: Boolean
+        get() = sp.getBoolean(KEY_DAILY_SHUFFLE, false)
+        set(v) = sp.edit().putBoolean(KEY_DAILY_SHUFFLE, v).apply()
+
+    /** Dia (época, no fuso local) do último sorteio da surpresa do dia. */
+    var dailyShuffleDay: Long
+        get() = sp.getLong(KEY_DAILY_SHUFFLE_DAY, -1)
+        set(v) = sp.edit().putLong(KEY_DAILY_SHUFFLE_DAY, v).apply()
 
     // ---------- PIN ----------
 
@@ -152,6 +162,8 @@ class Prefs(ctx: Context) {
         private const val KEY_ICON_PACK = "icon_pack"
         private const val KEY_APP_FONT = "app_font"
         private const val KEY_LABEL_FONT = "label_font"
+        private const val KEY_DAILY_SHUFFLE = "daily_shuffle"
+        private const val KEY_DAILY_SHUFFLE_DAY = "daily_shuffle_day"
         private const val KEY_AUTOLOCK = "autolock_screen_off"
         private const val KEY_PIN_HASH = "pin_hash"
         private const val KEY_PIN_SALT = "pin_salt"

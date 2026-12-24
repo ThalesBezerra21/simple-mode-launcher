@@ -174,6 +174,7 @@
     <string name="disable_full_lock_msg">El modo sencillo seguirá funcionando, pero se podrá salir de él desde la barra de notificaciones. Para reactivarlo habrá que usar adb otra vez. Necesario para desinstalar la app.</string>
     <string name="disable">Desactivar</string>
     <string name="font_labels">Fuente de los nombres de las apps</string>
+    <string name="daily_shuffle">Sorpresa del día: fondo, fuente e iconos nuevos cada día</string>
     <string name="font_app">Fuente de la app</string>
     <string name="font_default">Estándar</string>
     <string name="font_legible">Fácil de leer</string>

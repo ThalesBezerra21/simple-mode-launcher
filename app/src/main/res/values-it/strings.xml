@@ -182,6 +182,7 @@
     <string name="disable_full_lock_msg">La modalità semplice continuerà a funzionare, ma sarà possibile uscirne dalla tendina delle notifiche. Per riattivarlo servirà di nuovo adb. Necessario per disinstallare l\'app.</string>
     <string name="disable">Disattiva</string>
     <string name="font_labels">Carattere dei nomi delle app</string>
+    <string name="daily_shuffle">Sorpresa del giorno: sfondo, carattere e icone nuovi ogni giorno</string>
     <string name="font_app">Carattere dell\'app</string>
     <string name="font_default">Standard</string>
     <string name="font_legible">Facile da leggere</string>

@@ -182,6 +182,7 @@
     <string name="disable_full_lock_msg">Le mode simple continuera de fonctionner, mais il sera possible d\'en sortir par le volet des notifications. Pour le réactiver, il faudra de nouveau adb. Nécessaire pour désinstaller l\'appli.</string>
     <string name="disable">Désactiver</string>
     <string name="font_labels">Police des noms d\'applis</string>
+    <string name="daily_shuffle">Surprise du jour : fond, police et icônes nouveaux chaque jour</string>
     <string name="font_app">Police de l\'appli</string>
     <string name="font_default">Standard</string>
     <string name="font_legible">Facile à lire</string>

@@ -185,6 +185,7 @@
     <string name="disable_full_lock_msg">Простой режим продолжит работать, но из него можно будет выйти через панель уведомлений. Чтобы включить блокировку снова, снова понадобится adb. Необходимо для удаления приложения.</string>
     <string name="disable">Отключить</string>
     <string name="font_labels">Шрифт названий приложений</string>
+    <string name="daily_shuffle">Сюрприз дня: новый фон, шрифт и значки каждый день</string>
     <string name="font_app">Шрифт приложения</string>
     <string name="font_default">Стандартный</string>
     <string name="font_legible">Удобный для чтения</string>

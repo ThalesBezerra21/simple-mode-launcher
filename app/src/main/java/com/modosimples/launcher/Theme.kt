@@ -203,6 +203,7 @@ abstract class ThemedActivity : Activity() {
     private var font: String = Fonts.DEFAULT
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        DailyShuffle.applyIfDue(this)
         palette = Theme.refresh(this)
         // Tema base do Android (campos de texto, caixas de seleção, diálogos) claro ou escuro.
         setTheme(if (palette.light) R.style.AppTheme_Light else R.style.AppTheme)
@@ -214,6 +215,7 @@ abstract class ThemedActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        DailyShuffle.applyIfDue(this)
         if (Theme.refresh(this) != palette || Prefs(this).appFont != font) recreate()
     }
 

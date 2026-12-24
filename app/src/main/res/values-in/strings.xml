@@ -176,6 +176,7 @@
     <string name="disable_full_lock_msg">Mode sederhana akan tetap berjalan, tetapi dapat ditinggalkan melalui panel notifikasi. Untuk mengaktifkannya lagi, Anda memerlukan adb lagi. Diperlukan untuk mencopot pemasangan aplikasi.</string>
     <string name="disable">Nonaktifkan</string>
     <string name="font_labels">Font nama aplikasi</string>
+    <string name="daily_shuffle">Kejutan harian: latar, font, dan ikon baru setiap hari</string>
     <string name="font_app">Font aplikasi</string>
     <string name="font_default">Standar</string>
     <string name="font_legible">Mudah dibaca</string>

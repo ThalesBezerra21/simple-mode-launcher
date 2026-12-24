@@ -179,6 +179,7 @@
     <string name="disable_full_lock_msg">सरल मोड काम करता रहेगा, लेकिन सूचना पैनल से उससे बाहर निकला जा सकेगा। इसे फिर से चालू करने के लिए दोबारा adb की ज़रूरत होगी। ऐप को अनइंस्टॉल करने के लिए ज़रूरी है।</string>
     <string name="disable">बंद करें</string>
     <string name="font_labels">ऐप के नामों का फ़ॉन्ट</string>
+    <string name="daily_shuffle">आज का सरप्राइज़: हर दिन नया बैकग्राउंड, फ़ॉन्ट और आइकन</string>
     <string name="font_app">ऐप का फ़ॉन्ट</string>
     <string name="font_default">सामान्य</string>
     <string name="font_legible">पढ़ने में आसान</string>

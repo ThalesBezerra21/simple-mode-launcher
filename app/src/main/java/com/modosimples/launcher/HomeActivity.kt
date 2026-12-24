@@ -75,6 +75,8 @@ class HomeActivity : Activity() {
         // Voltando de uma tela do sistema (desinstalar, informações): bloqueia de novo.
         if (openingExternal) openingExternal = false else Kiosk.clearExternal(this, prefs)
 
+        // Surpresa do dia: primeira abertura do dia sorteia fundo, fontes e ícones.
+        if (DailyShuffle.applyIfDue(this, prefs)) Theme.refresh(this, prefs)
         Perf.section("Home.applyWallpaper") { screen.applyWallpaper(prefs) }
         // Pacote de ícones: lido em segundo plano; os ícones trocam sozinhos quando fica pronto.
         IconPacks.sync(this, prefs.iconPack) { if (!isDestroyed) screen.refreshIcons() }
