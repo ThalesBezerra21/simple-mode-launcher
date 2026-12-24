@@ -200,4 +200,11 @@
     <string name="close">Schließen</string>
     <string name="copy_command">Befehl kopieren</string>
     <string name="copied">Kopiert</string>
+    <string name="usage_prompt_title">Schutz des einfachen Modus einschalten</string>
+    <string name="usage_prompt_body">Ohne ihn lassen sich die letzten Apps und andere Apps außerhalb des einfachen Bildschirms öffnen. Schalte auf dem nächsten Bildschirm den Schalter von %1$s ein, wie in der Animation, und kehre dann zurück.</string>
+    <string name="usage_prompt_enable">Einschalten</string>
+    <string name="usage_prompt_later">Jetzt nicht</string>
+    <string name="usage_access_screen">Zugriff auf Nutzungsdaten</string>
+    <string name="usage_prompt_anim_desc">Animation: Ein Finger tippt auf den Schalter von %1$s und er geht an.</string>
+    <string name="protection_enabled">Schutz eingeschaltet</string>
 </resources>

@@ -200,4 +200,11 @@
     <string name="close">Close</string>
     <string name="copy_command">Copy command</string>
     <string name="copied">Copied</string>
+    <string name="usage_prompt_title">Turn on simple mode protection</string>
+    <string name="usage_prompt_body">Without it, recent apps and other apps can be opened outside the simple screen. On the next screen, turn on the %1$s switch, like in the animation, then come back.</string>
+    <string name="usage_prompt_enable">Turn on</string>
+    <string name="usage_prompt_later">Not now</string>
+    <string name="usage_access_screen">Usage access</string>
+    <string name="usage_prompt_anim_desc">Animation: a finger taps the %1$s switch and it turns on.</string>
+    <string name="protection_enabled">Protection turned on</string>
 </resources>

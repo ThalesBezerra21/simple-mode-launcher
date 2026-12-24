@@ -47,6 +47,11 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean(KEY_AUTOLOCK, true)
         set(v) = sp.edit().putBoolean(KEY_AUTOLOCK, v).apply()
 
+    /** "Agora não" no pedido de acesso ao uso: não pergunta de novo antes desta hora. */
+    var usagePromptSnoozedUntil: Long
+        get() = sp.getLong(KEY_USAGE_PROMPT_SNOOZE, 0)
+        set(v) = sp.edit().putLong(KEY_USAGE_PROMPT_SNOOZE, v).apply()
+
     // ---------- Aparência ----------
 
     /** "preset:N" (fundo pronto) ou "image" (foto escolhida). */
@@ -168,6 +173,7 @@ class Prefs(ctx: Context) {
         private const val KEY_DAILY_SHUFFLE = "daily_shuffle"
         private const val KEY_DAILY_SHUFFLE_DAY = "daily_shuffle_day"
         private const val KEY_AUTOLOCK = "autolock_screen_off"
+        private const val KEY_USAGE_PROMPT_SNOOZE = "usage_prompt_snooze"
         private const val KEY_PIN_HASH = "pin_hash"
         private const val KEY_PIN_SALT = "pin_salt"
         private const val KEY_FAILS = "failed_attempts"

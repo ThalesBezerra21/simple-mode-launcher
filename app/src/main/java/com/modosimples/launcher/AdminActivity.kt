@@ -520,11 +520,7 @@ class AdminActivity : ThemedActivity() {
 
     /** Abre a tela do sistema onde se libera o acesso aos dados de uso. */
     private fun openUsageAccessSettings() {
-        val direct = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
-            .setData(android.net.Uri.parse("package:$packageName"))
-        val intent = if (packageManager.resolveActivity(direct, 0) != null) direct
-        else Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
-        openOutside(intent)
+        openOutside(Stats.usageAccessIntent(this))
     }
 
     /** A notificação "Voltar ao modo simples" precisa dessa permissão no Android 13+. */

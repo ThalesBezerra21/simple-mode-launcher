@@ -197,4 +197,11 @@
     <string name="close">閉じる</string>
     <string name="copy_command">コマンドをコピー</string>
     <string name="copied">コピーしました</string>
+    <string name="usage_prompt_title">シンプルモードの保護をオンにする</string>
+    <string name="usage_prompt_body">オフのままだと、最近使ったアプリや他のアプリをシンプル画面の外で開けてしまいます。次の画面で、アニメーションのように「%1$s」のスイッチをオンにしてから戻ってください。</string>
+    <string name="usage_prompt_enable">オンにする</string>
+    <string name="usage_prompt_later">今はしない</string>
+    <string name="usage_access_screen">使用状況へのアクセス</string>
+    <string name="usage_prompt_anim_desc">アニメーション：指が「%1$s」のスイッチをタップしてオンにします。</string>
+    <string name="protection_enabled">保護をオンにしました</string>
 </resources>

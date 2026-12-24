@@ -197,4 +197,11 @@
     <string name="close">关闭</string>
     <string name="copy_command">复制命令</string>
     <string name="copied">已复制</string>
+    <string name="usage_prompt_title">开启简易模式保护</string>
+    <string name="usage_prompt_body">未开启时，最近应用和其他应用可以在简易屏幕之外打开。请在下一个界面中像动画那样打开“%1$s”的开关，然后返回。</string>
+    <string name="usage_prompt_enable">开启</string>
+    <string name="usage_prompt_later">暂不</string>
+    <string name="usage_access_screen">使用情况访问权限</string>
+    <string name="usage_prompt_anim_desc">动画：手指点按“%1$s”的开关，开关随即打开。</string>
+    <string name="protection_enabled">保护已开启</string>
 </resources>

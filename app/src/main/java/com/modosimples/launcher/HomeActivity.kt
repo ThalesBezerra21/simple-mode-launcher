@@ -7,6 +7,7 @@ import android.app.Dialog
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -64,6 +65,7 @@ class HomeActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        resumed = true
 
         // Primeira execução: criar PIN.
         if (!prefs.hasPin()) {
@@ -117,6 +119,85 @@ class HomeActivity : Activity() {
         }
         // Depois que a tela já apareceu: lista completa em segundo plano (modo normal e busca).
         screen.postDelayed({ if (!isDestroyed) Apps.prewarm(this) }, 3000)
+        checkUsageAccess()
+    }
+
+    // ---------- Pedido do acesso ao uso (proteção do modo simples) ----------
+
+    private var usagePrompt: Dialog? = null
+    /** true depois de tocar em "Ativar": ao voltar, confirma ou pergunta de novo. */
+    private var awaitingUsageAccess = false
+    private var resumed = false
+
+    /**
+     * Sem o acesso ao uso a proteção ([UsageGuardService]) não roda, e os recentes e outros
+     * apps abrem fora da tela simples. Mostra o pedido (com a animação) até ser liberado.
+     */
+    private fun checkUsageAccess() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return // sem os eventos necessários
+        if (Kiosk.isOwner(this) || Stats.hasUsageAccess(this)) {
+            if (awaitingUsageAccess) {
+                awaitingUsageAccess = false
+                Toast.makeText(this, getString(R.string.protection_enabled), Toast.LENGTH_LONG).show()
+            }
+            return
+        }
+        val retry = awaitingUsageAccess
+        awaitingUsageAccess = false
+        if (!retry && System.currentTimeMillis() < prefs.usagePromptSnoozedUntil) return
+        if (usagePrompt?.isShowing == true) return
+        // Um instante depois: a tela simples aparece primeiro.
+        screen.postDelayed({
+            if (resumed && !prefs.unlocked && usagePrompt?.isShowing != true && !Stats.hasUsageAccess(this)) {
+                showUsagePrompt()
+            }
+        }, 500)
+    }
+
+    private fun showUsagePrompt() {
+        menu?.dismiss()
+        val dialog = Dialog(this)
+        Theme.refresh(this, prefs)
+        val ui: Context = Fonts.get(prefs.appFont).style?.let { ContextThemeWrapper(this, it) } ?: this
+        val p = Theme.current
+
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = Ui.rounded(this@HomeActivity, if (p.light) p.bg else Palette.blend(p.bg, p.surface, 0.75f), 28)
+            setPadding(dp(20), dp(22), dp(20), dp(16))
+        }
+        box.addView(Ui.text(ui, getString(R.string.usage_prompt_title), 23f, bold = true).apply {
+            setPadding(dp(4), 0, dp(4), dp(14))
+        })
+        box.addView(UsageAccessDemoView(ui))
+        box.addView(Ui.text(ui, getString(R.string.usage_prompt_body, getString(R.string.app_name)), 17f, Ui.MUTED).apply {
+            setPadding(dp(4), dp(14), dp(4), dp(6))
+        })
+        box.addView(Ui.button(ui, getString(R.string.usage_prompt_enable), Ui.ACCENT) {
+            dialog.dismiss()
+            awaitingUsageAccess = true
+            val intent = Stats.usageAccessIntent(this)
+            openExternal(intent) { startActivity(intent) }
+        }.apply { gravity = Gravity.CENTER })
+        fun later() {
+            prefs.usagePromptSnoozedUntil = System.currentTimeMillis() + SNOOZE_MS
+        }
+        box.addView(Ui.button(ui, getString(R.string.usage_prompt_later), Color.TRANSPARENT) {
+            later()
+            dialog.dismiss()
+        }.apply { gravity = Gravity.CENTER })
+
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.setContentView(box)
+        dialog.setCanceledOnTouchOutside(false)
+        dialog.setOnCancelListener { later() } // botão voltar = "Agora não"
+        dialog.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setLayout(resources.displayMetrics.widthPixels - dp(40), ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        dialog.setOnDismissListener { if (usagePrompt === dialog) usagePrompt = null }
+        usagePrompt = dialog
+        dialog.show()
     }
 
     private fun showNormalMode() = Perf.section("Home.showNormalMode") { showNormalModeNow() }
@@ -318,7 +399,9 @@ class HomeActivity : Activity() {
     }
 
     override fun onPause() {
+        resumed = false
         menu?.dismiss()
+        usagePrompt?.dismiss()
         super.onPause()
     }
 
@@ -332,5 +415,7 @@ class HomeActivity : Activity() {
         private const val REQ_SETUP = 1
         private const val REQ_UNLOCK = 2
         private const val REQ_APP_ACTION = 3
+        /** "Agora não": pergunta de novo depois de um dia. */
+        private const val SNOOZE_MS = 24L * 3600_000L
     }
 }

@@ -203,4 +203,11 @@
     <string name="close">Chiudi</string>
     <string name="copy_command">Copia comando</string>
     <string name="copied">Copiato</string>
+    <string name="usage_prompt_title">Attiva la protezione della modalità semplice</string>
+    <string name="usage_prompt_body">Senza di essa, le app recenti e altre app possono essere aperte fuori dalla schermata semplice. Nella schermata successiva, attiva l\'interruttore di %1$s, come nell\'animazione, poi torna indietro.</string>
+    <string name="usage_prompt_enable">Attiva</string>
+    <string name="usage_prompt_later">Non ora</string>
+    <string name="usage_access_screen">Accesso ai dati di utilizzo</string>
+    <string name="usage_prompt_anim_desc">Animazione: un dito tocca l\'interruttore di %1$s e si attiva.</string>
+    <string name="protection_enabled">Protezione attivata</string>
 </resources>

@@ -195,4 +195,11 @@
     <string name="close">Fechar</string>
     <string name="copy_command">Copiar comando</string>
     <string name="copied">Copiado</string>
+    <string name="usage_prompt_title">Ative a proteção do modo simples</string>
+    <string name="usage_prompt_body">Sem ela, os apps recentes e outros apps podem ser abertos fora da tela simples. Na próxima tela, ligue a chave do %1$s, como na animação, e depois volte.</string>
+    <string name="usage_prompt_enable">Ativar</string>
+    <string name="usage_prompt_later">Agora não</string>
+    <string name="usage_access_screen">Acesso aos dados de uso</string>
+    <string name="usage_prompt_anim_desc">Animação: um dedo toca na chave do %1$s e ela liga.</string>
+    <string name="protection_enabled">Proteção ativada</string>
 </resources>

@@ -4,6 +4,8 @@ import android.app.AppOpsManager
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
+import android.content.Intent
+import android.provider.Settings
 import android.os.Build
 import android.os.Process
 import java.text.SimpleDateFormat
@@ -100,6 +102,14 @@ object Stats {
             ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.packageName)
         }
         return mode == AppOpsManager.MODE_ALLOWED
+    }
+
+    /** Tela do sistema onde se libera o acesso aos dados de uso (direto na página do app, se der). */
+    fun usageAccessIntent(ctx: Context): Intent {
+        val direct = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
+            .setData(android.net.Uri.parse("package:${ctx.packageName}"))
+        return if (ctx.packageManager.resolveActivity(direct, 0) != null) direct
+        else Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
     }
 
     /** Intervalos em que a tela estava ligada e desbloqueada, dentro de [from, to). */

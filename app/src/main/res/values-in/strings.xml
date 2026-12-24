@@ -197,4 +197,11 @@
     <string name="close">Tutup</string>
     <string name="copy_command">Salin perintah</string>
     <string name="copied">Disalin</string>
+    <string name="usage_prompt_title">Aktifkan perlindungan mode sederhana</string>
+    <string name="usage_prompt_body">Tanpanya, aplikasi terbaru dan aplikasi lain dapat dibuka di luar layar sederhana. Di layar berikutnya, aktifkan tombol %1$s seperti di animasi, lalu kembali.</string>
+    <string name="usage_prompt_enable">Aktifkan</string>
+    <string name="usage_prompt_later">Nanti saja</string>
+    <string name="usage_access_screen">Akses penggunaan</string>
+    <string name="usage_prompt_anim_desc">Animasi: jari mengetuk tombol %1$s dan tombol itu aktif.</string>
+    <string name="protection_enabled">Perlindungan aktif</string>
 </resources>

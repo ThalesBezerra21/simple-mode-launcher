@@ -200,4 +200,11 @@
     <string name="close">बंद करें</string>
     <string name="copy_command">कमांड कॉपी करें</string>
     <string name="copied">कॉपी हो गया</string>
+    <string name="usage_prompt_title">सरल मोड की सुरक्षा चालू करें</string>
+    <string name="usage_prompt_body">इसके बिना, हाल के ऐप और दूसरे ऐप सरल स्क्रीन के बाहर खोले जा सकते हैं। अगली स्क्रीन पर, ऐनिमेशन की तरह %1$s का स्विच चालू करें, फिर वापस आएँ।</string>
+    <string name="usage_prompt_enable">चालू करें</string>
+    <string name="usage_prompt_later">अभी नहीं</string>
+    <string name="usage_access_screen">उपयोग की जानकारी का ऐक्सेस</string>
+    <string name="usage_prompt_anim_desc">ऐनिमेशन: एक उँगली %1$s के स्विच को छूती है और वह चालू हो जाता है।</string>
+    <string name="protection_enabled">सुरक्षा चालू हो गई</string>
 </resources>

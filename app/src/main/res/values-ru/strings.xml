@@ -206,4 +206,11 @@
     <string name="close">Закрыть</string>
     <string name="copy_command">Скопировать команду</string>
     <string name="copied">Скопировано</string>
+    <string name="usage_prompt_title">Включите защиту простого режима</string>
+    <string name="usage_prompt_body">Без неё недавние и другие приложения можно открыть вне простого экрана. На следующем экране включите переключатель «%1$s», как в анимации, и вернитесь.</string>
+    <string name="usage_prompt_enable">Включить</string>
+    <string name="usage_prompt_later">Не сейчас</string>
+    <string name="usage_access_screen">Доступ к истории использования</string>
+    <string name="usage_prompt_anim_desc">Анимация: палец нажимает переключатель «%1$s», и он включается.</string>
+    <string name="protection_enabled">Защита включена</string>
 </resources>
