@@ -75,6 +75,17 @@
     <string name="style_none">Нет</string>
     <string name="icon_only">только значок</string>
     <string name="icon_pack">Набор значков</string>
+    <string name="download">Скачать</string>
+    <string name="icon_pack_get_more">Бесплатные наборы значков для загрузки:</string>
+    <string name="icon_pack_download_size">Скачать · %1$s</string>
+    <string name="icon_pack_downloading">Загрузка… %1$d%% · нажмите, чтобы отменить</string>
+    <string name="icon_pack_confirm_title">Скачать %1$s?</string>
+    <string name="icon_pack_confirm_message">Будет загружено %1$s с официальной страницы проекта. По возможности используйте Wi-Fi. Значки хранятся в этом приложении, их можно удалить в любой момент.</string>
+    <string name="icon_pack_delete">Удалить %1$s</string>
+    <string name="icon_pack_downloaded">Скачано · %1$s</string>
+    <string name="icon_pack_failed_network">Не удалось скачать. Проверьте подключение к интернету и попробуйте снова.</string>
+    <string name="icon_pack_failed_checksum">Скачанный файл не совпал с ожидаемым и был удалён.</string>
+    <string name="icon_pack_failed_storage">Недостаточно места для сохранения набора значков.</string>
     <string name="app_names">Названия приложений</string>
     <string name="show">Показывать</string>
     <string name="with_name">с названием</string>
@@ -87,7 +98,6 @@
     <string name="could_not_set_lock_screen">Не удалось изменить экран блокировки</string>
     <string name="selected">выбрано</string>
     <string name="system_default">Как в системе</string>
-    <string name="no_icon_packs">Наборы значков не установлены. Установите набор из магазина приложений (поиск: \"icon pack\"), и он появится здесь.</string>
     <string name="could_not_open_gallery">Не удалось открыть галерею</string>
     <string name="applying_photo">Применение фото…</string>
     <string name="could_not_use_image">Не удалось использовать это изображение</string>

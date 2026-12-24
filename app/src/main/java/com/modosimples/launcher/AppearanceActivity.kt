@@ -40,6 +40,11 @@ class AppearanceActivity : ThemedActivity() {
     private val swatches = LinkedHashMap<String, Swatch>()
     private class Swatch(val col: View, val ring: GradientDrawable, val label: TextView, val name: String)
     private var packs: List<IconPacks.Info> = emptyList()
+    /** Textos de progresso dos downloads de pacotes, para atualizar sem refazer a tela. */
+    private val downloadStatus = HashMap<String, TextView>()
+    /** Downloads em andamento e pacotes baixados na última montagem da tela. */
+    private var downloadState = ""
+    private val downloadListener: () -> Unit = { onDownloadsChanged() }
     /** Rolagem a restaurar depois de refazer a tela (troca da fonte do app). */
     private var restoreScrollY: Int? = null
     /** Fileiras de fontes ("app", "labels"), para manter a rolagem lateral ao refazer a tela. */
@@ -62,11 +67,17 @@ class AppearanceActivity : ThemedActivity() {
     override fun onResume() {
         super.onResume()
         Kiosk.clearExternal(this, prefs)
-        packs = IconPacks.installed(this)
+        packs = IconPacks.available(this)
+        IconPackDownloads.addListener(downloadListener)
         // Pacote escolhido foi desinstalado: volta para os ícones do sistema.
         if (prefs.iconPack != null && packs.none { it.pkg == prefs.iconPack }) prefs.iconPack = null
         syncIconPack()
         build()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        IconPackDownloads.removeListener(downloadListener)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -280,44 +291,155 @@ class AppearanceActivity : ThemedActivity() {
     /** Lê o pacote de ícones escolhido em segundo plano e atualiza a prévia quando terminar. */
     private fun syncIconPack() = IconPacks.sync(this, prefs.iconPack) { if (!isDestroyed) build() }
 
-    /** "Padrão do sistema" + os pacotes de ícones instalados, um por linha. */
+    private fun currentDownloadState(): String = IconPackDownloads.CATALOG.joinToString(",") {
+        it.pkg + ":" + (IconPackDownloads.progress(it.pkg) != null) + ":" + IconPackDownloads.isDownloaded(this, it.pkg)
+    }
+
+    /** Download andou: só troca o texto; começou, terminou ou foi apagado: refaz a lista. */
+    private fun onDownloadsChanged() {
+        if (isDestroyed) return
+        val state = currentDownloadState()
+        if (state != downloadState) {
+            packs = IconPacks.available(this)
+            if (prefs.iconPack != null && packs.none { it.pkg == prefs.iconPack }) prefs.iconPack = null
+            syncIconPack()
+            build()
+            return
+        }
+        for ((pkg, view) in downloadStatus) {
+            val pack = IconPackDownloads.find(pkg) ?: continue
+            IconPackDownloads.progress(pkg)?.let { view.text = progressText(pack, it) }
+        }
+    }
+
+    private fun progressText(pack: IconPackDownloads.Pack, p: IconPackDownloads.Progress): String =
+        getString(R.string.icon_pack_downloading, (p.done * 100 / pack.bytes).toInt().coerceIn(0, 100))
+
+    private fun size(bytes: Long): String = android.text.format.Formatter.formatShortFileSize(this, bytes)
+
+    private fun confirmDownload(pack: IconPackDownloads.Pack) {
+        val theme = if (palette.light) android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
+            else android.R.style.Theme_DeviceDefault_Dialog_Alert
+        android.app.AlertDialog.Builder(this, theme)
+            .setTitle(getString(R.string.icon_pack_confirm_title, pack.name))
+            .setMessage(getString(R.string.icon_pack_confirm_message, size(pack.bytes)))
+            .setPositiveButton(R.string.download) { _, _ -> startDownload(pack) }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun startDownload(pack: IconPackDownloads.Pack) {
+        val app = applicationContext
+        IconPackDownloads.start(this, pack) { failure ->
+            val msg = when (failure) {
+                null -> null
+                IconPackDownloads.Failure.NETWORK -> R.string.icon_pack_failed_network
+                IconPackDownloads.Failure.CHECKSUM -> R.string.icon_pack_failed_checksum
+                IconPackDownloads.Failure.STORAGE -> R.string.icon_pack_failed_storage
+            }
+            if (msg != null) Toast.makeText(app, app.getString(msg), Toast.LENGTH_LONG).show()
+            // Deu certo e a tela ainda está aberta: já escolhe o pacote baixado.
+            else if (!isDestroyed && prefs.iconPack == null) {
+                prefs.iconPack = pack.pkg
+                syncIconPack()
+                build()
+            }
+        }
+    }
+
+    /**
+     * "Padrão do sistema" + os pacotes instalados ou baixados, um por linha; embaixo, os
+     * pacotes open source que dá para baixar (ver [IconPackDownloads]).
+     */
     private fun iconPackPicker(): View {
         val list = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, dp(2), 0, 0)
         }
+        downloadStatus.clear()
+        downloadState = currentDownloadState()
         val current = prefs.iconPack
-        fun row(label: String, icon: android.graphics.drawable.Drawable?, selected: Boolean, pkg: String?) {
+
+        /** Linha da lista: ícone, nome (e uma linha menor opcional) e um botão opcional à direita. */
+        fun row(
+            label: String, sub: String?, icon: android.graphics.drawable.Drawable?, selected: Boolean,
+            onClick: () -> Unit, trailing: View? = null,
+        ): TextView? {
             val r = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 background = Ui.rounded(this@AppearanceActivity, if (selected) Ui.ACCENT else Ui.TILE, 16)
-                setPadding(dp(16), dp(12), dp(16), dp(12))
-                contentDescription = label + if (selected) ", " + getString(R.string.selected) else ""
-                setOnClickListener {
-                    if (prefs.iconPack == pkg) return@setOnClickListener
-                    prefs.iconPack = pkg
-                    syncIconPack()
-                    build()
-                }
+                setPadding(dp(16), dp(12), dp(12), dp(12))
+                contentDescription = listOfNotNull(label, sub, if (selected) getString(R.string.selected) else null).joinToString(", ")
+                setOnClickListener { onClick() }
             }
             r.addView(ImageView(this).apply {
                 if (icon != null) setImageDrawable(icon) else setImageResource(android.R.drawable.sym_def_app_icon)
             }, LinearLayout.LayoutParams(dp(36), dp(36)))
-            r.addView(Ui.text(this, label, 17f, if (selected) Ui.onColor(Ui.ACCENT) else Ui.TEXT, bold = selected).apply {
-                setPadding(dp(14), 0, 0, 0)
+            val fg = if (selected) Ui.onColor(Ui.ACCENT) else Ui.TEXT
+            val texts = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(14), 0, dp(8), 0)
+            }
+            texts.addView(Ui.text(this, label, 17f, fg, bold = selected).apply {
                 maxLines = 2
                 ellipsize = android.text.TextUtils.TruncateAt.END
-            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            })
+            val subView = sub?.let {
+                Ui.text(this, it, 13f, if (selected) Palette.withAlpha(fg, 220) else Ui.MUTED).also { t -> texts.addView(t) }
+            }
+            r.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            if (trailing != null) r.addView(trailing)
             list.addView(r, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 .apply { topMargin = dp(8) })
+            return subView
         }
-        row(getString(R.string.system_default), null, current == null, null)
-        for (p in packs) row(p.label, p.icon, current == p.pkg, p.pkg)
-        if (packs.isEmpty()) {
-            list.addView(Ui.text(this, getString(R.string.no_icon_packs), 14f, Ui.MUTED).apply {
-                setPadding(dp(4), dp(10), dp(4), 0)
+
+        fun choose(pkg: String?) {
+            if (prefs.iconPack == pkg) return
+            prefs.iconPack = pkg
+            syncIconPack()
+            build()
+        }
+
+        row(getString(R.string.system_default), null, null, current == null, { choose(null) })
+        for (p in packs) {
+            val dl = if (p.downloaded) IconPackDownloads.find(p.pkg) else null
+            val selected = current == p.pkg
+            val delete = dl?.let { pack ->
+                ImageView(this).apply {
+                    setImageResource(android.R.drawable.ic_menu_delete)
+                    setColorFilter(if (selected) Ui.onColor(Ui.ACCENT) else Ui.MUTED)
+                    contentDescription = getString(R.string.icon_pack_delete, pack.name)
+                    setPadding(dp(8), dp(8), dp(8), dp(8))
+                    background = Ui.rounded(this@AppearanceActivity, android.graphics.Color.TRANSPARENT, 20)
+                    setOnClickListener { IconPackDownloads.delete(this@AppearanceActivity, pack.pkg) }
+                    layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
+                }
+            }
+            row(p.label, dl?.let { getString(R.string.icon_pack_downloaded, it.credit) }, p.icon, selected, { choose(p.pkg) }, delete)
+        }
+
+        val offered = IconPackDownloads.CATALOG.filter { d -> packs.none { it.pkg == d.pkg } }
+        if (offered.isNotEmpty()) {
+            list.addView(Ui.text(this, getString(R.string.icon_pack_get_more), 14f, Ui.MUTED).apply {
+                setPadding(dp(4), dp(18), dp(4), 0)
             })
+            for (d in offered) {
+                val progress = IconPackDownloads.progress(d.pkg)
+                val status = if (progress != null) progressText(d, progress)
+                    else getString(R.string.icon_pack_download_size, size(d.bytes))
+                val arrow = getDrawable(android.R.drawable.stat_sys_download)?.mutate()?.apply { setTint(Ui.ACCENT) }
+                val subView = row(d.name, status + "\n" + d.credit, arrow, false, {
+                    if (IconPackDownloads.progress(d.pkg) != null) IconPackDownloads.cancel(d.pkg)
+                    else confirmDownload(d)
+                })
+                if (progress != null && subView != null) {
+                    // A linha de status vira só o progresso (o crédito fica de fora enquanto baixa).
+                    subView.text = status
+                    downloadStatus[d.pkg] = subView
+                }
+            }
         }
         return list
     }

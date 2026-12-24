@@ -30,7 +30,7 @@ newer it can also be chosen just for this app, under **App languages** in the ph
   </tr>
 </table>
 
-With the **Background** theme, the settings screens take their colors from the chosen background. The screenshots were taken on the Android emulator, with the open-source icon packs [Delta](https://github.com/Delta-Icons/android), [Lawnicons](https://github.com/LawnchairLauncher/lawnicons) and [Arcticons](https://github.com/Donnnno/Arcticons).
+With the **Background** theme, the settings screens take their colors from the chosen background. The screenshots were taken on the Android emulator, with the open-source icon packs [Delta](https://github.com/Delta-Icons/android), [Lawnicons](https://github.com/LawnchairLauncher/lawnicons) and [Arcticons](https://github.com/Arcticons-Team/Arcticons).
 
 ## Prebuilt APK
 
@@ -62,6 +62,15 @@ Under **Appearance** you choose the background (built-in backgrounds or a photo)
 dark, or none — just the icon without the square), an icon pack, whether app names are shown,
 and the app order. A preview shows the result instantly. The photo can be chosen even while
 simple mode and full lock are on.
+
+Icon packs installed on the phone show up in the list. Three free, open-source packs can also be
+downloaded right there, without installing anything: [Lawnicons](https://github.com/LawnchairLauncher/lawnicons)
+(19 MB, Apache 2.0), [Delta](https://github.com/Delta-Icons/android) (62 MB, CC BY-NC-ND 4.0) and
+[Arcticons](https://github.com/Arcticons-Team/Arcticons) (74 MB, CC BY-SA 4.0). The file comes from
+the project's official release page, is accepted only if its SHA-256 matches the one in the code,
+and stays in the app's private storage, where the icons are read directly from it. This works even
+in simple mode and with full lock on, where the app store can't open. Downloaded packs can be
+deleted with the trash button. This is the only thing the app uses the internet for.
 
 Apps are laid out in pages: when they don't fit on the screen, swipe sideways (the dots at the
 bottom show the page). Touching and holding an app opens a menu with **Open**, **App info**,
@@ -152,6 +161,7 @@ list of languages shown in Android's app language setting is generated from thes
 | `Look.kt` | Backgrounds, per-app color and tile drawing |
 | `ArtWallpaper.kt` | Backgrounds drawn in code (gradients, boho, dunes) |
 | `IconPacks.kt` | Icon pack support (ADW/Nova/Apex/GO format) |
+| `IconPackDownloads.kt` | Downloadable open-source icon packs (download, SHA-256 check, storage) |
 | `Kiosk.kt` | Lock Task Mode (full lock) |
 | `GuardService.kt` | Accessibility protection: closes recents and disallowed apps in simple mode |
 | `NormalModeService.kt` | Notification and automatic return to simple mode when the screen turns off |

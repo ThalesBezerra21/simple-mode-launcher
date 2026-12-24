@@ -74,6 +74,17 @@
     <string name="style_none">Aucun</string>
     <string name="icon_only">icône seule</string>
     <string name="icon_pack">Pack d\'icônes</string>
+    <string name="download">Télécharger</string>
+    <string name="icon_pack_get_more">Packs gratuits à télécharger :</string>
+    <string name="icon_pack_download_size">Télécharger · %1$s</string>
+    <string name="icon_pack_downloading">Téléchargement… %1$d%% · touchez pour annuler</string>
+    <string name="icon_pack_confirm_title">Télécharger %1$s ?</string>
+    <string name="icon_pack_confirm_message">%1$s seront téléchargés depuis la page officielle du projet. Utilisez le Wi-Fi si possible. Les icônes restent dans cette app et peuvent être supprimées à tout moment.</string>
+    <string name="icon_pack_delete">Supprimer %1$s</string>
+    <string name="icon_pack_downloaded">Téléchargé · %1$s</string>
+    <string name="icon_pack_failed_network">Échec du téléchargement. Vérifiez la connexion Internet et réessayez.</string>
+    <string name="icon_pack_failed_checksum">Le fichier téléchargé ne correspondait pas à celui attendu et a été supprimé.</string>
+    <string name="icon_pack_failed_storage">Pas assez d\'espace pour enregistrer le pack d\'icônes.</string>
     <string name="app_names">Noms des applis</string>
     <string name="show">Afficher</string>
     <string name="with_name">avec le nom</string>
@@ -86,7 +97,6 @@
     <string name="could_not_set_lock_screen">Impossible de modifier l\'écran de verrouillage</string>
     <string name="selected">sélectionné</string>
     <string name="system_default">Par défaut du système</string>
-    <string name="no_icon_packs">Aucun pack d\'icônes installé. Installez-en un depuis la boutique d\'applis (cherchez \"icon pack\") et il apparaîtra ici.</string>
     <string name="could_not_open_gallery">Impossible d\'ouvrir la galerie</string>
     <string name="applying_photo">Application de la photo…</string>
     <string name="could_not_use_image">Impossible d\'utiliser cette image</string>

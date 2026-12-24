@@ -72,6 +72,17 @@
     <string name="style_none">Tidak ada</string>
     <string name="icon_only">hanya ikon</string>
     <string name="icon_pack">Paket ikon</string>
+    <string name="download">Unduh</string>
+    <string name="icon_pack_get_more">Paket ikon gratis untuk diunduh:</string>
+    <string name="icon_pack_download_size">Unduh · %1$s</string>
+    <string name="icon_pack_downloading">Mengunduh… %1$d%% · ketuk untuk membatalkan</string>
+    <string name="icon_pack_confirm_title">Unduh %1$s?</string>
+    <string name="icon_pack_confirm_message">%1$s akan diunduh dari halaman resmi proyek. Gunakan Wi-Fi jika bisa. Ikon disimpan di aplikasi ini dan bisa dihapus kapan saja.</string>
+    <string name="icon_pack_delete">Hapus %1$s</string>
+    <string name="icon_pack_downloaded">Sudah diunduh · %1$s</string>
+    <string name="icon_pack_failed_network">Gagal mengunduh. Periksa koneksi internet lalu coba lagi.</string>
+    <string name="icon_pack_failed_checksum">File yang diunduh tidak sesuai dan sudah dibuang.</string>
+    <string name="icon_pack_failed_storage">Ruang penyimpanan tidak cukup untuk menyimpan paket ikon.</string>
     <string name="app_names">Nama aplikasi</string>
     <string name="show">Tampilkan</string>
     <string name="with_name">dengan nama</string>
@@ -84,7 +95,6 @@
     <string name="could_not_set_lock_screen">Tidak dapat mengubah layar kunci</string>
     <string name="selected">dipilih</string>
     <string name="system_default">Default sistem</string>
-    <string name="no_icon_packs">Belum ada paket ikon yang terpasang. Pasang salah satunya dari toko aplikasi (cari \"icon pack\"), lalu akan muncul di sini.</string>
     <string name="could_not_open_gallery">Tidak dapat membuka galeri</string>
     <string name="applying_photo">Menerapkan foto…</string>
     <string name="could_not_use_image">Tidak dapat menggunakan gambar ini</string>

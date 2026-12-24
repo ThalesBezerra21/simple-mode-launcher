@@ -23,7 +23,8 @@ import kotlin.concurrent.thread
  */
 object IconPacks {
 
-    class Info(val pkg: String, val label: String, val icon: Drawable?)
+    /** [downloaded] = baixado pela tela de Aparência (não instalado; ver [IconPackDownloads]). */
+    class Info(val pkg: String, val label: String, val icon: Drawable?, val downloaded: Boolean = false)
 
     /** Intents usadas pelos pacotes de ícones para serem encontrados pelos launchers. */
     private val ACTIONS = listOf(
@@ -38,8 +39,8 @@ object IconPacks {
         "com.fede.launcher.THEME_ICONPACK",
     )
 
-    /** Pacotes de ícones instalados, em ordem alfabética. */
-    fun installed(ctx: Context): List<Info> {
+    /** Pacotes de ícones instalados e baixados, em ordem alfabética. */
+    fun available(ctx: Context): List<Info> {
         val pm = ctx.packageManager
         val found = LinkedHashMap<String, Info>()
         val intents = ACTIONS.map { Intent(it) } +
@@ -51,6 +52,14 @@ object IconPacks {
                 val app = ri.activityInfo.applicationInfo
                 found[pkg] = Info(pkg, app.loadLabel(pm).toString(), runCatching { app.loadIcon(pm) }.getOrNull())
             }
+        }
+        // Baixados: se o mesmo pacote também estiver instalado, vale o instalado.
+        for (d in IconPackDownloads.CATALOG) {
+            if (d.pkg in found) continue
+            val file = IconPackDownloads.file(ctx, d.pkg)
+            if (!file.isFile) continue
+            val app = IconPackDownloads.archiveInfo(ctx, file) ?: continue
+            found[d.pkg] = Info(d.pkg, d.name, runCatching { app.loadIcon(pm) }.getOrNull(), downloaded = true)
         }
         val collator = java.text.Collator.getInstance().apply { strength = java.text.Collator.PRIMARY }
         return found.values.sortedWith(compareBy(collator) { it.label })
@@ -93,7 +102,7 @@ object IconPacks {
             return
         }
         val stamp = stampOf(app, pkg)
-        if (stamp == null) { // desinstalado: volta para os ícones do sistema
+        if (stamp == null) { // desinstalado ou apagado: volta para os ícones do sistema
             if (pack != null) { pack = null; generation++; onChange() }
             return
         }
@@ -124,10 +133,11 @@ object IconPacks {
         }
     }
 
+    /** Muda quando o pacote é atualizado (instalado) ou baixado de novo; null = não existe. */
     private fun stampOf(ctx: Context, pkg: String): Long? = try {
         ctx.packageManager.getPackageInfo(pkg, 0).lastUpdateTime
     } catch (e: Exception) {
-        null
+        IconPackDownloads.file(ctx, pkg).takeIf { it.isFile }?.lastModified()
     }
 
     /** Ícone do pacote escolhido para o app, ou null (sem pacote, ainda carregando ou sem ícone). */
@@ -151,7 +161,11 @@ object IconPacks {
     }
 
     private fun load(ctx: Context, pkg: String, stamp: Long): Pack {
-        val res = ctx.packageManager.getResourcesForApplication(pkg)
+        val res = try {
+            ctx.packageManager.getResourcesForApplication(pkg)
+        } catch (e: android.content.pm.PackageManager.NameNotFoundException) {
+            IconPackDownloads.resources(ctx, pkg) ?: throw e
+        }
         val byComponent = HashMap<String, String>()
         val byPackage = HashMap<String, String>()
 

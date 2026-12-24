@@ -70,6 +70,17 @@
     <string name="style_none">Ninguno</string>
     <string name="icon_only">solo icono</string>
     <string name="icon_pack">Paquete de iconos</string>
+    <string name="download">Descargar</string>
+    <string name="icon_pack_get_more">Paquetes gratuitos para descargar:</string>
+    <string name="icon_pack_download_size">Descargar · %1$s</string>
+    <string name="icon_pack_downloading">Descargando… %1$d%% · toca para cancelar</string>
+    <string name="icon_pack_confirm_title">¿Descargar %1$s?</string>
+    <string name="icon_pack_confirm_message">Se descargarán %1$s de la página oficial del proyecto. Usa Wi-Fi si puedes. Los iconos se quedan en esta app y se pueden borrar cuando quieras.</string>
+    <string name="icon_pack_delete">Borrar %1$s</string>
+    <string name="icon_pack_downloaded">Descargado · %1$s</string>
+    <string name="icon_pack_failed_network">No se pudo descargar. Revisa la conexión a internet e inténtalo de nuevo.</string>
+    <string name="icon_pack_failed_checksum">El archivo descargado no era el esperado y se descartó.</string>
+    <string name="icon_pack_failed_storage">No hay espacio para guardar el paquete de iconos.</string>
     <string name="app_names">Nombres de las apps</string>
     <string name="show">Mostrar</string>
     <string name="with_name">con nombre</string>
@@ -82,7 +93,6 @@
     <string name="could_not_set_lock_screen">No se pudo cambiar la pantalla de bloqueo</string>
     <string name="selected">seleccionado</string>
     <string name="system_default">Predeterminado del sistema</string>
-    <string name="no_icon_packs">No hay paquetes de iconos instalados. Instala uno desde la tienda de apps (busca \"icon pack\") y aparecerá aquí.</string>
     <string name="could_not_open_gallery">No se pudo abrir la galería</string>
     <string name="applying_photo">Aplicando foto…</string>
     <string name="could_not_use_image">No se pudo usar esa imagen</string>

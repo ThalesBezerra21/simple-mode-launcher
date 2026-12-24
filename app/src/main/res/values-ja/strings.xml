@@ -72,6 +72,17 @@
     <string name="style_none">なし</string>
     <string name="icon_only">アイコンのみ</string>
     <string name="icon_pack">アイコンパック</string>
+    <string name="download">ダウンロード</string>
+    <string name="icon_pack_get_more">ダウンロードできる無料のアイコンパック:</string>
+    <string name="icon_pack_download_size">ダウンロード · %1$s</string>
+    <string name="icon_pack_downloading">ダウンロード中… %1$d%% · タップでキャンセル</string>
+    <string name="icon_pack_confirm_title">%1$s をダウンロードしますか？</string>
+    <string name="icon_pack_confirm_message">プロジェクトの公式ページから %1$s をダウンロードします。できれば Wi-Fi を使ってください。アイコンはこのアプリ内に保存され、いつでも削除できます。</string>
+    <string name="icon_pack_delete">%1$s を削除</string>
+    <string name="icon_pack_downloaded">ダウンロード済み · %1$s</string>
+    <string name="icon_pack_failed_network">ダウンロードできませんでした。インターネット接続を確認して、もう一度お試しください。</string>
+    <string name="icon_pack_failed_checksum">ダウンロードしたファイルが想定と一致しなかったため、破棄しました。</string>
+    <string name="icon_pack_failed_storage">アイコンパックを保存する空き容量がありません。</string>
     <string name="app_names">アプリ名</string>
     <string name="show">表示</string>
     <string name="with_name">名前あり</string>
@@ -84,7 +95,6 @@
     <string name="could_not_set_lock_screen">ロック画面を変更できませんでした</string>
     <string name="selected">選択中</string>
     <string name="system_default">システムのデフォルト</string>
-    <string name="no_icon_packs">アイコンパックがインストールされていません。アプリストアからインストールすると（\"icon pack\" で検索）、ここに表示されます。</string>
     <string name="could_not_open_gallery">ギャラリーを開けませんでした</string>
     <string name="applying_photo">写真を適用しています…</string>
     <string name="could_not_use_image">この画像は使用できません</string>

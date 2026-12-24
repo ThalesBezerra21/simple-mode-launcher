@@ -73,6 +73,17 @@
     <string name="style_none">Keiner</string>
     <string name="icon_only">nur Symbol</string>
     <string name="icon_pack">Symbolpaket</string>
+    <string name="download">Herunterladen</string>
+    <string name="icon_pack_get_more">Kostenlose Icon-Pakete zum Herunterladen:</string>
+    <string name="icon_pack_download_size">Herunterladen · %1$s</string>
+    <string name="icon_pack_downloading">Wird geladen… %1$d%% · zum Abbrechen tippen</string>
+    <string name="icon_pack_confirm_title">%1$s herunterladen?</string>
+    <string name="icon_pack_confirm_message">%1$s werden von der offiziellen Seite des Projekts geladen. Nutze nach Möglichkeit WLAN. Die Symbole bleiben in dieser App und können jederzeit gelöscht werden.</string>
+    <string name="icon_pack_delete">%1$s löschen</string>
+    <string name="icon_pack_downloaded">Heruntergeladen · %1$s</string>
+    <string name="icon_pack_failed_network">Download fehlgeschlagen. Prüfe die Internetverbindung und versuche es erneut.</string>
+    <string name="icon_pack_failed_checksum">Die heruntergeladene Datei entsprach nicht der erwarteten und wurde verworfen.</string>
+    <string name="icon_pack_failed_storage">Nicht genug Speicherplatz für das Icon-Paket.</string>
     <string name="app_names">App-Namen</string>
     <string name="show">Anzeigen</string>
     <string name="with_name">mit Name</string>
@@ -85,7 +96,6 @@
     <string name="could_not_set_lock_screen">Der Sperrbildschirm konnte nicht geändert werden</string>
     <string name="selected">ausgewählt</string>
     <string name="system_default">Systemstandard</string>
-    <string name="no_icon_packs">Keine Symbolpakete installiert. Installiere eines aus dem App-Store (suche nach \"icon pack\"), dann erscheint es hier.</string>
     <string name="could_not_open_gallery">Die Galerie konnte nicht geöffnet werden</string>
     <string name="applying_photo">Foto wird übernommen…</string>
     <string name="could_not_use_image">Dieses Bild kann nicht verwendet werden</string>

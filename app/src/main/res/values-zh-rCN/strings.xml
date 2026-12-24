@@ -72,6 +72,17 @@
     <string name="style_none">无</string>
     <string name="icon_only">仅图标</string>
     <string name="icon_pack">图标包</string>
+    <string name="download">下载</string>
+    <string name="icon_pack_get_more">可下载的免费图标包：</string>
+    <string name="icon_pack_download_size">下载 · %1$s</string>
+    <string name="icon_pack_downloading">正在下载… %1$d%% · 点按取消</string>
+    <string name="icon_pack_confirm_title">下载 %1$s？</string>
+    <string name="icon_pack_confirm_message">将从项目官方页面下载 %1$s。建议使用 Wi-Fi。图标保存在此应用中，可随时删除。</string>
+    <string name="icon_pack_delete">删除 %1$s</string>
+    <string name="icon_pack_downloaded">已下载 · %1$s</string>
+    <string name="icon_pack_failed_network">下载失败。请检查网络连接后重试。</string>
+    <string name="icon_pack_failed_checksum">下载的文件与预期不符，已丢弃。</string>
+    <string name="icon_pack_failed_storage">空间不足，无法保存图标包。</string>
     <string name="app_names">应用名称</string>
     <string name="show">显示</string>
     <string name="with_name">带名称</string>
@@ -84,7 +95,6 @@
     <string name="could_not_set_lock_screen">无法更改锁屏</string>
     <string name="selected">已选择</string>
     <string name="system_default">系统默认</string>
-    <string name="no_icon_packs">未安装图标包。请从应用商店安装一个（搜索“icon pack”），它就会显示在这里。</string>
     <string name="could_not_open_gallery">无法打开图库</string>
     <string name="applying_photo">正在应用照片…</string>
     <string name="could_not_use_image">无法使用此图片</string>

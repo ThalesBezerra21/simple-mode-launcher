@@ -73,6 +73,17 @@
     <string name="style_none">कोई नहीं</string>
     <string name="icon_only">सिर्फ़ आइकॉन</string>
     <string name="icon_pack">आइकॉन पैक</string>
+    <string name="download">डाउनलोड करें</string>
+    <string name="icon_pack_get_more">डाउनलोड के लिए मुफ़्त आइकन पैक:</string>
+    <string name="icon_pack_download_size">डाउनलोड करें · %1$s</string>
+    <string name="icon_pack_downloading">डाउनलोड हो रहा है… %1$d%% · रद्द करने के लिए टैप करें</string>
+    <string name="icon_pack_confirm_title">%1$s डाउनलोड करें?</string>
+    <string name="icon_pack_confirm_message">प्रोजेक्ट के आधिकारिक पेज से %1$s डाउनलोड होगा। हो सके तो वाई-फ़ाई इस्तेमाल करें। आइकन इसी ऐप में रहते हैं और कभी भी मिटाए जा सकते हैं।</string>
+    <string name="icon_pack_delete">%1$s मिटाएँ</string>
+    <string name="icon_pack_downloaded">डाउनलोड हो गया · %1$s</string>
+    <string name="icon_pack_failed_network">डाउनलोड नहीं हो सका। इंटरनेट कनेक्शन जाँचें और फिर से कोशिश करें।</string>
+    <string name="icon_pack_failed_checksum">डाउनलोड की गई फ़ाइल अपेक्षित फ़ाइल से मेल नहीं खाई, इसलिए हटा दी गई।</string>
+    <string name="icon_pack_failed_storage">आइकन पैक सहेजने के लिए जगह नहीं है।</string>
     <string name="app_names">ऐप के नाम</string>
     <string name="show">दिखाएं</string>
     <string name="with_name">नाम के साथ</string>
@@ -85,7 +96,6 @@
     <string name="could_not_set_lock_screen">लॉक स्क्रीन नहीं बदली जा सकी</string>
     <string name="selected">चुना गया</string>
     <string name="system_default">सिस्टम डिफ़ॉल्ट</string>
-    <string name="no_icon_packs">कोई आइकॉन पैक इंस्टॉल नहीं है। ऐप स्टोर से एक इंस्टॉल करें (\"icon pack\" खोजें), वह यहां दिखेगा।</string>
     <string name="could_not_open_gallery">गैलरी नहीं खोली जा सकी</string>
     <string name="applying_photo">फ़ोटो लगाई जा रही है…</string>
     <string name="could_not_use_image">यह इमेज इस्तेमाल नहीं की जा सकी</string>

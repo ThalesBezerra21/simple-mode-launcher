@@ -73,6 +73,17 @@
     <string name="style_none">None</string>
     <string name="icon_only">icon only</string>
     <string name="icon_pack">Icon pack</string>
+    <string name="download">Download</string>
+    <string name="icon_pack_get_more">Free icon packs to download:</string>
+    <string name="icon_pack_download_size">Download · %1$s</string>
+    <string name="icon_pack_downloading">Downloading… %1$d%% · tap to cancel</string>
+    <string name="icon_pack_confirm_title">Download %1$s?</string>
+    <string name="icon_pack_confirm_message">%1$s will be downloaded from the project\'s official page. Use Wi-Fi if you can. The icons stay in this app and can be deleted at any time.</string>
+    <string name="icon_pack_delete">Delete %1$s</string>
+    <string name="icon_pack_downloaded">Downloaded · %1$s</string>
+    <string name="icon_pack_failed_network">Download failed. Check the internet connection and try again.</string>
+    <string name="icon_pack_failed_checksum">The downloaded file didn\'t match the expected one and was discarded.</string>
+    <string name="icon_pack_failed_storage">Not enough space to save the icon pack.</string>
     <string name="app_names">App names</string>
     <string name="show">Show</string>
     <string name="with_name">with name</string>
@@ -85,7 +96,6 @@
     <string name="could_not_set_lock_screen">Couldn\'t change the lock screen</string>
     <string name="selected">selected</string>
     <string name="system_default">System default</string>
-    <string name="no_icon_packs">No icon packs installed. Install one from the app store (search for \"icon pack\") and it will show up here.</string>
     <string name="could_not_open_gallery">Couldn\'t open the gallery</string>
     <string name="applying_photo">Applying photo…</string>
     <string name="could_not_use_image">Couldn\'t use that image</string>
