@@ -1,0 +1,53 @@
+# Roda em todo PR (para develop ou main) e em todo push na develop.
+# Compila debug e release (com o Lint fatal e a checagem de textos fixos) e confere a versão.
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      # Na main só entram PRs vindos da develop (release) ou de hotfix/* (emergência).
+      - name: Origem do PR para a main
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [[ "$HEAD_REF" != "develop" && "$HEAD_REF" != hotfix/* ]]; then
+            echo "::error::PRs para a main só podem vir da develop ou de hotfix/* (este vem de $HEAD_REF). Abra o PR para a develop."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - name: Versão
+        run: echo "Versão $(.github/scripts/version.sh)"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        run: ./gradlew --no-daemon assembleDebug assembleRelease
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-debug
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14
