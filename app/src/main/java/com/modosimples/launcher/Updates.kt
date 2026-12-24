@@ -20,8 +20,8 @@ import kotlin.concurrent.thread
 /**
  * Atualizações pelas releases do GitHub: confere a última versão publicada, baixa o APK
  * assinado e instala com o PackageInstaller. Como Device Owner (bloqueio total) a instalação
- * é silenciosa; senão o Android pede confirmação. O resumo mostrado na tela de nova versão
- * vem das notas da release (seção "Resumo no app" do PR; veja .github/scripts/release_notes.py).
+ * é silenciosa; senão o Android pede confirmação. O resumo mostrado na tela de nova versão é
+ * o anexo in-app-summary.json da release, gerado de release-notes/X.Y.Z.md (veja CONTRIBUTING.md).
  */
 object Updates {
 
@@ -29,14 +29,14 @@ object Updates {
     private const val LATEST = "https://api.github.com/repos/$REPO/releases/latest"
     /** Verificação automática no máximo a cada 6 horas (a API do GitHub aceita 60 por hora). */
     private const val CHECK_EVERY_MS = 6 * 60 * 60 * 1000L
-    private const val APP_START = "<!-- app-summary:start -->"
-    private const val APP_END = "<!-- app-summary:end -->"
+    /** Anexo da release com o resumo de cada língua: {"en": "...", "pt": "...", ...}. */
+    private const val SUMMARY_ASSET = "in-app-summary.json"
     private const val ACTION_INSTALL_STATUS = "com.modosimples.launcher.INSTALL_STATUS"
 
     /** Versão publicada mais nova que a instalada. */
     class Release(
         val version: String,
-        /** Bloco "Resumo no app" da release, com os ### por língua (pode estar vazio). */
+        /** Conteúdo do in-app-summary.json da release (vazio se não houver). */
         val summary: String,
         val apkUrl: String,
         val apkBytes: Long,
@@ -141,6 +141,8 @@ object Updates {
         val assets = json.optJSONArray("assets")
         val asset = (0 until (assets?.length() ?: 0)).map { assets!!.getJSONObject(it) }
             .firstOrNull { it.optString("name") == apkName }
+        val summaryAsset = (0 until (assets?.length() ?: 0)).map { assets!!.getJSONObject(it) }
+            .firstOrNull { it.optString("name") == SUMMARY_ASSET }
         val edit = sp(ctx).edit().putLong(K_LAST_CHECK, System.currentTimeMillis())
         if (asset == null || !isNewer(version, installedVersion(ctx))) {
             edit.remove(K_VERSION).apply()
@@ -149,7 +151,7 @@ object Updates {
         }
         val digest = asset.optString("digest").takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:")
         edit.putString(K_VERSION, version)
-            .putString(K_SUMMARY, appSummary(json.optString("body")))
+            .putString(K_SUMMARY, summaryAsset?.let { fetchSummary(it.getString("browser_download_url")) } ?: "")
             .putString(K_URL, asset.getString("browser_download_url"))
             .putLong(K_BYTES, asset.optLong("size"))
             .putString(K_SHA, digest)
@@ -157,30 +159,62 @@ object Updates {
         return CheckResult.NEW
     }
 
-    /** O bloco do resumo para o app dentro das notas da release (sem o título "## Resumo"). */
-    private fun appSummary(body: String): String {
-        val start = body.indexOf(APP_START)
-        val end = body.indexOf(APP_END)
-        if (start < 0 || end < start) return ""
-        return body.substring(start + APP_START.length, end).replace("\r\n", "\n")
-            .lines().dropWhile { it.isBlank() || it.startsWith("## ") }.joinToString("\n").trim()
+    /** Baixa o in-app-summary.json (pequeno); sem ele a tela mostra "sem resumo". */
+    private fun fetchSummary(url: String): String = try {
+        val conn = open(url)
+        if (conn == null) "" else try {
+            if (conn.contentLengthLong > 256 * 1024) throw java.io.IOException("resumo grande demais")
+            val text = conn.inputStream.bufferedReader().use { it.readText() }
+            JSONObject(text) // só guarda se for um JSON válido
+            text
+        } finally {
+            conn.disconnect()
+        }
+    } catch (_: Exception) {
+        ""
     }
 
     /**
-     * Texto do resumo na língua do aparelho: o bloco "### xx" da língua, senão o de inglês,
-     * senão o primeiro. Itens de lista viram "•" e marcações simples do Markdown somem.
+     * Abre [url] seguindo os redirecionamentos do GitHub (no máximo alguns, só em https).
+     * Devolve a conexão com resposta 200, ou null.
      */
-    fun summaryFor(summary: String, locale: Locale = Locale.getDefault()): String {
-        val blocks = LinkedHashMap<String?, StringBuilder>()
-        var lang: String? = null
-        for (line in summary.lines()) {
-            val m = Regex("""^###\s+(.+?)\s*#*\s*$""").find(line)
-            if (m != null) { lang = m.groupValues[1].lowercase(); blocks[lang] = StringBuilder(); continue }
-            blocks.getOrPut(lang) { StringBuilder() }.append(line).append('\n')
+    private fun open(url: String): HttpURLConnection? {
+        var conn = URL(url).openConnection() as HttpURLConnection
+        var hops = 0
+        while (true) {
+            conn.connectTimeout = 15_000
+            conn.readTimeout = 30_000
+            conn.instanceFollowRedirects = false
+            conn.setRequestProperty("User-Agent", "SimpleModeLauncher")
+            val code = conn.responseCode
+            if (code in 300..399 && hops < 5) {
+                val location = conn.getHeaderField("Location")
+                conn.disconnect()
+                val next = URL(conn.url, location ?: return null)
+                if (next.protocol != "https") return null
+                conn = next.openConnection() as HttpURLConnection
+                hops++
+                continue
+            }
+            if (code != 200) { conn.disconnect(); return null }
+            return conn
         }
-        val texts = blocks.mapValues { it.value.toString().trim() }.filterValues { it.isNotEmpty() }
-        val tag = locale.toLanguageTag().lowercase()
-        val text = texts[tag] ?: texts[locale.language] ?: texts["en"] ?: texts.values.firstOrNull() ?: return ""
+    }
+
+    /**
+     * Resumo na língua do aparelho, a partir do JSON {"en": "...", "pt": "...", "zh-CN": "..."}:
+     * a língua com o país, senão só a língua, senão inglês. Itens de lista viram "•" e
+     * marcações simples do Markdown somem.
+     */
+    fun summaryFor(summaryJson: String, locale: Locale = Locale.getDefault()): String {
+        val json = try { JSONObject(summaryJson) } catch (_: Exception) { return "" }
+        val texts = json.keys().asSequence().associate { it.lowercase() to json.optString(it).trim() }
+            .filterValues { it.isNotEmpty() }
+        // O Android ainda chama o indonésio de "in" em alguns lugares; as notas usam "id".
+        val lang = locale.language.lowercase().let { if (it == "in") "id" else it }
+        val country = locale.country.lowercase()
+        val text = (if (country.isNotEmpty()) texts["$lang-$country"] else null)
+            ?: texts[lang] ?: texts["en"] ?: texts.values.firstOrNull() ?: return ""
         // Como no Markdown, uma linha que continua a anterior (não é item novo nem linha vazia) é a mesma frase.
         val merged = mutableListOf<String>()
         for (raw in text.lines()) {
@@ -233,26 +267,7 @@ object Updates {
         val part = File(dir, "update.part")
         val digest = MessageDigest.getInstance("SHA-256")
         try {
-            var conn = URL(release.apkUrl).openConnection() as HttpURLConnection
-            // O GitHub redireciona para outro domínio; segue no máximo alguns saltos, só em https.
-            var hops = 0
-            while (true) {
-                conn.connectTimeout = 15_000
-                conn.readTimeout = 30_000
-                conn.instanceFollowRedirects = false
-                conn.setRequestProperty("User-Agent", "SimpleModeLauncher")
-                val code = conn.responseCode
-                if (code in 300..399 && hops < 5) {
-                    val next = URL(conn.url, conn.getHeaderField("Location") ?: return Failure.NETWORK)
-                    conn.disconnect()
-                    if (next.protocol != "https") return Failure.NETWORK
-                    conn = next.openConnection() as HttpURLConnection
-                    hops++
-                    continue
-                }
-                if (code != 200) { conn.disconnect(); return Failure.NETWORK }
-                break
-            }
+            val conn = open(release.apkUrl) ?: return Failure.NETWORK
             var done = 0L
             var lastPost = 0L
             conn.inputStream.use { input ->
