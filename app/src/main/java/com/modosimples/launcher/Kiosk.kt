@@ -52,8 +52,15 @@ object Kiosk {
         // Discador padrão: necessário para que chamadas recebidas apareçam.
         ctx.getSystemService(TelecomManager::class.java)?.defaultDialerPackage?.let { packages += it }
         packages += extraPackages
+        // A tela inicial chama isto a cada volta ao início: só fala com o sistema se mudou.
+        if (packages == appliedPackages) return
         dpm(ctx).setLockTaskPackages(AdminReceiver.component(ctx), packages.toTypedArray())
+        appliedPackages = packages
     }
+
+    /** Últimos valores passados ao sistema neste processo (evita chamadas repetidas e caras). */
+    private var appliedPackages: Set<String>? = null
+    private var configured = false
 
     /**
      * Libera, enquanto o bloqueio total estiver ativo, o app do sistema que atende [intent]
@@ -81,7 +88,8 @@ object Kiosk {
         val admin = AdminReceiver.component(a)
         applyPackages(a, prefs)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        // Recursos e launcher padrão: uma vez por processo (uma atualização do app reinicia o processo).
+        if (!configured && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             dpm.setLockTaskFeatures(
                 admin,
                 DevicePolicyManager.LOCK_TASK_FEATURE_HOME or
@@ -91,7 +99,8 @@ object Kiosk {
             )
         }
 
-        pinAsHome(a)
+        if (!configured) pinAsHome(a)
+        configured = true
 
         val am = a.getSystemService(ActivityManager::class.java)
         if (am.lockTaskModeState == ActivityManager.LOCK_TASK_MODE_NONE) {
@@ -117,6 +126,8 @@ object Kiosk {
         val admin = AdminReceiver.component(ctx)
         dpm.clearPackagePersistentPreferredActivities(admin, ctx.packageName)
         dpm.setLockTaskPackages(admin, emptyArray())
+        appliedPackages = null
+        configured = false
         @Suppress("DEPRECATION")
         dpm.clearDeviceOwnerApp(ctx.packageName)
     }

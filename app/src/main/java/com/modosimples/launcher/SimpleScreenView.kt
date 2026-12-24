@@ -35,7 +35,8 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
     private val scrim = View(ctx)
     private val pager = Pager(ctx)
     private val dots = LinearLayout(ctx).apply { gravity = Gravity.CENTER }
-    private val icons = HashMap<String, Drawable>()
+    /** Ícone de cada app, junto com a entrada de onde veio (app atualizado = entrada nova = ícone novo). */
+    private val icons = HashMap<String, Pair<AppEntry, Drawable>>()
     private var iconGeneration = IconPacks.generation
     val actionButton = ImageView(ctx)
     val settingsButton = ImageView(ctx)
@@ -135,9 +136,23 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
     /** Na prévia, nada é clicável. */
     override fun onInterceptTouchEvent(ev: MotionEvent) = !interactive || super.onInterceptTouchEvent(ev)
 
+    private var wallpaperKey: String? = null
+    private var fontId: String? = null
+
+    /** Aplica fundo e fonte; não faz nada se nada mudou (é chamado a cada volta ao início). */
     fun applyWallpaper(prefs: Prefs) {
-        Look.applyWallpaper(context, prefs, wallpaper, scrim)
-        applyFont(prefs.labelFont)
+        val key = Look.wallpaperKey(context, prefs)
+        if (key != wallpaperKey) {
+            Look.applyWallpaper(context, prefs, wallpaper, scrim)
+            wallpaperKey = key
+        }
+        val font = prefs.labelFont
+        if (font != fontId) {
+            applyFont(font)
+            fontId = font
+            labelTypeface = null
+            request?.let { buildPages() } // os nomes dos apps também usam a fonte
+        }
     }
 
     /** Relógio, data e textos da tela com a fonte escolhida para os nomes dos apps. */
@@ -152,15 +167,27 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
     private class Request(
         val apps: List<AppEntry>, val size: Int, val style: Int, val showLabels: Boolean,
         val onClick: (AppEntry) -> Unit, val onLongClick: ((AppEntry) -> Unit)?,
-    )
+    ) {
+        /** Mesmo conteúdo na tela (os cliques são lidos do pedido atual, então não contam). */
+        fun sameLook(o: Request) = apps == o.apps && size == o.size && style == o.style &&
+            showLabels == o.showLabels && (onLongClick == null) == (o.onLongClick == null)
+    }
     private var request: Request? = null
+    /** Geração do pacote de ícones usada na última montagem. */
+    private var builtGeneration = -1
+    /** Fonte dos nomes dos apps, criada uma vez por montagem (não uma por bloco). */
+    private var labelTypeface: Typeface? = null
 
     /** Mostra os apps; as páginas são montadas conforme o espaço disponível na tela. */
     fun showApps(
         apps: List<AppEntry>, size: Int, style: Int, showLabels: Boolean = true,
         onLongClick: ((AppEntry) -> Unit)? = null, onClick: (AppEntry) -> Unit,
     ) {
-        request = Request(apps, size, style, showLabels, onClick, onLongClick)
+        val next = Request(apps, size, style, showLabels, onClick, onLongClick)
+        val old = request
+        request = next
+        // Voltar ao início sem nada mudado não remonta a grade (é o caso mais comum).
+        if (old != null && old.sameLook(next) && builtGeneration == IconPacks.generation && pager.pageCount > 0) return
         buildPages()
     }
 
@@ -179,6 +206,7 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
         val w = pager.width
         val h = pager.height
         if (w == 0 || h == 0) return // ainda sem tamanho: onResize chama de novo
+        builtGeneration = IconPacks.generation
 
         val keep = pager.currentPage
         pager.removeAllViews()
@@ -213,13 +241,16 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
         if (iconGeneration != IconPacks.generation) { icons.clear(); iconGeneration = IconPacks.generation }
         val cols = Look.columns(req.size)
         val gap = if (req.size == Look.SIZE_MINI) 0 else context.dp(if (req.size == Look.SIZE_SMALL) 6 else 8)
+        val font = labelTypeface ?: Look.labelTypeface(context).also { labelTypeface = it }
         return req.apps.chunked(cols).map { rowApps ->
             val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
             for (app in rowApps) {
-                val icon = icons.getOrPut(app.key) { app.icon(context) }
-                val tile = Look.tile(context, app, icon, req.size, req.style, req.showLabels)
-                tile.setOnClickListener { req.onClick(app) }
-                req.onLongClick?.let { cb -> tile.setOnLongClickListener { cb(app); true } }
+                val icon = icons[app.key]?.takeIf { it.first === app }?.second
+                    ?: app.icon(context).also { icons[app.key] = app to it }
+                val tile = Look.tile(context, app, icon, req.size, req.style, req.showLabels, font)
+                // Lê o pedido atual: a grade pode ser reaproveitada com callbacks novos.
+                tile.setOnClickListener { request?.onClick?.invoke(app) }
+                if (req.onLongClick != null) tile.setOnLongClickListener { request?.onLongClick?.invoke(app); true }
                 row.addView(tile, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
                     setMargins(gap, gap, gap, gap)
                 })

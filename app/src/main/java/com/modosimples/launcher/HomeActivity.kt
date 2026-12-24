@@ -133,7 +133,13 @@ class HomeActivity : Activity() {
             setOnLongClickListener(null)
             setOnClickListener { startActivity(Intent(this@HomeActivity, AdminActivity::class.java)) }
         }
-        allApps = Apps.launchable(this)
+        val apps = Apps.launchable(this)
+        if (apps !== allApps) {
+            allApps = apps
+            // Texto de busca de cada app preparado uma vez, e não a cada letra digitada.
+            val work = getString(R.string.work)
+            searchKeys = apps.map { Apps.normalize(if (it.isWork) it.label + " " + work else it.label) }
+        }
         screen.searchBox.visibility = View.VISIBLE
         showFiltered()
     }
@@ -141,6 +147,7 @@ class HomeActivity : Activity() {
     // ---------- Pesquisa (lista de todos os apps) ----------
 
     private var allApps: List<AppEntry> = emptyList()
+    private var searchKeys: List<String> = emptyList()
     private var filtered: List<AppEntry> = emptyList()
 
     private fun setupSearch() {
@@ -162,7 +169,7 @@ class HomeActivity : Activity() {
     private fun showFiltered() {
         val q = Apps.normalize(screen.searchBox.text.toString().trim())
         filtered = if (q.isEmpty()) allApps
-        else allApps.filter { Apps.normalize(it.label + if (it.isWork) " " + getString(R.string.work) else "").contains(q) }
+        else allApps.filterIndexed { i, _ -> searchKeys[i].contains(q) }
         screen.emptyText.text = getString(R.string.no_app_found)
         screen.emptyText.visibility = if (filtered.isEmpty() && q.isNotEmpty()) View.VISIBLE else View.GONE
         screen.showApps(filtered, Look.SIZE_MINI, prefs.tileStyle, onLongClick = { showAppMenu(it) }) {

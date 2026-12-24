@@ -156,6 +156,12 @@ object Look {
         false
     }
 
+    /** Identifica o fundo atual: muda quando a escolha ou a foto salva mudam. */
+    fun wallpaperKey(ctx: Context, prefs: Prefs): String {
+        val choice = prefs.wallpaper
+        return if (choice == "image") choice + "|" + wallpaperFile(ctx).lastModified() else choice
+    }
+
     /** Aplica o fundo escolhido a um ImageView e ajusta a película escura por cima. */
     fun applyWallpaper(ctx: Context, prefs: Prefs, image: ImageView, scrim: View) {
         val bmp = if (prefs.wallpaper == "image") wallpaperBitmap(ctx) else null
@@ -306,8 +312,16 @@ object Look {
         return RippleDrawable(ColorStateList.valueOf(Color.argb(70, 255, 255, 255)), shape, null)
     }
 
-    /** Cria o bloco de um app no tamanho e estilo escolhidos. */
-    fun tile(ctx: Context, app: AppEntry, icon: Drawable, size: Int, style: Int, showLabel: Boolean = true): View {
+    /** Fonte escolhida para os nomes dos apps (null = a do sistema). Leia uma vez por grade. */
+    fun labelTypeface(ctx: Context): Typeface? = Fonts.typeface(ctx, Prefs(ctx).labelFont)
+
+    private val defaultBold: Typeface by lazy { Typeface.create("sans-serif-medium", Typeface.BOLD) }
+
+    /** Cria o bloco de um app no tamanho e estilo escolhidos. [font] vem de [labelTypeface]. */
+    fun tile(
+        ctx: Context, app: AppEntry, icon: Drawable, size: Int, style: Int, showLabel: Boolean = true,
+        font: Typeface? = labelTypeface(ctx),
+    ): View {
         val horizontal = size == SIZE_LARGE && showLabel
         val layout = LinearLayout(ctx).apply {
             orientation = if (horizontal) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
@@ -349,8 +363,8 @@ object Look {
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, textSp)
             val style = if (size == SIZE_MINI) Typeface.NORMAL else Typeface.BOLD
-            typeface = Fonts.typeface(ctx, Prefs(ctx).labelFont, style)
-                ?: if (size == SIZE_MINI) Typeface.DEFAULT else Typeface.create("sans-serif-medium", Typeface.BOLD)
+            typeface = font?.let { Typeface.create(it, style) }
+                ?: if (size == SIZE_MINI) Typeface.DEFAULT else defaultBold
             maxLines = 2
             ellipsize = android.text.TextUtils.TruncateAt.END
             setShadowLayer(ctx.dp(3).toFloat(), 0f, ctx.dp(1).toFloat(), Color.argb(120, 0, 0, 0))

@@ -43,7 +43,7 @@ object Apps {
     /** Texto sem acentos e em minúsculas, para a busca ("camera" encontra "Câmera"). */
     fun normalize(s: String): String =
         java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)
-            .replace(Regex("\\p{Mn}+"), "")
+            .replace(MARKS, "")
             .lowercase(java.util.Locale.getDefault())
 
     /** Pacote de uma chave salva ("pacote" ou "pacote@serial"). */
@@ -52,8 +52,70 @@ object Apps {
     /** true se a chave é de um app do perfil pessoal. */
     fun isPersonalKey(key: String) = '@' !in key
 
-    /** Todos os apps com ícone na gaveta, de todos os perfis, exceto este. */
+    /** Texto sem acentos reaproveitado: compilar a regex a cada letra digitada pesa. */
+    private val MARKS = Regex("\\p{Mn}+")
+
+    // ---------- Cache da lista de apps ----------
+    // Ler os apps de todos os perfis é caro (chamadas ao sistema + ordenação), e a tela
+    // inicial faz isso a cada volta ao início. A lista fica guardada e só é refeita quando
+    // o sistema avisa que algum app mudou (instalado, removido, atualizado...) ou o idioma mudou.
+
+    private val lock = Any()
+    @Volatile private var cached: List<AppEntry>? = null
+    @Volatile private var cachedLocale: java.util.Locale? = null
+    @Volatile private var version = 0
+    private var watching = false
+
+    /** Esquece a lista guardada; a próxima leitura busca de novo no sistema. */
+    fun invalidate() {
+        synchronized(lock) { cached = null; version++ }
+    }
+
+    private fun watch(ctx: Context) {
+        if (watching) return
+        watching = true
+        val app = ctx.applicationContext
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        app.getSystemService(LauncherApps::class.java).registerCallback(object : LauncherApps.Callback() {
+            override fun onPackageRemoved(packageName: String, user: UserHandle) = invalidate()
+            override fun onPackageAdded(packageName: String, user: UserHandle) = invalidate()
+            override fun onPackageChanged(packageName: String, user: UserHandle) = invalidate()
+            override fun onPackagesAvailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) = invalidate()
+            override fun onPackagesUnavailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) = invalidate()
+        }, main)
+        // Perfil de trabalho criado/removido/pausado: a lista de perfis muda.
+        val filter = android.content.IntentFilter().apply {
+            addAction(Intent.ACTION_MANAGED_PROFILE_ADDED)
+            addAction(Intent.ACTION_MANAGED_PROFILE_REMOVED)
+            addAction(Intent.ACTION_MANAGED_PROFILE_AVAILABLE)
+            addAction(Intent.ACTION_MANAGED_PROFILE_UNAVAILABLE)
+        }
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) = invalidate()
+        }
+        // Avisos do sistema chegam mesmo com NOT_EXPORTED (que o Android 14+ exige informar).
+        if (android.os.Build.VERSION.SDK_INT >= 33) app.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        else app.registerReceiver(receiver, filter)
+    }
+
+    /** Todos os apps com ícone na gaveta, de todos os perfis, exceto este (lista guardada). */
     fun launchable(ctx: Context): List<AppEntry> {
+        val locale = java.util.Locale.getDefault()
+        cached?.takeIf { cachedLocale == locale }?.let { return it }
+        val v: Int
+        synchronized(lock) {
+            if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) watch(ctx)
+            v = version
+        }
+        val list = loadLaunchable(ctx)
+        synchronized(lock) {
+            // Só guarda se nada mudou enquanto lia (senão a lista já estaria velha).
+            if (version == v) { cached = list; cachedLocale = locale }
+        }
+        return list
+    }
+
+    private fun loadLaunchable(ctx: Context): List<AppEntry> {
         val la = ctx.getSystemService(LauncherApps::class.java)
         val um = ctx.getSystemService(UserManager::class.java)
         val me = Process.myUserHandle()
