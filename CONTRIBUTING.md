@@ -9,6 +9,10 @@
 
 CI rejects a PR into `main` from any other branch. Nobody pushes directly to `main` or `develop`.
 
+When a PR is merged, GitHub deletes its source branch automatically (`feature/*`, `hotfix/*`, …).
+`main` and `develop` are protected and are never deleted, including when `develop` is the source of
+a release PR. Locally, `git fetch --prune` removes the deleted branches from `origin/*`.
+
 ### Regular work
 
 1. Branch off `develop`: `git switch develop && git pull && git switch -c feature/my-change`.
@@ -132,3 +136,6 @@ GitHub Actions to create and approve pull requests*. This lets the release workf
 request before merging, and require the **Build** status check to pass.
 
 **4. Default branch**: `develop`, so new PRs target it by default.
+
+**5. Delete merged branches**: Settings → General → Pull Requests → enable *Automatically delete
+head branches*.
