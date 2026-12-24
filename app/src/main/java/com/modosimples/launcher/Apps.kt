@@ -237,7 +237,12 @@ object Apps {
         }
         if (user !in la.profiles) return null
         val info = try { la.getActivityList(pkg, user).firstOrNull() } catch (_: Exception) { null } ?: return null
-        return AppEntry(pkg = pkg, label = info.label.toString(), user = user, key = key, isWork = !personal, info = info)
+        // O nome pede os recursos do app (lento); o salvo em disco vale enquanto o APK for o mesmo.
+        val component = info.componentName.flattenToString()
+        val stamp = AppCache.stampOf(info.applicationInfo.sourceDir)
+        val label = AppCache.label(ctx, key, component, stamp)
+            ?: info.label.toString().also { AppCache.saveLabel(ctx, key, component, stamp, it) }
+        return AppEntry(pkg = pkg, label = label, user = user, key = key, isWork = !personal, info = info)
     }
 
     fun launch(ctx: Context, app: AppEntry) {

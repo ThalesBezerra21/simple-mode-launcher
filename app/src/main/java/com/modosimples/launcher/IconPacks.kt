@@ -145,6 +145,23 @@ object IconPacks {
         }
     }
 
+    /**
+     * Identifica os ícones que [app.icon] produz agora: "sys" (do sistema) ou o pacote carregado
+     * e a versão dele. Usado para salvar ícones em disco ([AppCache]) sem misturar pacotes.
+     */
+    fun loadedVariant(): String = pack?.let { "pack-${it.pkg}-${it.stamp}" } ?: "sys"
+
+    /**
+     * Os ícones que a tela vai mostrar quando o pacote escolhido [pkg] estiver carregado: com o
+     * ícone salvo dessa variante, a tela já abre certa, sem esperar o pacote ser lido.
+     */
+    fun wantedVariant(ctx: Context, pkg: String?): String {
+        if (pkg == null) return "sys"
+        if (failed?.first == pkg) return "sys" // pacote que não deu para ler: ficam os do sistema
+        val stamp = stampOf(ctx.applicationContext, pkg) ?: return "sys"
+        return "pack-$pkg-$stamp"
+    }
+
     /** Muda quando o pacote é atualizado (instalado) ou baixado de novo; null = não existe. */
     private fun stampOf(ctx: Context, pkg: String): Long? = try {
         ctx.packageManager.getPackageInfo(pkg, 0).lastUpdateTime
