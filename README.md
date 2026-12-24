@@ -45,7 +45,8 @@ Install with `adb install -r modo-simples-<version>.apk`, or copy it to the phon
 to switch from one to the other, uninstall the previous one first.
 
 Versions follow `MAJOR.MINOR.PATCH`; the Android `versionCode` is `MAJOR×10000 + MINOR×100 + PATCH`
-(1.0.0 → 10000), and each release is tagged `vMAJOR.MINOR.PATCH`.
+(1.0.0 → 10000), and each release is tagged `vMAJOR.MINOR.PATCH`. Releases are built and published
+automatically when changes are merged into `main`; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Build and install
 

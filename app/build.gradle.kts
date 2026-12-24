@@ -17,9 +17,24 @@ android {
         versionName = "1.0.0"
     }
 
+    // Assinatura de release: só quando as variáveis SIGNING_* existem (no CI vêm dos secrets
+    // do GitHub; veja CONTRIBUTING.md). Sem elas, assembleRelease gera um APK não assinado.
+    val storeFilePath = System.getenv("SIGNING_STORE_FILE")
+    if (!storeFilePath.isNullOrBlank()) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(storeFilePath)
+                storePassword = System.getenv("SIGNING_STORE_PASSWORD")
+                keyAlias = System.getenv("SIGNING_KEY_ALIAS")
+                keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
 

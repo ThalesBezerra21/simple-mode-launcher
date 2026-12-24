@@ -1,0 +1,115 @@
+# Todo push na main (merge de release ou de hotfix) vira uma release do GitHub:
+# tag vX.Y.Z a partir do versionName, APK de release assinado e APK de debug anexados.
+# Depois abre um PR main → develop para a develop receber o que entrou direto na main.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Versão e tag
+        id: version
+        run: |
+          version=$(.github/scripts/version.sh)
+          tag="v$version"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "::error::A tag $tag já existe. Aumente versionName e versionCode em app/build.gradle.kts antes de mergear na main."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Chave de assinatura
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          for v in KEYSTORE_BASE64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!v}" ]]; then
+              echo "::error::Falta o secret SIGNING_$v (veja CONTRIBUTING.md)."
+              exit 1
+            fi
+          done
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          {
+            echo "SIGNING_STORE_FILE=$RUNNER_TEMP/release.jks"
+            echo "SIGNING_STORE_PASSWORD=$STORE_PASSWORD"
+            echo "SIGNING_KEY_ALIAS=$KEY_ALIAS"
+            echo "SIGNING_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        run: ./gradlew --no-daemon assembleRelease assembleDebug
+
+      - name: Conferir assinatura e renomear APKs
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          release=app/build/outputs/apk/release/app-release.apk
+          "$apksigner" verify --print-certs "$release" | grep -i "SHA-256"
+          mkdir -p dist
+          cp "$release" "dist/modo-simples-$VERSION.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/modo-simples-$VERSION-debug.apk"
+          ls -l dist
+
+      - name: Criar release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "$TAG" dist/*.apk \
+            --target "$GITHUB_SHA" \
+            --title "Simple Mode $VERSION" \
+            --generate-notes
+
+      - name: Remover a chave
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+
+      # Hotfix entra direto na main: a develop precisa receber o mesmo commit.
+      - name: PR main → develop
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          git fetch origin develop
+          if [[ -z "$(git rev-list origin/develop..origin/main)" ]]; then
+            echo "A develop já contém a main."
+            exit 0
+          fi
+          if [[ -n "$(gh pr list --base develop --head main --state open --json number -q '.[].number')" ]]; then
+            echo "Já existe um PR main → develop aberto."
+            exit 0
+          fi
+          gh pr create --base develop --head main \
+            --title "Trazer $TAG da main para a develop" \
+            --body "Aberto pelo workflow de release depois de $TAG. Mergeie com **merge commit** (não squash) para a develop ficar com o histórico da main." \
+          || echo "::warning::Não deu para abrir o PR main → develop (ative 'Allow GitHub Actions to create and approve pull requests' em Settings → Actions → General, ou abra o PR à mão)."
