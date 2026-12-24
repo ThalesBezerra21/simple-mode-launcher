@@ -37,6 +37,7 @@ CI rejects a PR into `main` from any other branch. Nobody pushes directly to `ma
 4. The release workflow opens a **`main` → `develop` PR** so the fix also lands in `develop`. Merge
    it with a merge commit. If the PR can't be opened automatically (see [Setup](#one-time-setup)),
    open it yourself. Don't skip this step, or the next release from `develop` will undo the fix.
+   (After a normal release from `develop` there's nothing to bring back, so no PR is opened.)
 
 ## Versions
 
@@ -60,7 +61,7 @@ in CI, and you can run it locally too:
 
 ## Checks
 
-The [CI workflow](.github/workflows/ci.yml) runs on every PR and on every push to `develop`:
+The [CI workflow](.github/workflows/ci.yml) runs on every PR and on every push to `develop` and `main`:
 
 - `./gradlew assembleDebug assembleRelease`, which also runs the fatal Lint rules (missing
   translations, hard-coded UI text, performance issues) and the `checkHardcodedUiText` task;
