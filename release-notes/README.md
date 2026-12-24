@@ -1,45 +1,85 @@
-# Notas da versão
+# Release notes
 
-Um arquivo por versão: `X.Y.Z.md`, com o mesmo número do `versionName` em
-`app/build.gradle.kts`. Quem aumenta a versão cria o arquivo no mesmo commit; o build
-(`./gradlew assembleDebug`, task `checkReleaseNotes`) falha se o arquivo da versão atual não
-existir ou estiver fora do formato. Veja a seção *Release notes* do [CONTRIBUTING](../CONTRIBUTING.md).
+One file per version: `X.Y.Z.md`, named after `versionName` in `app/build.gradle.kts`. Whoever
+bumps the version writes the file in the same PR. The build (`./gradlew assembleDebug`, task
+`checkReleaseNotes`) fails if the file for the current version is missing or doesn't follow the
+format. See *Release notes* in [CONTRIBUTING](../CONTRIBUTING.md).
 
-Copie este modelo:
+Copy this template:
 
 ```markdown
-## O que mudou
+## What's new
 
-<!-- Explicação didática para quem não acompanhou o desenvolvimento: o que mudou, por que,
-     e o que a pessoa vai notar ao usar ("antes… agora…"). Apague as subseções que não usar. -->
+<!-- In English. Didactic explanation for someone who didn't follow development: what changed,
+     why, and what people will notice ("before… now…"). Delete the subsections you don't use.
+     This is the text of the GitHub release. -->
 
-### Novidades
-
-- 
-
-### Correções
+### New features
 
 - 
 
-### Outras mudanças
+### Fixes
 
 - 
 
-## Resumo no app
+### Other changes
 
-<!-- Frases curtas e simples, sem termos técnicos: aparece no app, na tela de nova versão. -->
+- 
+
+## In-app summary
+
+<!-- Short, plain sentences, no technical terms: shown in the app when someone taps "New version
+     available". One block per app language (the build lists any that are missing). Not part of
+     the GitHub release text: it's published as the in-app-summary.json release asset. -->
+
+### en
+
+- 
+
+### de
+
+- 
+
+### es
+
+- 
+
+### fr
+
+- 
+
+### hi
+
+- 
+
+### id
+
+- 
+
+### it
+
+- 
+
+### ja
+
+- 
 
 ### pt
 
 - 
 
-### en
+### ru
+
+- 
+
+### zh-CN
 
 - 
 ```
 
-- **O que mudou** vai para a página da release no GitHub, antes da lista de PRs gerada por ele.
-- **Resumo no app** é o que o app mostra ao tocar em *Nova versão disponível*. Até 700
-  caracteres por língua. Os blocos `### pt`, `### en`, `### es`… são opcionais: o app mostra o da
-  língua do aparelho, senão o de inglês, senão o primeiro. Sem blocos, o mesmo texto vale para todas.
-- Comentários HTML (`<!-- -->`) são ignorados.
+- **What's new** (English) is the GitHub release text, followed by the list of PRs that GitHub
+  generates.
+- **In-app summary** has one `### xx` block per language the app has (one per
+  `app/src/main/res/values-xx/` folder; `values` is `en`, `values-in` is `id`, `values-zh-rCN` is
+  `zh-CN`), up to 700 characters each. The app shows the device's language, else English.
+- HTML comments (`<!-- -->`) are ignored.

@@ -66,7 +66,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
 
       - name: Build
-        # releaseNotes: texto da release a partir de release-notes/X.Y.Z.md (o build já confere o formato).
+        # releaseNotes: texto da release (em inglês) e in-app-summary.json, de release-notes/X.Y.Z.md.
         run: ./gradlew --no-daemon assembleRelease assembleDebug releaseNotes
 
       - name: Conferir assinatura e renomear APKs
@@ -79,6 +79,8 @@ jobs:
           mkdir -p dist
           cp "$release" "dist/modo-simples-$VERSION.apk"
           cp app/build/outputs/apk/debug/app-debug.apk "dist/modo-simples-$VERSION-debug.apk"
+          # Resumo de cada língua para a tela de nova versão do app (Updates.kt procura este nome).
+          cp app/build/in-app-summary.json dist/in-app-summary.json
           ls -l dist
 
       - name: Criar release
@@ -87,7 +89,7 @@ jobs:
           TAG: ${{ steps.version.outputs.tag }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          gh release create "$TAG" dist/*.apk \
+          gh release create "$TAG" dist/*.apk dist/in-app-summary.json \
             --target "$GITHUB_SHA" \
             --title "Simple Mode $VERSION" \
             --notes-file app/build/release-notes.md \
