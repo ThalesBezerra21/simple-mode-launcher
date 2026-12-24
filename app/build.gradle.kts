@@ -13,13 +13,28 @@ android {
         targetSdk = 35
         // Versão MAJOR.MINOR.PATCH (SemVer); versionCode derivado dela:
         // MAJOR*10000 + MINOR*100 + PATCH (MINOR e PATCH até 99). Tag da release: vMAJOR.MINOR.PATCH.
-        versionCode = 10000
-        versionName = "1.0.0"
+        versionCode = 10001
+        versionName = "1.0.1"
+    }
+
+    // Assinatura de release: só quando as variáveis SIGNING_* existem (no CI vêm dos secrets
+    // do GitHub; veja CONTRIBUTING.md). Sem elas, assembleRelease gera um APK não assinado.
+    val storeFilePath = System.getenv("SIGNING_STORE_FILE")
+    if (!storeFilePath.isNullOrBlank()) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(storeFilePath)
+                storePassword = System.getenv("SIGNING_STORE_PASSWORD")
+                keyAlias = System.getenv("SIGNING_KEY_ALIAS")
+                keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
 
