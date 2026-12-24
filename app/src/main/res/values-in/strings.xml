@@ -149,9 +149,10 @@
     <string name="disable_full_lock">Nonaktifkan kunci penuh</string>
     <string name="full_lock_off">Tanpa ini, seseorang dapat keluar dari mode sederhana melalui panel notifikasi atau aplikasi terbaru.\n\nUntuk mengaktifkannya, hubungkan ponsel ke komputer lalu jalankan (Anda perlu menghapus akun perangkat terlebih dahulu dan menambahkannya kembali setelahnya):</string>
     <string name="recents_protection">Perlindungan aplikasi terbaru</string>
-    <string name="recents_protection_on">Di mode sederhana, layar aplikasi terbaru dan aplikasi apa pun di luar layar sederhana langsung ditutup. Untuk menonaktifkannya, keluar dari mode sederhana lalu nonaktifkan \"%1$s\" di Setelan → Aksesibilitas.</string>
-    <string name="recents_protection_off">Tanpa kunci penuh, layar aplikasi terbaru (digambar oleh peluncur sistem, dengan wallpapernya) memungkinkan aplikasi lain dibuka. Perlindungan ini langsung menutup layar tersebut di mode sederhana.\n\nDi Aksesibilitas, aktifkan \"%1$s\". Jika opsinya berwarna abu-abu, buka Setelan → Aplikasi → %2$s → ⋮ → \"Izinkan setelan terbatas\" lalu coba lagi.</string>
-    <string name="enable_protection">Aktifkan</string>
+    <string name="recents_protection_on">Di mode sederhana, layar aplikasi terbaru dan aplikasi apa pun di luar layar sederhana ditutup dalam waktu kurang dari setengah detik. Menggunakan akses penggunaan, jadi aplikasi bank tetap berfungsi.</string>
+    <string name="recents_protection_off">Tanpa kunci penuh, layar aplikasi terbaru (digambar oleh peluncur sistem, dengan wallpapernya) memungkinkan aplikasi lain dibuka. Perlindungan ini menutup layar tersebut, dan aplikasi apa pun di luar layar sederhana, di mode sederhana.\n\nDi layar berikutnya, izinkan akses penggunaan untuk Mode Sederhana.</string>
+    <string name="recents_protection_accessibility">Perlindungan ini menggunakan Aksesibilitas (\"%1$s\"), dan aplikasi bank mungkin menolak dibuka selama aktif.\n\nIzinkan akses penggunaan, lalu nonaktifkan \"%1$s\" di Setelan → Aksesibilitas. Perlindungan tetap berfungsi tanpa memblokir aplikasi bank.</string>
+    <string name="open_accessibility">Buka Aksesibilitas</string>
     <string name="lock_legend">🔒 meminta PIN</string>
     <string name="status_since">%1$s sejak %2$s</string>
     <string name="today">HARI INI</string>

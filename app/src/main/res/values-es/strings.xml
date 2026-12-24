@@ -143,9 +143,10 @@
     <string name="disable_full_lock">Desactivar el bloqueo total</string>
     <string name="full_lock_off">Sin él, alguien puede salir del modo sencillo desde la barra de notificaciones o las apps recientes.\n\nPara activarlo, conecta el móvil al ordenador y ejecuta (antes hay que quitar las cuentas del dispositivo y volver a añadirlas después):</string>
     <string name="recents_protection">Protección de recientes</string>
-    <string name="recents_protection_on">En el modo sencillo, la pantalla de apps recientes y cualquier app fuera de la pantalla sencilla se cierran al instante. Para desactivarla, sal del modo sencillo y desactiva \"%1$s\" en Ajustes → Accesibilidad.</string>
-    <string name="recents_protection_off">Sin el bloqueo total, la pantalla de apps recientes (del launcher del sistema, con su fondo de pantalla) permite abrir otras apps. Esta protección cierra esa pantalla al instante en el modo sencillo.\n\nEn Accesibilidad, activa \"%1$s\". Si la opción está en gris, abre Ajustes → Apps → %2$s → ⋮ → \"Permitir ajustes restringidos\" e inténtalo de nuevo.</string>
-    <string name="enable_protection">Activar</string>
+    <string name="recents_protection_on">En el modo sencillo, la pantalla de apps recientes y cualquier app fuera de la pantalla sencilla se cierran en menos de medio segundo. Usa el acceso de uso, así que las apps de bancos siguen funcionando.</string>
+    <string name="recents_protection_off">Sin el bloqueo total, la pantalla de apps recientes (del launcher del sistema, con su fondo de pantalla) permite abrir otras apps. Esta protección cierra esa pantalla, y cualquier app fuera de la pantalla sencilla, en el modo sencillo.\n\nEn la siguiente pantalla, permite el acceso de uso para Modo Sencillo.</string>
+    <string name="recents_protection_accessibility">Esta protección está usando Accesibilidad (\"%1$s\"), y las apps de bancos pueden negarse a abrir mientras esté activada.\n\nPermite el acceso de uso para Modo Sencillo y luego desactiva \"%1$s\" en Ajustes → Accesibilidad. La protección sigue funcionando, sin bloquear las apps de bancos.</string>
+    <string name="open_accessibility">Abrir Accesibilidad</string>
     <string name="lock_legend">🔒 pide el PIN</string>
     <string name="status_since">%1$s desde las %2$s</string>
     <string name="today">HOY</string>

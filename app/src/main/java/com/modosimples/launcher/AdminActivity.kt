@@ -217,7 +217,8 @@ class AdminActivity : ThemedActivity() {
         )
         if (!owner) {
             val guard = Perf.section("Admin.guardEnabled") { GuardService.isEnabled(this) }
-            rows += row(getString(R.string.recents_protection), onOff(guard)) { showRecentsInfo(guard) }
+            val usage = Stats.hasUsageAccess(this)
+            rows += row(getString(R.string.recents_protection), onOff(guard || usage)) { showRecentsInfo(guard, usage) }
         }
         group(*rows.toTypedArray())
         if (!isDefault) note(getString(R.string.not_default_launcher), Ui.DANGER)
@@ -448,16 +449,33 @@ class AdminActivity : ThemedActivity() {
         b.show()
     }
 
-    private fun showRecentsInfo(on: Boolean) {
+    /**
+     * [guard] = proteção antiga (acessibilidade) ligada; [usage] = Acesso ao uso liberado,
+     * que liga a proteção nova ([UsageGuardService]). A antiga faz apps de banco recusarem
+     * abrir, então o diálogo leva a pessoa para a nova e depois a desligar a antiga.
+     */
+    private fun showRecentsInfo(guard: Boolean, usage: Boolean) {
         val b = AlertDialog.Builder(this).setTitle(getString(R.string.recents_protection))
-        if (on) {
-            b.setMessage(getString(R.string.recents_protection_on, getString(R.string.guard_label)))
+        when {
+            guard -> {
+                b.setMessage(getString(R.string.recents_protection_accessibility, getString(R.string.guard_label)))
+                    .setNegativeButton(getString(R.string.cancel), null)
+                if (usage) {
+                    b.setPositiveButton(getString(R.string.open_accessibility)) { _, _ ->
+                        protectedAction { openOutside(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                    }
+                } else {
+                    b.setPositiveButton(getString(R.string.allow_usage_access)) { _, _ ->
+                        protectedAction { openUsageAccessSettings() }
+                    }
+                }
+            }
+            usage -> b.setMessage(getString(R.string.recents_protection_on))
                 .setPositiveButton(getString(R.string.close), null)
-        } else {
-            b.setMessage(getString(R.string.recents_protection_off, getString(R.string.guard_label), getString(R.string.app_name)))
+            else -> b.setMessage(getString(R.string.recents_protection_off))
                 .setNegativeButton(getString(R.string.cancel), null)
-                .setPositiveButton(getString(R.string.enable_protection)) { _, _ ->
-                    protectedAction { openOutside(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                .setPositiveButton(getString(R.string.allow_usage_access)) { _, _ ->
+                    protectedAction { openUsageAccessSettings() }
                 }
         }
         b.show()

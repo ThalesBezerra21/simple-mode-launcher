@@ -149,9 +149,10 @@
     <string name="disable_full_lock">完全ロックをオフにする</string>
     <string name="full_lock_off">これがないと、通知シェードや最近使ったアプリからシンプルモードを抜けられてしまいます。\n\nオンにするには、スマートフォンをパソコンに接続して次のコマンドを実行してください（先に端末のアカウントを削除し、後で追加し直す必要があります）：</string>
     <string name="recents_protection">最近使ったアプリの保護</string>
-    <string name="recents_protection_on">シンプルモードでは、最近使ったアプリの画面とシンプル画面にないアプリがすぐに閉じられます。オフにするには、シンプルモードを終了し、設定 → ユーザー補助 で「%1$s」をオフにしてください。</string>
-    <string name="recents_protection_off">完全ロックがないと、最近使ったアプリの画面（システムのランチャーが壁紙付きで表示）から他のアプリを開けてしまいます。この保護は、シンプルモード中にその画面をすぐに閉じます。\n\nユーザー補助で「%1$s」をオンにしてください。オプションがグレー表示の場合は、設定 → アプリ → %2$s → ⋮ →「制限付き設定を許可」を開いてから、もう一度お試しください。</string>
-    <string name="enable_protection">オンにする</string>
+    <string name="recents_protection_on">シンプルモードでは、最近使ったアプリの画面とシンプル画面にないアプリが0.5秒以内に閉じられます。使用状況へのアクセスを使うため、銀行アプリも使えます。</string>
+    <string name="recents_protection_off">完全ロックがないと、最近使ったアプリの画面（システムのランチャーが壁紙付きで表示）から他のアプリを開けてしまいます。この保護は、シンプルモード中にその画面とシンプル画面にないアプリを閉じます。\n\n次の画面で、シンプルモードに使用状況へのアクセスを許可してください。</string>
+    <string name="recents_protection_accessibility">この保護はユーザー補助（「%1$s」）を使っているため、オンの間は銀行アプリが起動を拒否することがあります。\n\n使用状況へのアクセスを許可してから、設定 → ユーザー補助 で「%1$s」をオフにしてください。保護は銀行アプリをブロックせずに動作し続けます。</string>
+    <string name="open_accessibility">ユーザー補助を開く</string>
     <string name="lock_legend">🔒 は PIN が必要</string>
     <string name="status_since">%2$s から%1$s</string>
     <string name="today">今日</string>

@@ -88,6 +88,7 @@ class HomeActivity : Activity() {
     private fun showSimpleModeNow() {
         NormalModeService.stop(this)
         Perf.section("Kiosk.enter") { Kiosk.enter(this, prefs) }
+        UsageGuardService.start(this)
         val apps = Apps.allowed(this, prefs.allowedApps)
 
         screen.actionButton.apply {
@@ -122,6 +123,7 @@ class HomeActivity : Activity() {
 
     private fun showNormalModeNow() {
         Kiosk.exit(this)
+        UsageGuardService.stop(this)
         NormalModeService.start(this)
 
         val launcher = Apps.normalLauncherIntent(this, prefs.normalLauncher)

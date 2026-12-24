@@ -151,9 +151,10 @@
     <string name="disable_full_lock">Disattiva il blocco totale</string>
     <string name="full_lock_off">Senza di esso, si può uscire dalla modalità semplice dalla tendina delle notifiche o dalle app recenti.\n\nPer attivarlo, collega il telefono a un computer ed esegui (prima devi rimuovere gli account del dispositivo e poi aggiungerli di nuovo):</string>
     <string name="recents_protection">Protezione recenti</string>
-    <string name="recents_protection_on">In modalità semplice, la schermata delle app recenti e qualsiasi app fuori dalla schermata semplice si chiudono subito. Per disattivarla, esci dalla modalità semplice e disattiva \"%1$s\" in Impostazioni → Accessibilità.</string>
-    <string name="recents_protection_off">Senza il blocco totale, la schermata delle app recenti (disegnata dal launcher di sistema, con il suo sfondo) permette di aprire altre app. Questa protezione chiude subito quella schermata in modalità semplice.\n\nIn Accessibilità, attiva \"%1$s\". Se l\'opzione è disattivata, apri Impostazioni → App → %2$s → ⋮ → \"Consenti impostazioni con limitazioni\" e riprova.</string>
-    <string name="enable_protection">Attiva</string>
+    <string name="recents_protection_on">In modalità semplice, la schermata delle app recenti e qualsiasi app fuori dalla schermata semplice si chiudono in meno di mezzo secondo. Usa l\'accesso ai dati di utilizzo, quindi le app bancarie continuano a funzionare.</string>
+    <string name="recents_protection_off">Senza il blocco totale, la schermata delle app recenti (disegnata dal launcher di sistema, con il suo sfondo) permette di aprire altre app. Questa protezione chiude quella schermata, e qualsiasi app fuori dalla schermata semplice, in modalità semplice.\n\nNella schermata successiva, consenti l\'accesso ai dati di utilizzo per la modalità semplice.</string>
+    <string name="recents_protection_accessibility">Questa protezione usa l\'Accessibilità (\"%1$s\"), e le app bancarie potrebbero rifiutarsi di aprirsi mentre è attiva.\n\nConsenti l\'accesso ai dati di utilizzo, poi disattiva \"%1$s\" in Impostazioni → Accessibilità. La protezione continua a funzionare, senza bloccare le app bancarie.</string>
+    <string name="open_accessibility">Apri Accessibilità</string>
     <string name="lock_legend">🔒 chiede il PIN</string>
     <string name="status_since">%1$s da %2$s</string>
     <string name="today">OGGI</string>

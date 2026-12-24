@@ -150,9 +150,10 @@
     <string name="disable_full_lock">Vollständige Sperre ausschalten</string>
     <string name="full_lock_off">Ohne sie kann man den einfachen Modus über die Benachrichtigungsleiste oder die letzten Apps verlassen.\n\nZum Einschalten das Handy mit einem Computer verbinden und Folgendes ausführen (vorher müssen die Konten des Geräts entfernt und danach wieder hinzugefügt werden):</string>
     <string name="recents_protection">Schutz der letzten Apps</string>
-    <string name="recents_protection_on">Im einfachen Modus werden die Übersicht der letzten Apps und jede App außerhalb des einfachen Bildschirms sofort geschlossen. Zum Ausschalten den einfachen Modus verlassen und \"%1$s\" unter Einstellungen → Bedienungshilfen deaktivieren.</string>
-    <string name="recents_protection_off">Ohne vollständige Sperre lassen sich über die Übersicht der letzten Apps (vom System-Launcher mit dessen Hintergrund gezeichnet) andere Apps öffnen. Dieser Schutz schließt diese Übersicht im einfachen Modus sofort.\n\nAktiviere unter Bedienungshilfen \"%1$s\". Ist die Option ausgegraut, öffne Einstellungen → Apps → %2$s → ⋮ → \"Eingeschränkte Einstellungen zulassen\" und versuche es erneut.</string>
-    <string name="enable_protection">Einschalten</string>
+    <string name="recents_protection_on">Im einfachen Modus werden die Übersicht der letzten Apps und jede App außerhalb des einfachen Bildschirms in weniger als einer halben Sekunde geschlossen. Es wird der Nutzungsdatenzugriff verwendet, daher funktionieren Banking-Apps weiter.</string>
+    <string name="recents_protection_off">Ohne vollständige Sperre lassen sich über die Übersicht der letzten Apps (vom System-Launcher mit dessen Hintergrund gezeichnet) andere Apps öffnen. Dieser Schutz schließt diese Übersicht und jede App außerhalb des einfachen Bildschirms im einfachen Modus.\n\nErlaube auf dem nächsten Bildschirm den Nutzungsdatenzugriff für den einfachen Modus.</string>
+    <string name="recents_protection_accessibility">Dieser Schutz verwendet Bedienungshilfen (\"%1$s\"), und Banking-Apps verweigern möglicherweise den Start, solange sie aktiv sind.\n\nErlaube den Nutzungsdatenzugriff und deaktiviere danach \"%1$s\" unter Einstellungen → Bedienungshilfen. Der Schutz funktioniert weiter, ohne Banking-Apps zu blockieren.</string>
+    <string name="open_accessibility">Bedienungshilfen öffnen</string>
     <string name="lock_legend">🔒 fragt nach der PIN</string>
     <string name="status_since">%1$s seit %2$s</string>
     <string name="today">HEUTE</string>

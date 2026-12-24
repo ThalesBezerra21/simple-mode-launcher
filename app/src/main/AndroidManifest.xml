@@ -129,6 +129,16 @@
                 android:value="Detects the screen turning off to turn the launcher simple mode back on" />
         </service>
 
+        <!-- Proteção sem acessibilidade (Acesso ao uso): apps de banco não bloqueiam -->
+        <service
+            android:name=".UsageGuardService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the launcher simple mode on screen by returning to it when a non-allowed app opens" />
+        </service>
+
         <!-- Proteção sem bloqueio total: fecha os recentes e apps não permitidos no modo simples -->
         <service
             android:name=".GuardService"

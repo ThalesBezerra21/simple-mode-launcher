@@ -151,9 +151,10 @@
     <string name="disable_full_lock">Désactiver le verrouillage total</string>
     <string name="full_lock_off">Sans lui, on peut quitter le mode simple par le volet des notifications ou les applis récentes.\n\nPour l\'activer, branchez le téléphone à un ordinateur et exécutez (il faut d\'abord supprimer les comptes de l\'appareil, puis les rajouter ensuite) :</string>
     <string name="recents_protection">Protection des récents</string>
-    <string name="recents_protection_on">En mode simple, l\'écran des applis récentes et toute appli hors de l\'écran simple se ferment instantanément. Pour la désactiver, quittez le mode simple et désactivez \"%1$s\" dans Paramètres → Accessibilité.</string>
-    <string name="recents_protection_off">Sans le verrouillage total, l\'écran des applis récentes (dessiné par le lanceur du système, avec son fond d\'écran) permet d\'ouvrir d\'autres applis. Cette protection ferme cet écran instantanément en mode simple.\n\nDans Accessibilité, activez \"%1$s\". Si l\'option est grisée, ouvrez Paramètres → Applications → %2$s → ⋮ → \"Autoriser les paramètres restreints\" et réessayez.</string>
-    <string name="enable_protection">Activer</string>
+    <string name="recents_protection_on">En mode simple, l\'écran des applis récentes et toute appli hors de l\'écran simple se ferment en moins d\'une demi-seconde. La protection utilise l\'accès aux données d\'utilisation, donc les applis bancaires continuent de fonctionner.</string>
+    <string name="recents_protection_off">Sans le verrouillage total, l\'écran des applis récentes (dessiné par le lanceur du système, avec son fond d\'écran) permet d\'ouvrir d\'autres applis. Cette protection ferme cet écran, et toute appli hors de l\'écran simple, en mode simple.\n\nSur l\'écran suivant, autorisez l\'accès aux données d\'utilisation pour le mode simple.</string>
+    <string name="recents_protection_accessibility">Cette protection utilise l\'Accessibilité (\"%1$s\"), et les applis bancaires peuvent refuser de s\'ouvrir tant qu\'elle est activée.\n\nAutorisez l\'accès aux données d\'utilisation, puis désactivez \"%1$s\" dans Paramètres → Accessibilité. La protection continue de fonctionner, sans bloquer les applis bancaires.</string>
+    <string name="open_accessibility">Ouvrir Accessibilité</string>
     <string name="lock_legend">🔒 demande le code PIN</string>
     <string name="status_since">%1$s depuis %2$s</string>
     <string name="today">AUJOURD\'HUI</string>

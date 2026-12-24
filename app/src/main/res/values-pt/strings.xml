@@ -143,9 +143,10 @@
     <string name="disable_full_lock">Desativar bloqueio total</string>
     <string name="full_lock_off">Sem ele, alguém pode sair do modo simples pela barra de notificações ou pelos apps recentes.\n\nPara ativar, conecte o celular ao computador e rode (é preciso remover as contas do aparelho antes e adicioná-las depois):</string>
     <string name="recents_protection">Proteção dos recentes</string>
-    <string name="recents_protection_on">No modo simples, a tela de apps recentes e qualquer app fora da tela simples fecham na hora. Para desligar, saia do modo simples e desative \"%1$s\" em Configurações → Acessibilidade.</string>
-    <string name="recents_protection_off">Sem o bloqueio total, a tela de apps recentes (do launcher do sistema, com o papel de parede dele) deixa abrir outros apps. Esta proteção fecha essa tela na hora no modo simples.\n\nEm Acessibilidade, ative \"%1$s\". Se a opção estiver cinza, abra Configurações → Apps → %2$s → ⋮ → \"Permitir configurações restritas\" e tente de novo.</string>
-    <string name="enable_protection">Ativar</string>
+    <string name="recents_protection_on">No modo simples, a tela de apps recentes e qualquer app fora da tela simples fecham em menos de meio segundo. Usa o acesso ao uso, então apps de banco continuam funcionando.</string>
+    <string name="recents_protection_off">Sem o bloqueio total, a tela de apps recentes (do launcher do sistema, com o papel de parede dele) deixa abrir outros apps. Esta proteção fecha essa tela, e qualquer app fora da tela simples, no modo simples.\n\nNa próxima tela, permita o acesso ao uso para o Modo Simples.</string>
+    <string name="recents_protection_accessibility">Esta proteção está usando a Acessibilidade (\"%1$s\"), e apps de banco podem se recusar a abrir enquanto ela estiver ligada.\n\nPermita o acesso ao uso para o Modo Simples e depois desative \"%1$s\" em Configurações → Acessibilidade. A proteção continua funcionando, sem bloquear os apps de banco.</string>
+    <string name="open_accessibility">Abrir Acessibilidade</string>
     <string name="lock_legend">🔒 pede o PIN</string>
     <string name="status_since">%1$s desde %2$s</string>
     <string name="today">HOJE</string>

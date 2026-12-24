@@ -150,9 +150,10 @@
     <string name="disable_full_lock">Turn off full lock</string>
     <string name="full_lock_off">Without it, someone can leave simple mode through the notification shade or the recent apps.\n\nTo turn it on, connect the phone to a computer and run (you need to remove the device accounts first and add them back afterwards):</string>
     <string name="recents_protection">Recents protection</string>
-    <string name="recents_protection_on">In simple mode, the recent apps screen and any app outside the simple screen close instantly. To turn it off, exit simple mode and disable \"%1$s\" in Settings → Accessibility.</string>
-    <string name="recents_protection_off">Without full lock, the recent apps screen (drawn by the system launcher, with its wallpaper) lets other apps be opened. This protection closes that screen instantly in simple mode.\n\nIn Accessibility, turn on \"%1$s\". If the option is greyed out, open Settings → Apps → %2$s → ⋮ → \"Allow restricted settings\" and try again.</string>
-    <string name="enable_protection">Turn on</string>
+    <string name="recents_protection_on">In simple mode, the recent apps screen and any app outside the simple screen close within half a second. It uses usage access, so banking apps keep working.</string>
+    <string name="recents_protection_off">Without full lock, the recent apps screen (drawn by the system launcher, with its wallpaper) lets other apps be opened. This protection closes that screen, and any app outside the simple screen, in simple mode.\n\nOn the next screen, allow usage access for Simple Mode.</string>
+    <string name="recents_protection_accessibility">This protection is using Accessibility (\"%1$s\"), and banking apps may refuse to open while it is on.\n\nAllow usage access for Simple Mode, then turn off \"%1$s\" in Settings → Accessibility. The protection keeps working, without blocking banking apps.</string>
+    <string name="open_accessibility">Open Accessibility</string>
     <string name="lock_legend">🔒 asks for the PIN</string>
     <string name="status_since">%1$s since %2$s</string>
     <string name="today">TODAY</string>
