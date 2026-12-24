@@ -11,8 +11,10 @@ android {
         applicationId = "com.modosimples.launcher"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        // Versão MAJOR.MINOR.PATCH (SemVer); versionCode derivado dela:
+        // MAJOR*10000 + MINOR*100 + PATCH (MINOR e PATCH até 99). Tag da release: vMAJOR.MINOR.PATCH.
+        versionCode = 10000
+        versionName = "1.0.0"
     }
 
     buildTypes {

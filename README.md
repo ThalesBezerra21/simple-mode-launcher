@@ -34,14 +34,18 @@ With the **Background** theme, the settings screens take their colors from the c
 
 ## Prebuilt APK
 
-The [`apk/`](apk/) folder has two prebuilt APKs:
+Download the APK from the [Releases](https://github.com/ThalesBezerra21/simple-mode-launcher/releases)
+page. Each release has:
 
-- [`modo-simples-release.apk`](apk/modo-simples-release.apk): production build, signed with the release key (use this one).
-- [`modo-simples-debug.apk`](apk/modo-simples-debug.apk): debug build.
+- `modo-simples-<version>.apk`: production build, signed with the release key (use this one).
+- `modo-simples-<version>-debug.apk`: debug build.
 
-Install with `adb install -r apk/modo-simples-release.apk`, or copy it to the phone and open it
+Install with `adb install -r modo-simples-<version>.apk`, or copy it to the phone and open it
 (you need to allow "install unknown apps"). The two builds have different signatures:
 to switch from one to the other, uninstall the previous one first.
+
+Versions follow `MAJOR.MINOR.PATCH`; the Android `versionCode` is `MAJOR×10000 + MINOR×100 + PATCH`
+(1.0.0 → 10000), and each release is tagged `vMAJOR.MINOR.PATCH`.
 
 ## Build and install
 
@@ -98,7 +102,9 @@ The "Simple Mode" icon in the app drawer opens the settings.
 
 ## Full lock (recommended)
 
-Without it, someone can leave simple mode through the notification shade or the recent apps.
+Without it, the notification shade and the recent apps stay available, and the
+[protection below](#protection-without-full-lock) closes any app opened through them that isn't on
+the simple screen.
 With the app as *Device Owner*, it uses Android's Lock Task Mode: the notification shade,
 recents and launcher switching are blocked, and only the chosen apps (and the dialer) open.
 
@@ -110,19 +116,25 @@ First remove the accounts from the device (Settings → Accounts) and add them b
 Android only accepts this command when the device has no accounts.
 To uninstall the app later, use **Turn off full lock** in the settings.
 
-## Recent apps protection (without full lock)
+## Protection without full lock
 
-The recent apps screen is drawn by the system launcher (Pixel Launcher, One UI…), not by this
-app. That's why it shows the system wallpaper and lets you open recently used apps. A regular
-launcher can't replace that screen.
+When full lock isn't possible, Simple Mode keeps the simple screen in front by itself. It needs
+**usage access** (Settings → Apps → Special access → Usage data access): while it's missing, the
+simple screen shows a popup with an animation of the switch to turn on, and **Turn on** opens
+that setting directly. Every fraction of a second while the screen is on, the app checks which
+app was opened last; if it isn't on the simple screen, it goes back home and shows a popup saying
+the app isn't on the simple screen.
 
-When full lock isn't possible, turn on the **Simple Mode: protection** service in
-**Settings → Accessibility** (there's a button for it in the app's settings). While simple mode
-is on, it instantly closes the recents screen and any app that isn't on the simple screen,
-going back home. The status bar, the dialer, the keyboard, permission prompts and system screens
-opened by the app itself (photo picker, uninstall, app info) stay allowed.
-The service doesn't read the screen content, only the name of the app that appeared. On
-Android 13 or newer, if the option is greyed out, open **App info → ⋮ → Allow restricted settings**.
+Allowed without being on the simple screen: the status bar, the dialer, the keyboard, permission
+prompts, the screensaver and **system functions**: system apps with no icon in the app list,
+which other apps call, such as the share sheet, the app/photo/file pickers, Quick Share, printing
+and the system recents screen. An app that isn't on the simple screen and is picked from recents
+is closed right away. Settings, Play Store, Camera, Gallery etc. have an icon and stay blocked.
+
+Why not an accessibility service: banking apps (Nubank, Inter, BB…) refuse to open while an
+unknown accessibility service is on, because Pix scams use accessibility to control the phone.
+The older **Simple Mode: protection** accessibility service still exists and works the same way,
+but the settings screen recommends turning it off and using usage access instead.
 
 ## Translations
 
@@ -163,7 +175,10 @@ list of languages shown in Android's app language setting is generated from thes
 | `IconPacks.kt` | Icon pack support (ADW/Nova/Apex/GO format) |
 | `IconPackDownloads.kt` | Downloadable open-source icon packs (download, SHA-256 check, storage) |
 | `Kiosk.kt` | Lock Task Mode (full lock) |
-| `GuardService.kt` | Accessibility protection: closes recents and disallowed apps in simple mode |
+| `Guard.kt` | Which apps and system screens may stay open in simple mode |
+| `UsageGuardService.kt` | Protection through usage access: closes apps that aren't on the simple screen |
+| `UsageAccessDemoView.kt` | Animation in the popup that asks for usage access |
+| `GuardService.kt` | Older protection through an accessibility service (banking apps block it) |
 | `NormalModeService.kt` | Notification and automatic return to simple mode when the screen turns off |
 | `Stats.kt` | Daily stats (exits and time in each mode) |
 | `UpdateReceiver.kt` | After an app update, restores the home screen (with full lock) |

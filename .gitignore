@@ -9,3 +9,6 @@ local.properties
 release-key/
 *.jks
 *.keystore
+
+# APKs vão na release do GitHub, não no repositório
+apk/
