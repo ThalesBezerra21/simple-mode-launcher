@@ -2,23 +2,23 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Aparência: baixar pacotes de ícones open source (ver IconPackDownloads) -->
+    <!-- Appearance: download open-source icon packs (see IconPackDownloads) -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Fundo escolhido também na tela de bloqueio (opção em Aparência) -->
+    <!-- Chosen background also on the lock screen (option in Appearance) -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
-    <!-- Menu de toque longo: "Desinstalar" -->
+    <!-- Long-press menu: "Uninstall" -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
-    <!-- Atualizar o app pelas releases do GitHub (Configurações > Nova versão; ver Updates) -->
+    <!-- Update the app from the GitHub releases (Settings > New version; see Updates) -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <!-- Tempo de uso: eventos de tela ligada/desbloqueada (o usuário libera em Configurações) -->
+    <!-- Usage time: screen on/unlocked events (the user grants it in Settings) -->
     <uses-permission
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
 
-    <!-- Necessário no Android 11+ para listar os apps instalados e os launchers -->
+    <!-- Needed on Android 11+ to list the installed apps and the launchers -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
@@ -28,7 +28,7 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.HOME" />
         </intent>
-        <!-- Pacotes de ícones (formato ADW/Nova/Apex/GO): Aparência > Pacote de ícones -->
+        <!-- Icon packs (ADW/Nova/Apex/GO format): Appearance > Icon pack -->
         <intent>
             <action android:name="org.adw.launcher.THEMES" />
         </intent>
@@ -52,12 +52,12 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="com.fede.launcher.THEME_ICONPACK" />
         </intent>
-        <!-- Telas do sistema liberadas por um instante no bloqueio total -->
+        <!-- System screens allowed for a moment under full lock -->
         <intent>
             <action android:name="android.intent.action.OPEN_DOCUMENT" />
             <data android:mimeType="image/*" />
         </intent>
-        <!-- Seletores do sistema chamados pelos apps permitidos (ver Guard.isSystemFunction) -->
+        <!-- System pickers called by the allowed apps (see Guard.isSystemFunction) -->
         <intent>
             <action android:name="android.provider.action.PICK_IMAGES" />
         </intent>
@@ -83,7 +83,7 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
-        <!-- Tela inicial (launcher) -->
+        <!-- Home screen (launcher) -->
         <activity
             android:name=".HomeActivity"
             android:clearTaskOnLaunch="true"
@@ -101,7 +101,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Ícone "Modo Simples" na gaveta de apps: abre as configurações -->
+        <!-- "Simple Mode" icon in the app drawer: opens the settings -->
         <activity
             android:name=".AdminActivity"
             android:exported="true"
@@ -133,12 +133,12 @@
             android:name=".UpdateActivity"
             android:exported="false" />
 
-        <!-- Resultado da instalação de uma atualização (PackageInstaller) -->
+        <!-- Result of installing an update (PackageInstaller) -->
         <receiver
             android:name=".Updates$InstallReceiver"
             android:exported="false" />
 
-        <!-- Roda só no modo normal: volta ao modo simples quando a tela desliga -->
+        <!-- Runs only in normal mode: goes back to simple mode when the screen turns off -->
         <service
             android:name=".NormalModeService"
             android:exported="false"
@@ -148,7 +148,7 @@
                 android:value="Detects the screen turning off to turn the launcher simple mode back on" />
         </service>
 
-        <!-- Proteção sem acessibilidade (Acesso ao uso): apps de banco não bloqueiam -->
+        <!-- Protection without accessibility (usage access): banking apps don't refuse to open -->
         <service
             android:name=".UsageGuardService"
             android:exported="false"
@@ -158,7 +158,7 @@
                 android:value="Keeps the launcher simple mode on screen by returning to it when a non-allowed app opens" />
         </service>
 
-        <!-- Proteção sem bloqueio total: fecha os recentes e apps não permitidos no modo simples -->
+        <!-- Protection without full lock: closes recents and apps that aren't allowed in simple mode -->
         <service
             android:name=".GuardService"
             android:exported="true"
@@ -172,7 +172,7 @@
                 android:resource="@xml/guard_service" />
         </service>
 
-        <!-- Depois de uma atualização, restaura o app como tela inicial (com bloqueio total) -->
+        <!-- After an app update, restores the app as the home screen (with full lock) -->
         <receiver
             android:name=".UpdateReceiver"
             android:exported="false">
@@ -181,7 +181,7 @@
             </intent-filter>
         </receiver>
 
-        <!-- Necessário para o "bloqueio total" (lock task mode via device owner) -->
+        <!-- Needed for "full lock" (lock task mode through device owner) -->
         <receiver
             android:name=".AdminReceiver"
             android:exported="true"

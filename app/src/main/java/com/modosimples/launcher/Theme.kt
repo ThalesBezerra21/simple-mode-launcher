@@ -15,10 +15,10 @@ import android.widget.CompoundButton
 import android.widget.Switch
 
 /**
- * Cores das telas do app (configurações, PIN, escolha de apps...).
- * A tela simples continua mostrando o fundo escolhido; o tema vale para o resto.
+ * Colors of the app's screens (settings, PIN, app picker...).
+ * The simple screen keeps showing the chosen background; the theme applies to the rest.
  *
- * [light] = tema claro: ícones escuros nas barras do sistema e controles para fundo claro.
+ * [light] = light theme: dark icons in the system bars and controls for a light background.
  */
 class Palette(
     val bg: Int,
@@ -28,16 +28,16 @@ class Palette(
     val accent: Int,
     val light: Boolean,
 ) {
-    /** Texto sobre o [accent] (botões em destaque). */
+    /** Text on [accent] (highlighted buttons). */
     val onAccent: Int = if (luminance(accent) > 0.6) Color.rgb(20, 20, 22) else Color.WHITE
     val danger: Int = if (light) Color.rgb(196, 43, 28) else Color.rgb(255, 90, 80)
-    /** Fundo de ação perigosa (ex.: "Desinstalar"). */
+    /** Background of a dangerous action (e.g. "Uninstall"). */
     val dangerSurface: Int = if (light) Color.rgb(250, 218, 214) else Color.rgb(90, 28, 26)
-    /** Bordas e divisórias finas. */
+    /** Thin borders and dividers. */
     val line: Int = withAlpha(text, if (light) 40 else 60)
-    /** Brilho do toque. */
+    /** Touch glow. */
     val ripple: Int = if (light) Color.argb(40, 0, 0, 0) else Color.argb(60, 255, 255, 255)
-    /** Destaque suave (ex.: o item que acabou de ser movido). */
+    /** Soft highlight (e.g. the item that was just moved). */
     val accentSoft: Int = blend(surface, accent, if (light) 0.22f else 0.35f)
 
     override fun equals(other: Any?) = other is Palette && other.bg == bg && other.surface == surface &&
@@ -46,7 +46,7 @@ class Palette(
     override fun hashCode() = intArrayOf(bg, surface, text, muted, accent, if (light) 1 else 0).contentHashCode()
 
     companion object {
-        /** O visual original do app: preto. */
+        /** The app's original look: black. */
         val DARK = Palette(
             bg = Color.BLACK, surface = Color.rgb(28, 28, 30), text = Color.WHITE,
             muted = Color.rgb(160, 160, 166), accent = Color.rgb(76, 141, 255), light = false,
@@ -56,11 +56,11 @@ class Palette(
             muted = Color.rgb(100, 100, 108), accent = Color.rgb(0, 102, 230), light = true,
         )
 
-        /** Atalho para escrever as paletas dos fundos com cores 0xAARRGGBB. */
+        /** Shortcut to write the background palettes with 0xAARRGGBB colors. */
         fun of(bg: Long, surface: Long, text: Long, muted: Long, accent: Long, light: Boolean) =
             Palette(bg.toInt(), surface.toInt(), text.toInt(), muted.toInt(), accent.toInt(), light)
 
-        /** Paleta gerada a partir de uma cor (usada para a foto do usuário). */
+        /** Palette generated from a color (used for the user's photo). */
         fun fromSeed(seed: Int, light: Boolean): Palette {
             val hsv = FloatArray(3).also { Color.colorToHSV(seed, it) }
             val h = hsv[0]
@@ -88,7 +88,7 @@ class Palette(
             (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t).toInt(),
         )
 
-        /** Cor dominante e se a imagem é clara, para montar a paleta da foto. */
+        /** Dominant color and whether the image is light, to build the photo palette. */
         fun fromBitmap(src: Bitmap): Palette {
             val size = 48
             val bmp = Bitmap.createScaledBitmap(src, size, size, true)
@@ -108,7 +108,7 @@ class Palette(
             }
             val light = lum / px.size > 0.62
             val best = weight.indices.maxByOrNull { weight[it] }!!
-            if (weight[best] < 2f) return if (light) LIGHT else DARK // foto sem cor: preto e branco
+            if (weight[best] < 2f) return if (light) LIGHT else DARK // colorless photo: black and white
             val w = weight[best]
             val seed = Color.rgb((sums[best][0] / w).toInt(), (sums[best][1] / w).toInt(), (sums[best][2] / w).toInt())
             return fromSeed(seed, light)
@@ -116,18 +116,18 @@ class Palette(
     }
 }
 
-/** Qual tema o app usa e como aplicá-lo às janelas. */
+/** Which theme the app uses and how to apply it to the windows. */
 object Theme {
     const val MODE_DARK = 0
     const val MODE_LIGHT = 1
     const val MODE_SYSTEM = 2
     const val MODE_WALLPAPER = 3
 
-    /** Paleta em uso agora (lida por [Ui]). */
+    /** Palette in use now (read by [Ui]). */
     var current: Palette = Palette.DARK
         private set
 
-    /** Recalcula [current] a partir das preferências e devolve a paleta. */
+    /** Recomputes [current] from the preferences and returns the palette. */
     fun refresh(ctx: Context, prefs: Prefs = Prefs(ctx)): Palette {
         current = when (prefs.themeMode) {
             MODE_LIGHT -> Palette.LIGHT
@@ -141,7 +141,7 @@ object Theme {
     private fun systemIsDark(ctx: Context) =
         (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
-    /** Fundo da janela e cor dos ícones das barras do sistema. */
+    /** Window background and color of the system bar icons. */
     fun applyWindow(activity: Activity, p: Palette = current) {
         val w = activity.window
         w.setBackgroundDrawable(ColorDrawable(p.bg))
@@ -152,7 +152,7 @@ object Theme {
         }
         if (Build.VERSION.SDK_INT >= 30) {
             val bars = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-            // decorView antes: cria a decoração da janela (no onCreate ela ainda não existe).
+            // decorView first: creates the window decor (in onCreate it doesn't exist yet).
             w.decorView.windowInsetsController?.setSystemBarsAppearance(if (p.light) bars else 0, bars)
         } else {
             @Suppress("DEPRECATION")
@@ -163,7 +163,7 @@ object Theme {
         }
     }
 
-    /** Caixas de seleção e interruptores com as cores do tema. */
+    /** Checkboxes and switches with the theme colors. */
     fun tint(button: CompoundButton, p: Palette = current) {
         button.buttonTintList = ColorStateList(
             arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
@@ -172,9 +172,9 @@ object Theme {
     }
 
     /**
-     * Interruptor com as cores do tema. No tema claro a trilha do Switch fica bem translúcida,
-     * então uma bolinha branca sobre ela parecia desligada: ali a bolinha ligada usa o destaque,
-     * e a desligada fica cinza para não sumir no fundo branco.
+     * Switch with the theme colors. In the light theme the Switch track is very translucent,
+     * so a white thumb on it looked off: there the on thumb uses the accent,
+     * and the off one is gray so it doesn't vanish on the white background.
      */
     fun tintSwitch(sw: Switch, p: Palette = current) {
         val checked = intArrayOf(android.R.attr.state_checked)
@@ -193,19 +193,19 @@ object Theme {
 }
 
 /**
- * Base das telas com o tema do app. Aplica o tema antes de montar a tela e, ao voltar
- * para ela, refaz a tela se o tema mudou enquanto estava em segundo plano.
+ * Base of the screens with the app theme. Applies the theme before building the screen and,
+ * when coming back to it, rebuilds the screen if the theme changed while it was in the background.
  */
 abstract class ThemedActivity : Activity() {
     protected var palette: Palette = Palette.DARK
         private set
-    /** Fonte com que a tela foi montada; se mudar, a tela é refeita. */
+    /** Font the screen was built with; if it changes, the screen is rebuilt. */
     private var font: String = Fonts.DEFAULT
 
     override fun onCreate(savedInstanceState: Bundle?) {
         DailyShuffle.applyIfDue(this)
         palette = Theme.refresh(this)
-        // Tema base do Android (campos de texto, caixas de seleção, diálogos) claro ou escuro.
+        // Android base theme (text fields, checkboxes, dialogs), light or dark.
         setTheme(if (palette.light) R.style.AppTheme_Light else R.style.AppTheme)
         font = Prefs(this).appFont
         Fonts.applyTo(theme, font)
@@ -220,8 +220,8 @@ abstract class ThemedActivity : Activity() {
     }
 
     /**
-     * Aplica o tema atual sem recriar a tela (para quem refaz as próprias views, sem piscar).
-     * Devolve true se o tema mudou.
+     * Applies the current theme without recreating the screen (for whoever rebuilds their own views, without flicker).
+     * Returns true if the theme changed.
      */
     protected fun reapplyTheme(): Boolean {
         val p = Theme.refresh(this)

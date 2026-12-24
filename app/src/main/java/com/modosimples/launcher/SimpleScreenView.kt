@@ -24,8 +24,8 @@ import com.modosimples.launcher.Ui.padForSystemBars
 import java.util.Locale
 
 /**
- * A tela simples: fundo, relógio, botão de cadeado/configurações e a grade de apps.
- * Usada pela tela inicial e, em miniatura, pela prévia da tela de Aparência.
+ * The simple screen: background, clock, lock/settings button and the app grid.
+ * Used by the home screen and, as a thumbnail, by the Appearance screen preview.
  */
 class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : FrameLayout(ctx) {
 
@@ -35,7 +35,7 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
     private val scrim = View(ctx)
     private val pager = Pager(ctx)
     private val dots = LinearLayout(ctx).apply { gravity = Gravity.CENTER }
-    /** Ícone de cada app, junto com a entrada de onde veio (app atualizado = entrada nova = ícone novo). */
+    /** Icon of each app, along with the entry it came from (updated app = new entry = new icon). */
     private val icons = HashMap<String, Pair<AppEntry, Drawable>>()
     private var iconGeneration = IconPacks.generation
     val actionButton = ImageView(ctx)
@@ -44,7 +44,7 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
     private val clock = TextClock(ctx)
     private val date = TextClock(ctx)
 
-    /** Barra de pesquisa (só na lista de todos os apps do modo normal). */
+    /** Search bar (only in the list of all apps in normal mode). */
     val searchBox = EditText(ctx).apply {
         hint = context.getString(R.string.search_apps)
         setHintTextColor(Color.argb(170, 255, 255, 255))
@@ -73,7 +73,7 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
         if (interactive) content.padForSystemBars(dp(20), dp(20), dp(20), dp(8), ime = true)
         else content.setPadding(dp(20), dp(56), dp(20), dp(8))
 
-        // Cabeçalho
+        // Header
         val header = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.TOP
@@ -125,7 +125,7 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
         ).apply { topMargin = dp(20) })
         content.addView(emptyText)
 
-        // Apps em páginas: desliza para o lado para ver mais (sem rolagem vertical).
+        // Apps in pages: swipe sideways to see more (no vertical scrolling).
         content.addView(pager, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         content.addView(dots, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(24)))
         pager.onPageChanged = { updateDots() }
@@ -133,13 +133,13 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
         addView(content, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
-    /** Na prévia, nada é clicável. */
+    /** In the preview, nothing is clickable. */
     override fun onInterceptTouchEvent(ev: MotionEvent) = !interactive || super.onInterceptTouchEvent(ev)
 
     private var wallpaperKey: String? = null
     private var fontId: String? = null
 
-    /** Aplica fundo e fonte; não faz nada se nada mudou (é chamado a cada volta ao início). */
+    /** Applies background and font; does nothing if nothing changed (called every time it goes back home). */
     fun applyWallpaper(prefs: Prefs) {
         val key = Look.wallpaperKey(context, prefs)
         if (key != wallpaperKey) {
@@ -151,11 +151,11 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
             applyFont(font)
             fontId = font
             labelTypeface = null
-            request?.let { buildPages() } // os nomes dos apps também usam a fonte
+            request?.let { buildPages() } // the app names also use the font
         }
     }
 
-    /** Relógio, data e textos da tela com a fonte escolhida para os nomes dos apps. */
+    /** Clock, date and screen texts with the font chosen for the app names. */
     private fun applyFont(id: String) {
         val chosen = Fonts.typeface(context, id)
         clock.typeface = chosen ?: Typeface.create("sans-serif-light", Typeface.NORMAL)
@@ -168,17 +168,17 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
         val apps: List<AppEntry>, val size: Int, val style: Int, val showLabels: Boolean,
         val onClick: (AppEntry) -> Unit, val onLongClick: ((AppEntry) -> Unit)?,
     ) {
-        /** Mesmo conteúdo na tela (os cliques são lidos do pedido atual, então não contam). */
+        /** Same content on screen (the clicks are read from the current request, so they don't count). */
         fun sameLook(o: Request) = apps == o.apps && size == o.size && style == o.style &&
             showLabels == o.showLabels && (onLongClick == null) == (o.onLongClick == null)
     }
     private var request: Request? = null
-    /** Geração do pacote de ícones usada na última montagem. */
+    /** Icon pack generation used in the last build. */
     private var builtGeneration = -1
-    /** Fonte dos nomes dos apps, criada uma vez por montagem (não uma por bloco). */
+    /** Font of the app names, created once per build (not once per tile). */
     private var labelTypeface: Typeface? = null
 
-    /** Mostra os apps; as páginas são montadas conforme o espaço disponível na tela. */
+    /** Shows the apps; the pages are built according to the space available on the screen. */
     fun showApps(
         apps: List<AppEntry>, size: Int, style: Int, showLabels: Boolean = true,
         onLongClick: ((AppEntry) -> Unit)? = null, onClick: (AppEntry) -> Unit,
@@ -186,19 +186,19 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
         val next = Request(apps, size, style, showLabels, onClick, onLongClick)
         val old = request
         request = next
-        // Voltar ao início sem nada mudado não remonta a grade (é o caso mais comum).
+        // Going back home with nothing changed doesn't rebuild the grid (the most common case).
         if (old != null && old.sameLook(next) && builtGeneration == IconPacks.generation && pager.pageCount > 0) return
         buildPages()
     }
 
-    /** Redesenha os apps com os ícones atuais (depois que o pacote de ícones termina de carregar). */
+    /** Redraws the apps with the current icons (after the icon pack finishes loading). */
     fun refreshIcons() {
         icons.clear()
         iconGeneration = IconPacks.generation
         buildPages()
     }
 
-    /** Volta para a primeira página. */
+    /** Goes back to the first page. */
     fun firstPage() = pager.setPage(0)
 
     private fun buildPages() = Perf.section("SimpleScreen.buildPages") { buildPagesNow() }
@@ -207,7 +207,7 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
         val req = request ?: return
         val w = pager.width
         val h = pager.height
-        if (w == 0 || h == 0) return // ainda sem tamanho: onResize chama de novo
+        if (w == 0 || h == 0) return // no size yet: onResize calls again
         builtGeneration = IconPacks.generation
 
         val keep = pager.currentPage
@@ -216,7 +216,7 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
         val padBottom = dp(4)
         val available = h - padTop - padBottom
 
-        // Monta as linhas e mede cada uma; enche cada página até não caber mais.
+        // Builds the rows and measures each one; fills each page until nothing else fits.
         val widthSpec = MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY)
         val heightSpec = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
         var page: LinearLayout? = null
@@ -253,16 +253,16 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
             for (app in rowApps) {
                 val icon = icons.getValue(app.key).second
                 val tile = Look.tile(context, app, icon, req.size, req.style, req.showLabels, font)
-                // Lê o pedido atual: a grade pode ser reaproveitada com callbacks novos.
+                // Reads the current request: the grid can be reused with new callbacks.
                 tile.setOnClickListener { request?.onClick?.invoke(app) }
                 if (req.onLongClick != null) tile.setOnLongClickListener { request?.onLongClick?.invoke(app); true }
                 row.addView(tile, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
                     setMargins(gap, gap, gap, gap)
                 })
             }
-            // Completa a última linha para os blocos manterem a largura. O espaço precisa ser
-            // MATCH_PARENT também: se algum filho tiver altura fixa, o LinearLayout ignora a
-            // altura dos filhos MATCH_PARENT e os blocos ficam com altura zero.
+            // Fills the last row so the tiles keep their width. The spacer must be
+            // MATCH_PARENT too: if any child has a fixed height, LinearLayout ignores the
+            // height of the MATCH_PARENT children and the tiles end up with zero height.
             repeat(cols - rowApps.size) {
                 row.addView(Space(context), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
                     setMargins(gap, gap, gap, gap)
@@ -272,14 +272,14 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
         } }
     }
 
-    /** Garante em [icons] o ícone de cada app (reaproveita os já carregados; os novos, em paralelo). */
+    /** Makes sure [icons] has each app's icon (reuses the loaded ones; the new ones in parallel). */
     private fun loadIcons(apps: List<AppEntry>) {
         val missing = apps.filter { icons[it.key]?.first !== it }
         if (missing.isEmpty()) return
         Icons.get(context, missing).forEachIndexed { i, d -> icons[missing[i].key] = missing[i] to d }
     }
 
-    /** Bolinhas de página. Ficam invisíveis (não somem) para o espaço das páginas não mudar. */
+    /** Page dots. They become invisible (not gone) so the pages' space doesn't change. */
     private fun updateDots() {
         val n = pager.pageCount
         dots.visibility = if (n > 1) View.VISIBLE else View.INVISIBLE

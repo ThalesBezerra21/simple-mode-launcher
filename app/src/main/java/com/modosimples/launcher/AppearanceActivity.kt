@@ -24,30 +24,30 @@ import com.modosimples.launcher.Ui.dp
 import com.modosimples.launcher.Ui.padForSystemBars
 import kotlin.concurrent.thread
 
-/** Fundo, tamanho e estilo dos blocos, com prévia ao vivo da tela simples. */
+/** Background, tile size and style, with a live preview of the simple screen. */
 class AppearanceActivity : ThemedActivity() {
 
     private lateinit var prefs: Prefs
     private lateinit var scroll: ScrollView
     private lateinit var content: LinearLayout
     private lateinit var preview: SimpleScreenView
-    /** Moldura da prévia: criada uma vez e reaproveitada, para não piscar a cada mudança. */
+    /** Preview frame: created once and reused, so it doesn't flicker on every change. */
     private var previewWrapper: View? = null
     private var wallpaperRow: HorizontalScrollView? = null
-    /** Borda da moldura da prévia (muda de cor com o tema). */
+    /** Border of the preview frame (changes color with the theme). */
     private var previewBorder: GradientDrawable? = null
-    /** Miniaturas de fundo pelo valor salvo ("preset:N", "image"), para marcar a escolhida sem refazer a tela. */
+    /** Background thumbnails by saved value ("preset:N", "image"), to mark the chosen one without rebuilding the screen. */
     private val swatches = LinkedHashMap<String, Swatch>()
     private class Swatch(val col: View, val ring: GradientDrawable, val label: TextView, val name: String)
     private var packs: List<IconPacks.Info> = emptyList()
-    /** Textos de progresso dos downloads de pacotes, para atualizar sem refazer a tela. */
+    /** Progress texts of the icon pack downloads, to update them without rebuilding the screen. */
     private val downloadStatus = HashMap<String, TextView>()
-    /** Downloads em andamento e pacotes baixados na última montagem da tela. */
+    /** Downloads in progress and downloaded packs at the last screen build. */
     private var downloadState = ""
     private val downloadListener: () -> Unit = { onDownloadsChanged() }
-    /** Rolagem a restaurar depois de refazer a tela (troca da fonte do app). */
+    /** Scroll position to restore after rebuilding the screen (app font change). */
     private var restoreScrollY: Int? = null
-    /** Fileiras de fontes ("app", "labels"), para manter a rolagem lateral ao refazer a tela. */
+    /** Font rows ("app", "labels"), to keep the horizontal scroll when rebuilding the screen. */
     private val fontRows = HashMap<String, HorizontalScrollView>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -69,14 +69,14 @@ class AppearanceActivity : ThemedActivity() {
         Kiosk.clearExternal(this, prefs)
         packs = Perf.section("Appearance.iconPacks") { IconPacks.available(this) }
         IconPackDownloads.addListener(downloadListener)
-        // Pacote escolhido foi desinstalado: volta para os ícones do sistema.
+        // Chosen pack was uninstalled: falls back to the system icons.
         if (prefs.iconPack != null && packs.none { it.pkg == prefs.iconPack }) prefs.iconPack = null
         syncIconPack()
-        // Voltando de uma subtela (ordem, seletor de foto...) sem nada mudado: a tela fica como está.
+        // Coming back from a sub-screen (order, photo picker...) with nothing changed: the screen stays as it is.
         if (builtState == null || builtState != screenState()) Perf.section("Appearance.build") { build() }
     }
 
-    /** Tudo o que a tela mostra; se não mudou, não precisa remontar. */
+    /** Everything the screen shows; if it didn't change, no rebuild is needed. */
     private var builtState: List<Any?>? = null
     private fun screenState(): List<Any?> = listOf(
         prefs.snapshot(), Look.wallpaperKey(this, prefs), IconPacks.generation, packs, currentDownloadState(),
@@ -97,7 +97,7 @@ class AppearanceActivity : ThemedActivity() {
         builtState = screenState()
         val y = restoreScrollY ?: scroll.scrollY
         restoreScrollY = null
-        val x = wallpaperRow?.scrollX // null na primeira vez: rola até o fundo escolhido
+        val x = wallpaperRow?.scrollX // null the first time: scrolls to the chosen background
         content.removeAllViews()
 
         content.addView(Ui.text(this, getString(R.string.appearance), 30f, bold = true))
@@ -151,7 +151,7 @@ class AppearanceActivity : ThemedActivity() {
         section(getString(R.string.font_app))
         content.addView(fontPicker("app", prefs.appFont) {
             prefs.appFont = it
-            recreate() // as telas do app pegam a fonte pelo tema: refaz esta para mostrar já
+            recreate() // the app's screens take the font from the theme: rebuilds this one to show it right away
         })
 
         section(getString(R.string.order))
@@ -159,7 +159,7 @@ class AppearanceActivity : ThemedActivity() {
             startActivity(Intent(this, OrderActivity::class.java))
         })
 
-        // Restaura as rolagens antes do primeiro desenho (com post, aparecia um quadro no início).
+        // Restores the scroll positions before the first draw (with post, one frame showed at the start).
         val row = wallpaperRow!!
         content.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
             override fun onPreDraw(): Boolean {
@@ -171,30 +171,30 @@ class AppearanceActivity : ThemedActivity() {
         })
     }
 
-    /** Posição da fileira de fundos que deixa o escolhido à vista, perto do começo. */
+    /** Position of the background row that keeps the chosen one in view, near the start. */
     private fun selectedSwatchX(): Int {
         val col = swatches[prefs.wallpaper]?.col ?: return 0
         return (col.left - dp(24)).coerceAtLeast(0)
     }
 
-    /** Marca o fundo escolhido e atualiza só a prévia (a tela não é refeita). */
+    /** Marks the chosen background and updates only the preview (the screen isn't rebuilt). */
     private fun selectWallpaper(value: String) {
         prefs.wallpaper = value
         preview.applyWallpaper(prefs)
         for ((key, sw) in swatches) markSwatch(sw, key == value)
         syncLockScreen()
-        // Tema "Do fundo": as cores do app acompanham o fundo novo.
+        // "From background" theme: the app colors follow the new background.
         if (prefs.themeMode == Theme.MODE_WALLPAPER) applyTheme()
     }
 
-    /** Aplica o tema escolhido nesta tela na hora, sem fechá-la. */
+    /** Applies the chosen theme to this screen right away, without closing it. */
     private fun applyTheme() {
         reapplyTheme()
         scroll.setBackgroundColor(Ui.BG)
         build()
     }
 
-    /** Com a opção ligada, leva o fundo atual para a tela de bloqueio. */
+    /** With the option on, takes the current background to the lock screen. */
     private fun syncLockScreen() {
         if (!prefs.lockScreenWallpaper || !Look.lockScreenSupported(this)) return
         Look.applyToLockScreen(this, prefs) { ok ->
@@ -202,7 +202,7 @@ class AppearanceActivity : ThemedActivity() {
         }
     }
 
-    /** "Usar também na tela de bloqueio": vale para o fundo atual e para as próximas trocas. */
+    /** "Also use on the lock screen": applies to the current background and to the next changes. */
     private fun lockScreenSwitch(): View = Switch(this).apply {
         text = getString(R.string.lock_screen_too)
         setTextColor(Ui.TEXT)
@@ -219,7 +219,7 @@ class AppearanceActivity : ThemedActivity() {
             .apply { topMargin = dp(12) }
     }
 
-    /** "Surpresa do dia": fundo, fontes e ícones sorteados todo dia. Ao ligar, já sorteia. */
+    /** "Surprise of the day": background, fonts and icons drawn every day. Turning it on draws right away. */
     private fun dailyShuffleSwitch(): View = Switch(this).apply {
         text = getString(R.string.daily_shuffle)
         setTextColor(Ui.TEXT)
@@ -232,27 +232,27 @@ class AppearanceActivity : ThemedActivity() {
             prefs.dailyShuffle = on
             if (!on) return@setOnCheckedChangeListener
             DailyShuffle.shuffleNow(this@AppearanceActivity, prefs)
-            recreate() // a fonte do app pode ter mudado
+            recreate() // the app font may have changed
         }
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply { topMargin = dp(16) }
     }
 
     private fun markSwatch(sw: Swatch, selected: Boolean) {
-        // Escolhido: contorno azul por cima da borda da miniatura; senão, a borda clara fininha.
+        // Chosen: blue outline over the thumbnail border; otherwise, the thin light border.
         if (selected) sw.ring.setStroke(dp(3), Ui.ACCENT) else sw.ring.setStroke(dp(1), palette.line)
         sw.label.setTextColor(if (selected) Ui.TEXT else Ui.MUTED)
         sw.col.contentDescription = sw.name + if (selected) ", " + getString(R.string.selected) else ""
     }
 
-    /** Atualiza a prévia com as escolhas atuais (fundo, apps, tamanho, estilo, nomes). */
+    /** Updates the preview with the current choices (background, apps, size, style, names). */
     private fun refreshPreview() {
         preview.applyWallpaper(prefs)
         val apps = Apps.allowed(this, prefs.allowedApps).ifEmpty { Apps.launchable(this).take(4) }
         preview.showApps(apps, prefs.iconSize, prefs.tileStyle, prefs.showLabels) {}
     }
 
-    /** Miniatura da tela simples, do tamanho proporcional da tela do aparelho. */
+    /** Thumbnail of the simple screen, proportional to the device screen size. */
     private fun previewFrame(): View {
         val dm = resources.displayMetrics
         val scale = 0.42f
@@ -293,13 +293,13 @@ class AppearanceActivity : ThemedActivity() {
         }
         swatches.clear()
 
-        // Foto já escolhida (se houver)
+        // Photo already chosen (if any)
         Look.wallpaperBitmap(this)?.let { bmp ->
             row.addView(swatch(getString(R.string.your_photo), "image", ImageView(this).apply {
                 setImageBitmap(bmp); scaleType = ImageView.ScaleType.CENTER_CROP
             }))
         }
-        // Escolher nova foto
+        // Choose a new photo
         row.addView(swatch(getString(R.string.choose_photo), null, TextView(this).apply {
             text = "+"
             gravity = Gravity.CENTER
@@ -307,7 +307,7 @@ class AppearanceActivity : ThemedActivity() {
             textSize = 30f
             setBackgroundColor(Ui.TILE)
         }) { pickImage() })
-        // Fundos prontos
+        // Built-in backgrounds
         Look.PRESETS.forEachIndexed { i, p ->
             row.addView(swatch(getString(p.name), "preset:$i", View(this).apply {
                 background = Look.presetDrawable(i)
@@ -320,14 +320,14 @@ class AppearanceActivity : ThemedActivity() {
         }
     }
 
-    /** Lê o pacote de ícones escolhido em segundo plano e atualiza a prévia quando terminar. */
+    /** Reads the chosen icon pack in the background and updates the preview when it's done. */
     private fun syncIconPack() = IconPacks.sync(this, prefs.iconPack) { if (!isDestroyed) build() }
 
     private fun currentDownloadState(): String = IconPackDownloads.CATALOG.joinToString(",") {
         it.pkg + ":" + (IconPackDownloads.progress(it.pkg) != null) + ":" + IconPackDownloads.isDownloaded(this, it.pkg)
     }
 
-    /** Download andou: só troca o texto; começou, terminou ou foi apagado: refaz a lista. */
+    /** Download progressed: only swaps the text; started, finished or was deleted: rebuilds the list. */
     private fun onDownloadsChanged() {
         if (isDestroyed) return
         val state = currentDownloadState()
@@ -370,7 +370,7 @@ class AppearanceActivity : ThemedActivity() {
                 IconPackDownloads.Failure.STORAGE -> R.string.icon_pack_failed_storage
             }
             if (msg != null) Toast.makeText(app, app.getString(msg), Toast.LENGTH_LONG).show()
-            // Deu certo e a tela ainda está aberta: já escolhe o pacote baixado.
+            // It worked and the screen is still open: picks the downloaded pack right away.
             else if (!isDestroyed && prefs.iconPack == null) {
                 prefs.iconPack = pack.pkg
                 syncIconPack()
@@ -380,8 +380,8 @@ class AppearanceActivity : ThemedActivity() {
     }
 
     /**
-     * "Padrão do sistema" + os pacotes instalados ou baixados, um por linha; embaixo, os
-     * pacotes open source que dá para baixar (ver [IconPackDownloads]).
+     * "System default" + the installed or downloaded packs, one per row; below, the
+     * open-source packs that can be downloaded (see [IconPackDownloads]).
      */
     private fun iconPackPicker(): View {
         val list = LinearLayout(this).apply {
@@ -392,7 +392,7 @@ class AppearanceActivity : ThemedActivity() {
         downloadState = currentDownloadState()
         val current = prefs.iconPack
 
-        /** Linha da lista: ícone, nome (e uma linha menor opcional) e um botão opcional à direita. */
+        /** List row: icon, name (and an optional smaller line) and an optional button on the right. */
         fun row(
             label: String, sub: String?, icon: android.graphics.drawable.Drawable?, selected: Boolean,
             onClick: () -> Unit, trailing: View? = null,
@@ -467,7 +467,7 @@ class AppearanceActivity : ThemedActivity() {
                     else confirmDownload(d)
                 })
                 if (progress != null && subView != null) {
-                    // A linha de status vira só o progresso (o crédito fica de fora enquanto baixa).
+                    // The status line becomes just the progress (the credit is left out while downloading).
                     subView.text = status
                     downloadStatus[d.pkg] = subView
                 }
@@ -476,7 +476,7 @@ class AppearanceActivity : ThemedActivity() {
         return list
     }
 
-    /** Fileira com as fontes, cada uma escrita nela mesma. */
+    /** Row with the fonts, each one written in itself. */
     private fun fontPicker(key: String, selected: String, onSelect: (String) -> Unit): View {
         val oldX = fontRows[key]?.scrollX
         val row = LinearLayout(this).apply {
@@ -509,7 +509,7 @@ class AppearanceActivity : ThemedActivity() {
             isHorizontalScrollBarEnabled = false
             addView(row)
             fontRows[key] = this
-            // Mesma rolagem de antes; na primeira vez, deixa a fonte escolhida à vista.
+            // Same scroll position as before; the first time, keeps the chosen font in view.
             val i = Fonts.ALL.indexOf(Fonts.get(selected))
             val x = oldX ?: ((i - 1) * dp(104)).coerceAtLeast(0)
             viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
@@ -522,7 +522,7 @@ class AppearanceActivity : ThemedActivity() {
         }
     }
 
-    /** Miniatura de um fundo. [value] é o valor salvo ao tocar; null = ação ([onClick]). */
+    /** Thumbnail of a background. [value] is the value saved on tap; null = action ([onClick]). */
     private fun swatch(label: String, value: String?, inner: View, onClick: (() -> Unit)? = null): View {
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -531,8 +531,8 @@ class AppearanceActivity : ThemedActivity() {
             contentDescription = label
             setOnClickListener { if (value != null) selectWallpaper(value) else onClick?.invoke() }
         }
-        // Contorno desenhado na própria miniatura (mesma forma e mesmo recorte): encosta
-        // exatamente na borda, sem sobrar fundo entre o contorno e a imagem.
+        // Outline drawn on the thumbnail itself (same shape and same clipping): it touches
+        // the border exactly, with no background left between the outline and the image.
         val ringShape = GradientDrawable().apply {
             cornerRadius = dp(14).toFloat()
             setStroke(dp(1), palette.line)
@@ -549,7 +549,7 @@ class AppearanceActivity : ThemedActivity() {
         }
         ring.addView(clip, FrameLayout.LayoutParams(dp(64), dp(104)))
         col.addView(ring)
-        // Nomes compridos ("Algodão doce") diminuem para caber em vez de ficarem cortados.
+        // Long names ("Cotton candy") shrink to fit instead of being cut off.
         val text = oneLine(Ui.text(this, label, 13f, Ui.MUTED), 13, 10).apply { setPadding(0, dp(6), 0, 0) }
         col.addView(text, LinearLayout.LayoutParams(dp(76), ViewGroup.LayoutParams.WRAP_CONTENT))
         if (value != null) {
@@ -580,7 +580,7 @@ class AppearanceActivity : ThemedActivity() {
                 addView(oneLine(Ui.text(this@AppearanceActivity, subtitle, 13f,
                     if (on) Palette.withAlpha(fg, 220) else Ui.MUTED), 13, 9),
                     LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            // MATCH_PARENT na altura: todos os blocos da linha ficam com a altura do maior.
+            // MATCH_PARENT for the height: every tile in the row gets the height of the tallest.
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
                 setMargins(dp(4), 0, dp(4), 0)
             })
@@ -588,7 +588,7 @@ class AppearanceActivity : ThemedActivity() {
         return row
     }
 
-    /** Texto numa linha só, que diminui para caber (com fonte grande ou nomes compridos). */
+    /** Text on a single line that shrinks to fit (with a large font or long names). */
     private fun oneLine(t: TextView, maxSp: Int, minSp: Int): TextView = t.apply {
         gravity = Gravity.CENTER
         maxLines = 1
@@ -605,7 +605,7 @@ class AppearanceActivity : ThemedActivity() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
             .setType("image/*")
-        // Com o bloqueio total, libera o seletor de imagens só enquanto ele estiver aberto.
+        // With full lock, allows the image picker only while it's open.
         Kiosk.allowExternal(this, prefs, intent)
         try {
             @Suppress("DEPRECATION")

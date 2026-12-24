@@ -13,8 +13,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 /**
- * Cores e componentes de alto contraste, inspirados no Acesso Assistido.
- * As cores vêm do tema escolhido ([Theme.current]).
+ * High-contrast colors and components, inspired by Assistive Access.
+ * The colors come from the chosen theme ([Theme.current]).
  */
 object Ui {
     val BG get() = Theme.current.bg
@@ -24,7 +24,7 @@ object Ui {
     val ACCENT get() = Theme.current.accent
     val DANGER get() = Theme.current.danger
 
-    /** Cor de texto legível sobre [bg] (transparente = sobre o fundo da tela). */
+    /** Readable text color on [bg] (transparent = on the screen background). */
     fun onColor(bg: Int): Int {
         val p = Theme.current
         if (Color.alpha(bg) < 128) return p.text
@@ -33,13 +33,13 @@ object Ui {
         return if (bgLight == p.light) p.text else if (bgLight) Color.rgb(18, 18, 20) else Color.WHITE
     }
 
-    /** Aplica padding base + barras do sistema (o Android 15+ desenha atrás delas). */
+    /** Applies base padding + system bars (Android 15+ draws behind them). */
     fun android.view.View.padForSystemBars(l: Int, t: Int, r: Int, b: Int, ime: Boolean = false) {
         setOnApplyWindowInsetsListener { v, insets ->
             if (android.os.Build.VERSION.SDK_INT >= 30) {
                 val bars = insets.getInsets(
                     android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout() or
-                        // teclado aberto: o conteúdo fica acima dele (tela com adjustNothing)
+                        // keyboard open: the content stays above it (screen with adjustNothing)
                         (if (ime) android.view.WindowInsets.Type.ime() else 0)
                 )
                 v.setPadding(l + bars.left, t + bars.top, r + bars.right, b + bars.bottom)
@@ -69,7 +69,7 @@ object Ui {
             text = s
             setTextColor(color)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, sp)
-            if (bold) setTypeface(typeface, Typeface.BOLD) // mantém a fonte escolhida
+            if (bold) setTypeface(typeface, Typeface.BOLD) // keeps the chosen font
         }
 
     fun button(ctx: Context, s: CharSequence, color: Int = TILE, onClick: () -> Unit) =
@@ -88,7 +88,7 @@ object Ui {
             ).apply { with(ctx) { topMargin = dp(10) } }
         }
 
-    /** Ícone do cadeado pequeno, na cor discreta (a do texto, meio transparente). */
+    /** Small lock icon, in the subtle color (the text color, half transparent). */
     fun lockIcon(ctx: Context, sizeDp: Int = 14, color: Int = Theme.current.text): android.graphics.drawable.Drawable =
         ctx.getDrawable(R.drawable.ic_lock_small)!!.mutate().apply {
             setTint(Palette.withAlpha(color, 150))
@@ -96,13 +96,13 @@ object Ui {
             setBounds(0, 0, px, px)
         }
 
-    /** Marca um texto/botão com o cadeado pequeno no fim: a ação pede o PIN. */
+    /** Marks a text/button with the small lock at the end: the action asks for the PIN. */
     fun markLocked(view: TextView) {
         view.setCompoundDrawablesRelative(null, null, lockIcon(view.context, color = view.currentTextColor), null)
         view.compoundDrawablePadding = with(view.context) { dp(10) }
     }
 
-    /** Cadeado pequeno dentro de um texto (no lugar de [placeholder]). */
+    /** Small lock inside a text (in place of [placeholder]). */
     fun withInlineLock(ctx: Context, text: String, placeholder: String = "🔒"): CharSequence {
         val i = text.indexOf(placeholder)
         if (i < 0) return text

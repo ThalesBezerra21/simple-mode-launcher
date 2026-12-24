@@ -18,29 +18,29 @@ import java.util.Locale
 import kotlin.concurrent.thread
 
 /**
- * Atualizações pelas releases do GitHub: confere a última versão publicada, baixa o APK
- * assinado e instala com o PackageInstaller. Como Device Owner (bloqueio total) a instalação
- * é silenciosa; senão o Android pede confirmação. O resumo mostrado na tela de nova versão é
- * o anexo in-app-summary.json da release, gerado de release-notes/X.Y.Z.md (veja CONTRIBUTING.md).
+ * Updates from the GitHub releases: checks the latest published version, downloads the signed
+ * APK and installs it with PackageInstaller. As Device Owner (full lock) the install
+ * is silent; otherwise Android asks for confirmation. The summary shown on the new version screen is
+ * the release's in-app-summary.json asset, generated from release-notes/X.Y.Z.md (see CONTRIBUTING.md).
  */
 object Updates {
 
     private const val REPO = "ThalesBezerra21/simple-mode-launcher"
     private const val LATEST = "https://api.github.com/repos/$REPO/releases/latest"
-    /** Verificação automática no máximo a cada 6 horas (a API do GitHub aceita 60 por hora). */
+    /** Automatic check at most every 6 hours (the GitHub API allows 60 per hour). */
     private const val CHECK_EVERY_MS = 6 * 60 * 60 * 1000L
-    /** Anexo da release com o resumo de cada língua: {"en": "...", "pt": "...", ...}. */
+    /** Release asset with the summary in each language: {"en": "...", "pt": "...", ...}. */
     private const val SUMMARY_ASSET = "in-app-summary.json"
     private const val ACTION_INSTALL_STATUS = "com.modosimples.launcher.INSTALL_STATUS"
 
-    /** Versão publicada mais nova que a instalada. */
+    /** Published version newer than the installed one. */
     class Release(
         val version: String,
-        /** Conteúdo do in-app-summary.json da release (vazio se não houver). */
+        /** Content of the release's in-app-summary.json (empty if there's none). */
         val summary: String,
         val apkUrl: String,
         val apkBytes: Long,
-        /** SHA-256 do APK informado pelo GitHub, se houver. */
+        /** SHA-256 of the APK reported by GitHub, if any. */
         val sha256: String?,
     )
 
@@ -59,7 +59,7 @@ object Updates {
     private var checking = false
     private var cancelled = false
 
-    /** Situação do download / instalação (só muda na thread principal). */
+    /** Download / install state (only changes on the main thread). */
     var state: State = State.Idle
         private set
 
@@ -77,7 +77,7 @@ object Updates {
     @Suppress("DEPRECATION")
     private fun PackageInfo.code(): Long = if (Build.VERSION.SDK_INT >= 28) longVersionCode else versionCode.toLong()
 
-    /** Compara versões MAJOR.MINOR.PATCH (partes que faltam contam como 0). */
+    /** Compares MAJOR.MINOR.PATCH versions (missing parts count as 0). */
     fun isNewer(candidate: String, current: String): Boolean {
         val a = candidate.split('.').map { it.toIntOrNull() ?: 0 }
         val b = current.split('.').map { it.toIntOrNull() ?: 0 }
@@ -89,7 +89,7 @@ object Updates {
         return false
     }
 
-    /** A última versão encontrada, se for mais nova que a instalada. */
+    /** The latest version found, if it's newer than the installed one. */
     fun available(ctx: Context): Release? {
         val sp = sp(ctx)
         val version = sp.getString(K_VERSION, null) ?: return null
@@ -103,13 +103,13 @@ object Updates {
         )
     }
 
-    /** Verifica em segundo plano se já passou o intervalo desde a última verificação. */
+    /** Checks in the background whether the interval since the last check has passed. */
     fun checkIfDue(ctx: Context) {
         if (System.currentTimeMillis() - sp(ctx).getLong(K_LAST_CHECK, 0) < CHECK_EVERY_MS) return
         check(ctx) {}
     }
 
-    /** Consulta a última release agora; [onDone] roda na thread principal. */
+    /** Queries the latest release now; [onDone] runs on the main thread. */
     fun check(ctx: Context, onDone: (CheckResult) -> Unit) {
         if (checking) return
         checking = true
@@ -159,13 +159,13 @@ object Updates {
         return CheckResult.NEW
     }
 
-    /** Baixa o in-app-summary.json (pequeno); sem ele a tela mostra "sem resumo". */
+    /** Downloads in-app-summary.json (small); without it the screen shows "no summary". */
     private fun fetchSummary(url: String): String = try {
         val conn = open(url)
         if (conn == null) "" else try {
-            if (conn.contentLengthLong > 256 * 1024) throw java.io.IOException("resumo grande demais")
+            if (conn.contentLengthLong > 256 * 1024) throw java.io.IOException("summary too large")
             val text = conn.inputStream.bufferedReader().use { it.readText() }
-            JSONObject(text) // só guarda se for um JSON válido
+            JSONObject(text) // only keeps it if it's valid JSON
             text
         } finally {
             conn.disconnect()
@@ -175,8 +175,8 @@ object Updates {
     }
 
     /**
-     * Abre [url] seguindo os redirecionamentos do GitHub (no máximo alguns, só em https).
-     * Devolve a conexão com resposta 200, ou null.
+     * Opens [url] following GitHub's redirects (at most a few, only over https).
+     * Returns the connection with a 200 response, or null.
      */
     private fun open(url: String): HttpURLConnection? {
         var conn = URL(url).openConnection() as HttpURLConnection
@@ -202,20 +202,20 @@ object Updates {
     }
 
     /**
-     * Resumo na língua do aparelho, a partir do JSON {"en": "...", "pt": "...", "zh-CN": "..."}:
-     * a língua com o país, senão só a língua, senão inglês. Itens de lista viram "•" e
-     * marcações simples do Markdown somem.
+     * Summary in the device language, from the JSON {"en": "...", "pt": "...", "zh-CN": "..."}:
+     * the language with the country, otherwise just the language, otherwise English. List items become "•" and
+     * simple Markdown markup goes away.
      */
     fun summaryFor(summaryJson: String, locale: Locale = Locale.getDefault()): String {
         val json = try { JSONObject(summaryJson) } catch (_: Exception) { return "" }
         val texts = json.keys().asSequence().associate { it.lowercase() to json.optString(it).trim() }
             .filterValues { it.isNotEmpty() }
-        // O Android ainda chama o indonésio de "in" em alguns lugares; as notas usam "id".
+        // Android still calls Indonesian "in" in some places; the notes use "id".
         val lang = locale.language.lowercase().let { if (it == "in") "id" else it }
         val country = locale.country.lowercase()
         val text = (if (country.isNotEmpty()) texts["$lang-$country"] else null)
             ?: texts[lang] ?: texts["en"] ?: texts.values.firstOrNull() ?: return ""
-        // Como no Markdown, uma linha que continua a anterior (não é item novo nem linha vazia) é a mesma frase.
+        // As in Markdown, a line that continues the previous one (not a new item or an empty line) is the same sentence.
         val merged = mutableListOf<String>()
         for (raw in text.lines()) {
             val line = raw.trim()
@@ -234,11 +234,11 @@ object Updates {
         }.replace(Regex("\n{3,}"), "\n\n")
     }
 
-    // ---------- Download e instalação ----------
+    // ---------- Download and install ----------
 
     private fun apkFile(ctx: Context) = File(File(ctx.applicationContext.cacheDir, "update"), "update.apk")
 
-    /** Baixa [release] e instala. Chame na thread principal. */
+    /** Downloads [release] and installs it. Call on the main thread. */
     fun downloadAndInstall(ctx: Context, release: Release) {
         if (state is State.Downloading || state is State.Installing) return
         val app = ctx.applicationContext
@@ -293,7 +293,7 @@ object Updates {
             if (release.apkBytes > 0 && done != release.apkBytes) return Failure.NETWORK
             val hex = digest.digest().joinToString("") { "%02x".format(it) }
             if (release.sha256 != null && !hex.equals(release.sha256, ignoreCase = true)) return Failure.FILE
-            // Tem de ser este app, numa versão mais nova (a assinatura o Android confere ao instalar).
+            // It has to be this app, in a newer version (Android checks the signature when installing).
             val info = ctx.packageManager.getPackageArchiveInfo(part.path, 0) ?: return Failure.FILE
             if (info.packageName != ctx.packageName || info.code() <= packageInfo(ctx).code()) return Failure.FILE
             target.delete()
@@ -326,21 +326,21 @@ object Updates {
                         session.fsync(out)
                     }
                     val status = Intent(ctx, InstallReceiver::class.java).setAction(ACTION_INSTALL_STATUS)
-                    // MUTABLE: o sistema preenche o resultado nos extras.
+                    // MUTABLE: the system fills the result into the extras.
                     val flags = PendingIntent.FLAG_UPDATE_CURRENT or
                         (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
                     session.commit(PendingIntent.getBroadcast(ctx, id, status, flags).intentSender)
                 }
                 true
             } catch (e: Exception) {
-                android.util.Log.w("ModoSimples", "instalação da atualização falhou: ${e.message}")
+                android.util.Log.w("ModoSimples", "update install failed: ${e.message}")
                 false
             }
             if (!ok) main.post { setState(State.Failed(Failure.INSTALL)) }
         }
     }
 
-    /** Resultado da instalação. Em caso de sucesso o processo é encerrado pelo próprio Android. */
+    /** Install result. On success the process is ended by Android itself. */
     class InstallReceiver : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
@@ -353,10 +353,10 @@ object Updates {
                         main.post { setState(State.Failed(Failure.INSTALL)) }
                     }
                 }
-                // Sucesso, ou a pessoa tocou em Cancelar na confirmação: o botão volta ao normal.
+                // Success, or the person tapped Cancel on the confirmation: the button goes back to normal.
                 PackageInstaller.STATUS_SUCCESS, PackageInstaller.STATUS_FAILURE_ABORTED -> main.post { setState(State.Idle) }
                 else -> {
-                    android.util.Log.w("ModoSimples", "atualização não instalada: " +
+                    android.util.Log.w("ModoSimples", "update not installed: " +
                         intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE))
                     main.post { setState(State.Failed(Failure.INSTALL)) }
                 }

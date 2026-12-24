@@ -6,10 +6,10 @@ import android.content.pm.PackageManager
 import android.telecom.TelecomManager
 import android.view.inputmethod.InputMethodManager
 
-/** Quais telas podem ficar abertas no modo simples (usado pelas duas proteções). */
+/** Which screens may stay open in simple mode (used by both protections). */
 object Guard {
 
-    /** Barra de status, diálogos do sistema, chamadas e pedidos de permissão dos apps. */
+    /** Status bar, system dialogs, calls and the apps' permission requests. */
     private val ALWAYS = setOf(
         "android",
         "com.android.systemui",
@@ -26,40 +26,40 @@ object Guard {
         "com.google.android.providers.media.module",
     )
 
-    /** Tela onde roda qualquer protetor de tela (de qualquer pacote). */
+    /** Screen where any screen saver runs (from any package). */
     private const val DREAM_ACTIVITY = "android.service.dreams.DreamActivity"
 
-    /** [cls] = classe da tela aberta, quando conhecida. */
+    /** [cls] = class of the open screen, when known. */
     fun isAllowed(ctx: Context, pkg: String, prefs: Prefs, cls: String? = null): Boolean {
-        // Protetor de tela (carregando): sem isso a tela simples o interromperia.
+        // Screen saver (while charging): without this the simple screen would interrupt it.
         if (cls == DREAM_ACTIVITY) return true
         if (pkg == ctx.packageName || pkg in ALWAYS) return true
         if (prefs.allowedApps.any { Apps.packageOf(it) == pkg }) return true
         if (pkg in Kiosk.externalPackages) return true
-        // Seletor de fotos/arquivos: no Android 13+ ele pode vir de outro pacote.
+        // Photo/file picker: on Android 13+ it may come from another package.
         if (Kiosk.externalPackages.isNotEmpty() && pkg in PICKERS) return true
-        // Discador padrão: chamadas recebidas.
+        // Default dialer: incoming calls.
         if (pkg == ctx.getSystemService(TelecomManager::class.java)?.defaultDialerPackage) return true
-        // Compartilhar, escolher app/foto/arquivo, imprimir...
+        // Share, choose app/photo/file, print...
         if (isSystemFunction(ctx, pkg)) return true
-        // Teclados.
+        // Keyboards.
         return ctx.getSystemService(InputMethodManager::class.java)
             ?.enabledInputMethodList?.any { it.packageName == pkg } == true
     }
 
-    /** Resultado de [isSystemFunction] por pacote: muda só com atualização do sistema. */
+    /** Result of [isSystemFunction] per package: only changes with a system update. */
     private val systemFunctions = HashMap<String, Boolean>()
 
     /**
-     * Funções do sistema que os apps permitidos chamam: a tela de compartilhar, o seletor
-     * de apps, de fotos e de arquivos, o Quick Share, a impressão, a tela de recentes...
-     * Cada versão do Android e cada fabricante usa pacotes diferentes, então em vez de uma
-     * lista a regra é: app do sistema e sem ícone na lista de apps (não dá para abrir sozinho).
+     * System functions that the allowed apps call: the share sheet, the app picker,
+     * the photo and file pickers, Quick Share, printing, the recents screen...
+     * Each Android version and each manufacturer uses different packages, so instead of a
+     * list the rule is: a system app with no icon in the app list (it can't be opened on its own).
      *
-     * A tela de recentes (launcher do sistema) entra aqui de propósito: um app de fora
-     * escolhido nela é fechado assim que aparece, com o aviso da tela simples.
-     * Configurações, Play Store, Câmera, Galeria etc. têm ícone e continuam bloqueados.
-     * Pacote que este app não enxerga (visibilidade do Android 11+) conta como bloqueado.
+     * The recents screen (system launcher) is included on purpose: an outside app
+     * chosen there is closed as soon as it shows up, with the simple screen notice.
+     * Settings, Play Store, Camera, Gallery etc. have an icon and stay blocked.
+     * A package this app can't see (Android 11+ visibility) counts as blocked.
      */
     private fun isSystemFunction(ctx: Context, pkg: String): Boolean = synchronized(systemFunctions) {
         systemFunctions.getOrPut(pkg) {

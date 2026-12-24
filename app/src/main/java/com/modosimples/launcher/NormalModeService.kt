@@ -14,10 +14,10 @@ import android.os.Build
 import android.os.IBinder
 
 /**
- * Serviço em primeiro plano ativo apenas no modo normal. Mostra uma notificação
- * "Voltar ao modo simples" e, se a opção estiver ligada, volta ao modo simples
- * assim que a tela desliga. (Um receiver comum não basta: o Android congela o
- * processo do launcher enquanto outro launcher está em uso.)
+ * Foreground service that runs only in normal mode. Shows a "Back to simple mode"
+ * notification and, if the option is on, goes back to simple mode
+ * as soon as the screen turns off. (A regular receiver isn't enough: Android freezes the
+ * launcher process while another launcher is in use.)
  */
 class NormalModeService : Service() {
 
@@ -29,7 +29,7 @@ class NormalModeService : Service() {
             try {
                 startActivity(homeIntent(context))
             } catch (_: Exception) {
-                // Se o sistema bloquear, o modo simples aparece no próximo toque em Home.
+                // If the system blocks it, simple mode shows up on the next Home tap.
             }
             stopSelf()
         }

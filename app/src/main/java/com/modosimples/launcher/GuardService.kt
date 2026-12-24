@@ -9,15 +9,15 @@ import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
 
 /**
- * Proteção do modo simples sem o bloqueio total (serviço de acessibilidade).
+ * Simple mode protection without full lock (accessibility service).
  *
- * A tela de apps recentes é desenhada pelo launcher do sistema (Pixel Launcher,
- * One UI…), não por este app, então ela mostra os apps recentes e o papel de parede
- * do sistema. Com o modo simples ativo, assim que aparece uma tela de um app não
- * permitido (os recentes, um app aberto pelos recentes ou por uma notificação,
- * as configurações…), este serviço volta para a tela simples.
+ * The recent apps screen is drawn by the system launcher (Pixel Launcher,
+ * One UI…), not by this app, so it shows the recent apps and the system
+ * wallpaper. With simple mode on, as soon as a screen of an app that isn't
+ * allowed shows up (recents, an app opened from recents or from a notification,
+ * the settings…), this service goes back to the simple screen.
  *
- * Com o bloqueio total (Device Owner) ativo ele não faz nada: o Android já bloqueia.
+ * With full lock (Device Owner) on it does nothing: Android already blocks it.
  */
 class GuardService : AccessibilityService() {
 
@@ -34,7 +34,7 @@ class GuardService : AccessibilityService() {
         if (now - lastHome < 300) return
         lastHome = now
         performGlobalAction(GLOBAL_ACTION_HOME)
-        // Garante a tela simples mesmo se o botão Home levar a outro launcher.
+        // Ensures the simple screen even if the Home button leads to another launcher.
         try {
             startActivity(Intent(this, HomeActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)

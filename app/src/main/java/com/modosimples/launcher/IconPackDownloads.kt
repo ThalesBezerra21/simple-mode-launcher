@@ -12,20 +12,20 @@ import java.security.MessageDigest
 import kotlin.concurrent.thread
 
 /**
- * Pacotes de ícones open source que dá para baixar pela tela de Aparência, sem instalar nada:
- * o APK fica na pasta privada do app e os ícones são lidos direto dele (ver [IconPacks]).
- * Assim funciona também no modo simples e no bloqueio total, onde a loja não abre.
+ * Open-source icon packs that can be downloaded from the Appearance screen, without installing anything:
+ * the APK stays in the app's private folder and the icons are read straight from it (see [IconPacks]).
+ * That way it also works in simple mode and under full lock, where the store doesn't open.
  *
- * Cada arquivo vem da página oficial de lançamentos do projeto e só é aceito se o SHA-256
- * bater com o gravado aqui. Para atualizar um pacote: troque url, sha256 e bytes juntos.
+ * Each file comes from the project's official releases page and is only accepted if its SHA-256
+ * matches the one recorded here. To update a pack: change url, sha256 and bytes together.
  */
 object IconPackDownloads {
 
     class Pack(
-        /** Nome do pacote Android dentro do APK (também é o valor salvo em [Prefs.iconPack]). */
+        /** Android package name inside the APK (also the value saved in [Prefs.iconPack]). */
         val pkg: String,
         val name: String,
-        /** Autor e licença dos ícones, mostrados na lista (as licenças CC pedem o crédito). */
+        /** Author and license of the icons, shown in the list (the CC licenses require credit). */
         val credit: String,
         val url: String,
         val sha256: String,
@@ -61,7 +61,7 @@ object IconPackDownloads {
 
     fun find(pkg: String?): Pack? = CATALOG.firstOrNull { it.pkg == pkg }
 
-    /** Situação de um download em andamento: [done] bytes de [Pack.bytes]. */
+    /** State of a download in progress: [done] bytes out of [Pack.bytes]. */
     class Progress(val done: Long)
 
     enum class Failure { NETWORK, CHECKSUM, STORAGE }
@@ -73,21 +73,21 @@ object IconPackDownloads {
 
     private fun dir(ctx: Context) = File(ctx.applicationContext.filesDir, "iconpacks")
 
-    /** Arquivo do pacote baixado (pode não existir). */
+    /** File of the downloaded pack (may not exist). */
     fun file(ctx: Context, pkg: String) = File(dir(ctx), "$pkg.apk")
 
     fun isDownloaded(ctx: Context, pkg: String) = file(ctx, pkg).isFile
 
     fun progress(pkg: String): Progress? = running[pkg]
 
-    /** Avisa (na thread principal) a cada mudança de progresso, término ou erro. */
+    /** Notifies (on the main thread) on every progress change, finish or error. */
     fun addListener(l: () -> Unit) { listeners += l }
     fun removeListener(l: () -> Unit) { listeners -= l }
     private fun notifyListeners() = listeners.toList().forEach { it() }
 
     /**
-     * Baixa [pack] em segundo plano. [onDone] recebe null quando deu certo, ou o motivo da falha
-     * (cancelar não chama [onDone]). Chame na thread principal.
+     * Downloads [pack] in the background. [onDone] gets null when it worked, or the reason it failed
+     * (cancelling doesn't call [onDone]). Call on the main thread.
      */
     fun start(ctx: Context, pack: Pack, onDone: (Failure?) -> Unit) {
         if (pack.pkg in running) return
@@ -122,7 +122,7 @@ object IconPackDownloads {
         val digest = MessageDigest.getInstance("SHA-256")
         try {
             var conn = URL(pack.url).openConnection() as HttpURLConnection
-            // O GitHub redireciona para outro domínio; segue no máximo alguns saltos, só em https.
+            // GitHub redirects to another domain; follows at most a few hops, only over https.
             var hops = 0
             while (true) {
                 conn.connectTimeout = 15_000
@@ -152,7 +152,7 @@ object IconPackDownloads {
                         out.write(buf, 0, n)
                         digest.update(buf, 0, n)
                         done += n
-                        if (done > pack.bytes + 1_000_000) return Failure.CHECKSUM // maior que o esperado
+                        if (done > pack.bytes + 1_000_000) return Failure.CHECKSUM // larger than expected
                         if (done - lastPost > 512 * 1024) {
                             lastPost = done
                             val d = done
@@ -164,7 +164,7 @@ object IconPackDownloads {
             conn.disconnect()
             val hex = digest.digest().joinToString("") { "%02x".format(it) }
             if (hex != pack.sha256) return Failure.CHECKSUM
-            // Confere também que é mesmo o pacote esperado, e que dá para ler os recursos dele.
+            // Also checks that it really is the expected package, and that its resources can be read.
             if (archiveInfo(ctx, part)?.packageName != pack.pkg) return Failure.CHECKSUM
             val target = file(ctx, pack.pkg)
             if (!part.renameTo(target)) return Failure.STORAGE
@@ -180,8 +180,8 @@ object IconPackDownloads {
     }
 
     /**
-     * Dados do APK baixado, com o caminho já preenchido: com isso o PackageManager carrega
-     * nome, ícone e recursos dele como se estivesse instalado.
+     * Data of the downloaded APK, with the path already filled in: with that PackageManager loads
+     * its name, icon and resources as if it were installed.
      */
     fun archiveInfo(ctx: Context, file: File): ApplicationInfo? {
         val pm = ctx.packageManager
@@ -192,7 +192,7 @@ object IconPackDownloads {
         return ai
     }
 
-    /** Recursos do pacote baixado [pkg], ou null se não estiver baixado. */
+    /** Resources of the downloaded pack [pkg], or null if it isn't downloaded. */
     fun resources(ctx: Context, pkg: String): android.content.res.Resources? {
         val f = file(ctx, pkg)
         if (!f.isFile) return null

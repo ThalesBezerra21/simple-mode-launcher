@@ -14,22 +14,22 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Estatísticas do dia: quantas vezes o modo simples foi desativado e o tempo de USO
- * em cada modo. "Uso" = tela ligada e desbloqueada, lido dos eventos do sistema
- * (os mesmos do Bem-estar digital), o que exige o acesso aos dados de uso.
+ * Statistics of the day: how many times simple mode was turned off and the USAGE time
+ * in each mode. "Usage" = screen on and unlocked, read from the system events
+ * (the same as Digital Wellbeing), which requires usage data access.
  */
 object Stats {
 
-    /** [hasAccess] = false quando falta a permissão; os tempos então ficam zerados. */
+    /** [hasAccess] = false when the permission is missing; the times then stay at zero. */
     data class Day(
         val simpleMs: Long, val normalMs: Long, val exits: Int, val hasAccess: Boolean,
-        /** true = tempos ainda sendo calculados ([quick]); só as saídas valem. */
+        /** true = times still being computed ([quick]); only the exits are valid. */
         val loading: Boolean = false,
     )
 
     /**
-     * Versão instantânea de [today]: saídas e permissão, sem os tempos (que leem os eventos
-     * do sistema e levam ~0,1 s). Para mostrar a tela já, enquanto [today] roda em segundo plano.
+     * Instant version of [today]: exits and permission, without the times (which read the system
+     * events and take ~0.1 s). To show the screen right away, while [today] runs in the background.
      */
     fun quick(ctx: Context): Day {
         val exits = sp(ctx).getInt(dayKey(System.currentTimeMillis()) + ":exits", 0)
@@ -41,7 +41,7 @@ object Stats {
     private const val KEY_LOG = "mode_log"
     private const val DAY_MS = 24L * 3600_000L
 
-    // UsageEvents.Event.DEVICE_SHUTDOWN / DEVICE_STARTUP (constantes públicas só no Android 10+).
+    // UsageEvents.Event.DEVICE_SHUTDOWN / DEVICE_STARTUP (public constants only on Android 10+).
     private const val DEVICE_SHUTDOWN = 26
     private const val DEVICE_STARTUP = 27
     private const val BOOT_WINDOW_MS = 5_000L
@@ -55,7 +55,7 @@ object Stats {
         set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
     }.timeInMillis
 
-    // ---------- Histórico de modos ----------
+    // ---------- Mode history ----------
 
     private data class Change(val at: Long, val normal: Boolean)
 
@@ -66,21 +66,21 @@ object Stats {
         }.toMutableList()
 
     private fun writeLog(ctx: Context, log: List<Change>) {
-        // Mantém 2 dias + a última mudança antes disso (que diz o modo no começo do período).
+        // Keeps 2 days + the last change before that (which tells the mode at the start of the period).
         val cutoff = System.currentTimeMillis() - 2 * DAY_MS
         val keepFrom = (log.indexOfLast { it.at < cutoff }).coerceAtLeast(0)
         val kept = log.drop(keepFrom)
         sp(ctx).edit().putString(KEY_LOG, kept.joinToString(";") { "${it.at},${if (it.normal) 1 else 0}" }).apply()
     }
 
-    /** Registra a troca de modo (chamado por Prefs.unlocked). */
+    /** Records the mode change (called by Prefs.unlocked). */
     fun logModeChange(ctx: Context, normal: Boolean, at: Long) {
         val log = readLog(ctx)
         log += Change(at, normal)
         writeLog(ctx, log)
     }
 
-    /** Uma saída do modo simples (PIN digitado com sucesso). */
+    /** One exit from simple mode (PIN entered successfully). */
     fun countExit(ctx: Context) {
         val sp = sp(ctx)
         val key = dayKey(System.currentTimeMillis()) + ":exits"
@@ -90,10 +90,10 @@ object Stats {
         edit.apply()
     }
 
-    // ---------- Tempo de uso ----------
+    // ---------- Usage time ----------
 
     fun hasUsageAccess(ctx: Context): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return false // eventos de tela só existem no 9+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return false // screen events only exist on 9+
         val ops = ctx.getSystemService(AppOpsManager::class.java)
         val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ops.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.packageName)
@@ -104,7 +104,7 @@ object Stats {
         return mode == AppOpsManager.MODE_ALLOWED
     }
 
-    /** Tela do sistema onde se libera o acesso aos dados de uso (direto na página do app, se der). */
+    /** System screen where usage data access is granted (straight on the app's page, if possible). */
     fun usageAccessIntent(ctx: Context): Intent {
         val direct = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
             .setData(android.net.Uri.parse("package:${ctx.packageName}"))
@@ -112,11 +112,11 @@ object Stats {
         else Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
     }
 
-    /** Intervalos em que a tela estava ligada e desbloqueada, dentro de [from, to). */
+    /** Intervals in which the screen was on and unlocked, within [from, to). */
     private fun activeIntervals(ctx: Context, from: Long, to: Long): List<LongRange> {
         val usm = ctx.getSystemService(UsageStatsManager::class.java)
-        // Começa um dia antes para descobrir o estado da tela no início do período.
-        // Lê tudo primeiro: precisamos saber onde estão os reinícios do aparelho.
+        // Starts a day earlier to find out the screen state at the start of the period.
+        // Reads everything first: we need to know where the device reboots are.
         val raw = usm.queryEvents(from - DAY_MS, to)
         val e = UsageEvents.Event()
         val types = ArrayList<Int>()
@@ -126,8 +126,8 @@ object Stats {
             types += e.eventType
             times += e.timeStamp
         }
-        // Cada reinício: o boot grava vários eventos de sistema logo antes e logo depois do
-        // "iniciado". Tudo o que estava aberto antes dele termina no último evento anterior ao boot.
+        // Each reboot: the boot records several system events right before and right after
+        // "started". Everything that was open before it ends at the last event before the boot.
         val boots = times.indices.filter { types[it] == DEVICE_STARTUP }.map { times[it] }
 
         var interactive = false
@@ -150,7 +150,7 @@ object Stats {
         var nextBoot = 0
         for (i in types.indices) {
             val at = times[i]
-            // Entrou na janela de um reinício: fecha o que ficou aberto antes dele.
+            // Entered a reboot window: closes what was left open before it.
             while (nextBoot < boots.size && at >= boots[nextBoot] - BOOT_WINDOW_MS) {
                 if (interactive || keyguard) {
                     interactive = false; keyguard = false
@@ -160,7 +160,7 @@ object Stats {
             }
             when (types[i]) {
                 UsageEvents.Event.SCREEN_INTERACTIVE -> {
-                    // "Tela ligada" repetido sem reinício: o "desligada" se perdeu.
+                    // Repeated "screen on" without a reboot: the "off" got lost.
                     if (interactive) { interactive = false; update(lastSeen) }
                     interactive = true
                     interactiveSince = at
@@ -169,7 +169,7 @@ object Stats {
                 UsageEvents.Event.KEYGUARD_SHOWN -> keyguard = true
                 UsageEvents.Event.KEYGUARD_HIDDEN -> keyguard = false
                 DEVICE_SHUTDOWN -> {
-                    // Ignora o marcador gravado durante o próprio boot.
+                    // Ignores the marker recorded during the boot itself.
                     if (interactive && at - interactiveSince > BOOT_WINDOW_MS) interactive = false
                 }
                 else -> { lastSeen = at; continue }
@@ -177,7 +177,7 @@ object Stats {
             update(at)
             lastSeen = at
         }
-        // Em uso agora (é o caso de quem está olhando as configurações).
+        // In use now (the case of whoever is looking at the settings).
         if (activeSince >= 0) {
             val a = maxOf(activeSince, from)
             if (to > a) out += a until to
@@ -185,7 +185,7 @@ object Stats {
         return out
     }
 
-    /** Números de hoje. Lento (~0,1 s): chame fora da thread principal. */
+    /** Today's numbers. Slow (~0.1 s): call off the main thread. */
     fun today(ctx: Context, prefs: Prefs): Day = Perf.section("Stats.today") { todayNow(ctx, prefs) }
 
     private fun todayNow(ctx: Context, prefs: Prefs): Day {
@@ -202,7 +202,7 @@ object Stats {
         var simple = 0L
         var normal = 0L
         for (r in activeIntervals(ctx, dayStart, now)) {
-            // Divide o intervalo de uso pelos períodos de cada modo.
+            // Splits the usage interval across the periods of each mode.
             var t = r.first
             while (t <= r.last) {
                 val idx = log.indexOfLast { it.at <= t }
