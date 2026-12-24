@@ -13,8 +13,8 @@ android {
         targetSdk = 35
         // Versão MAJOR.MINOR.PATCH (SemVer); versionCode derivado dela:
         // MAJOR*10000 + MINOR*100 + PATCH (MINOR e PATCH até 99). Tag da release: vMAJOR.MINOR.PATCH.
-        versionCode = 10100
-        versionName = "1.1.0"
+        versionCode = 10101
+        versionName = "1.1.1"
     }
 
     // Assinatura de release: só quando as variáveis SIGNING_* existem (no CI vêm dos secrets
@@ -110,17 +110,16 @@ val checkHardcodedUiText by tasks.registering {
 // ---------- Notas da versão (release-notes/X.Y.Z.md; veja CONTRIBUTING.md) ----------
 
 /**
- * Formato das notas: "## O que mudou" (didático, vai para a release do GitHub) e
- * "## Resumo no app" (curto, mostrado no app; blocos "### pt", "### en"... opcionais).
- * Na release, o resumo fica entre os marcadores que o app procura (Updates.kt).
+ * Formato das notas:
+ * - "## What's new": explicação didática, em inglês. É o texto da release do GitHub (as notas
+ *   geradas pelo GitHub entram depois, pelo --generate-notes).
+ * - "## In-app summary": resumo curto, um bloco "### xx" para cada língua do app. Não vai para o
+ *   texto da release: vira o anexo in-app-summary.json, que o app mostra na tela de nova versão.
  */
 object ReleaseNotes {
-    const val DETAILS = "o que mudou"
-    const val SUMMARY = "resumo no app"
+    const val DETAILS = "what's new"
+    const val SUMMARY = "in-app summary"
     const val SUMMARY_MAX = 700
-    const val APP_START = "<!-- app-summary:start -->"
-    const val APP_END = "<!-- app-summary:end -->"
-    private val lang = Regex("""^[a-z]{2,3}(-[A-Za-z0-9]{2,4})?$""")
 
     /** Seções "## Título" (em minúsculas) → conteúdo, sem comentários HTML. */
     fun sections(text: String): Map<String, String> {
@@ -151,70 +150,110 @@ object ReleaseNotes {
         return out.map { it.first to it.second.toString().trim() }.filter { it.first != null || it.second.isNotEmpty() }
     }
 
-    fun problems(text: String): List<String> {
+    /**
+     * Problemas de formato. [languages] = línguas exigidas no resumo (as do app); null = não
+     * exige todas (notas de versões antigas, escritas quando o app tinha outras línguas).
+     */
+    fun problems(text: String, languages: List<String>?): List<String> {
         val s = sections(text)
         val errors = mutableListOf<String>()
         val details = s[DETAILS]
-        if (details == null) errors += "falta a seção \"## O que mudou\""
-        else if (meaningful(details).length < 30) errors += "\"## O que mudou\" está vazia ou curta demais: explique o que mudou"
+        if (details == null) errors += "missing \"## What's new\" section"
+        else if (meaningful(details).length < 30) errors += "\"## What's new\" is empty or too short: explain what changed"
         val summary = s[SUMMARY]
-        if (summary == null) { errors += "falta a seção \"## Resumo no app\""; return errors }
+        if (summary == null) { errors += "missing \"## In-app summary\" section"; return errors }
         val blocks = blocks(summary)
-        if (blocks.isEmpty()) errors += "\"## Resumo no app\" está vazia"
+        if (blocks.any { it.first == null }) errors += "\"## In-app summary\": put the text under a \"### xx\" language heading"
+        val found = blocks.mapNotNull { it.first }
+        found.groupBy { it }.filterValues { it.size > 1 }.keys.forEach { errors += "\"## In-app summary\": \"### $it\" appears more than once" }
+        if (languages != null) {
+            (languages - found.toSet()).forEach { errors += "\"## In-app summary\": missing \"### $it\" (the app has this language)" }
+            (found.toSet() - languages.toSet()).forEach { errors += "\"## In-app summary\": \"### $it\" is not one of the app's languages (${languages.joinToString(", ")})" }
+        }
         for ((l, t) in blocks) {
-            val where = if (l != null) "\"## Resumo no app\" ($l)" else "\"## Resumo no app\""
-            if (l != null && !lang.matches(l)) errors += "$where: \"### $l\" não é um código de língua (use pt, en, es...)"
-            if (meaningful(t).length < 10) errors += "$where está vazio ou curto demais"
-            if (t.length > SUMMARY_MAX) errors += "$where tem ${t.length} caracteres; o máximo é $SUMMARY_MAX (aparece na tela do celular)"
+            if (l == null) continue
+            if (meaningful(t).length < 10) errors += "\"## In-app summary\" ($l) is empty or too short"
+            if (t.length > SUMMARY_MAX) errors += "\"## In-app summary\" ($l) has ${t.length} characters; the limit is $SUMMARY_MAX (it's shown on the phone screen)"
         }
         return errors
     }
 
-    /** Texto da release do GitHub (as notas geradas pelo GitHub entram depois, pelo --generate-notes). */
-    fun releaseBody(text: String): String {
-        val s = sections(text)
-        return "$APP_START\n## Resumo\n\n${s[SUMMARY]}\n$APP_END\n\n## O que mudou\n\n${s[DETAILS]}\n"
+    /** Texto da release do GitHub: só a explicação, em inglês. */
+    fun releaseBody(text: String) = "## What's new\n\n${sections(text)[DETAILS]}\n"
+
+    /** Anexo in-app-summary.json: {"en": "...", "pt": "...", ...} com o Markdown de cada língua. */
+    fun summaryJson(text: String): String {
+        val map = blocks(sections(text)[SUMMARY].orEmpty()).filter { it.first != null }.associate { it.first!! to it.second }
+        return groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(map)) + "\n"
     }
+
+    /**
+     * Línguas do app, das pastas values-xx que têm strings.xml: values = en, values-pt = pt,
+     * values-zh-rCN = zh-CN; values-in (nome antigo do Android) = id.
+     */
+    fun appLanguages(res: File): List<String> = res.listFiles().orEmpty()
+        .filter { it.isDirectory && File(it, "strings.xml").isFile }
+        .mapNotNull { dir ->
+            when {
+                dir.name == "values" -> "en"
+                else -> Regex("""^values-([a-z]{2,3})(?:-r([A-Z]{2}))?$""").find(dir.name)?.let { m ->
+                    val lang = if (m.groupValues[1] == "in") "id" else m.groupValues[1]
+                    if (m.groupValues[2].isEmpty()) lang else "$lang-${m.groupValues[2]}"
+                }
+            }
+        }
+        .sortedBy { if (it == "en") "" else it }
 }
 
 val releaseNotesDir = rootProject.file("release-notes")
 val currentVersion = android.defaultConfig.versionName!!
 val versionFile = Regex("""\d+\.\d+\.\d+\.md""")
+val appLanguages = ReleaseNotes.appLanguages(file("src/main/res"))
 
-// Confere todas as notas e exige a da versão atual: quem aumenta a versão escreve as notas junto.
+// Confere as notas e exige a da versão atual, com o resumo em todas as línguas do app:
+// quem aumenta a versão escreve as notas junto.
 val checkReleaseNotes by tasks.registering {
     group = "verification"
     description = "Falha se faltar release-notes/<versionName>.md ou se alguma nota estiver fora do formato."
     val dir = releaseNotesDir
     val version = currentVersion
+    val languages = appLanguages
     inputs.dir(dir)
     inputs.property("version", version)
+    inputs.property("languages", languages)
     doLast {
         val files = dir.listFiles().orEmpty().filter { it.isFile && it.name != "README.md" }
         val problems = mutableListOf<String>()
         files.filterNot { versionFile.matches(it.name) }.forEach {
-            problems += "release-notes/${it.name}: o nome deve ser a versão (X.Y.Z.md)"
+            problems += "release-notes/${it.name}: the name must be the version (X.Y.Z.md)"
         }
         if (files.none { it.name == "$version.md" }) {
-            problems += "release-notes/$version.md não existe: crie as notas da versão $version (modelo em release-notes/README.md)"
+            problems += "release-notes/$version.md doesn't exist: write the notes for $version (template in release-notes/README.md)"
         }
         files.filter { versionFile.matches(it.name) }.sortedBy { it.name }.forEach { f ->
-            ReleaseNotes.problems(f.readText()).forEach { problems += "release-notes/${f.name}: $it" }
+            val required = if (f.name == "$version.md") languages else null
+            ReleaseNotes.problems(f.readText(), required).forEach { problems += "release-notes/${f.name}: $it" }
         }
-        if (problems.isNotEmpty()) throw GradleException("Notas da versão:\n" + problems.joinToString("\n"))
+        if (problems.isNotEmpty()) throw GradleException("Release notes:\n" + problems.joinToString("\n"))
     }
 }
 
-// Texto da release do GitHub, usado pelo workflow de release: app/build/release-notes.md
+// Para o workflow de release: app/build/release-notes.md (texto da release) e
+// app/build/in-app-summary.json (anexo da release lido pelo app).
 val releaseNotes by tasks.registering {
     group = "distribution"
-    description = "Gera app/build/release-notes.md a partir de release-notes/<versionName>.md."
+    description = "Gera o texto da release e o in-app-summary.json a partir de release-notes/<versionName>.md."
     dependsOn(checkReleaseNotes)
     val source = File(releaseNotesDir, "$currentVersion.md")
-    val target = layout.buildDirectory.file("release-notes.md")
+    val body = layout.buildDirectory.file("release-notes.md")
+    val summary = layout.buildDirectory.file("in-app-summary.json")
     inputs.file(source)
-    outputs.file(target)
-    doLast { target.get().asFile.writeText(ReleaseNotes.releaseBody(source.readText())) }
+    outputs.files(body, summary)
+    doLast {
+        val text = source.readText()
+        body.get().asFile.writeText(ReleaseNotes.releaseBody(text))
+        summary.get().asFile.writeText(ReleaseNotes.summaryJson(text))
+    }
 }
 
 // lintVital (só checagens "fatal") já roda no assembleRelease; aqui também no debug.

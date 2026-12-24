@@ -31,8 +31,9 @@ a release PR. Locally, `git fetch --prune` removes the deleted branches from `or
      to bump the version);
    - builds the release APK signed with the release key, and the debug APK;
    - publishes a GitHub Release `Simple Mode X.Y.Z` with `modo-simples-X.Y.Z.apk` and
-     `modo-simples-X.Y.Z-debug.apk`. Its notes are `release-notes/X.Y.Z.md`, followed by the
-     notes GitHub generates from the merged PRs.
+     `modo-simples-X.Y.Z-debug.apk`. Its text is the *What's new* section of
+     `release-notes/X.Y.Z.md` (in English), followed by the notes GitHub generates from the merged
+     PRs. The *In-app summary* is attached as `in-app-summary.json`.
 5. Within a few hours, installed copies of the app show **New version available** at the top
    of their settings (see [In-app updates](#in-app-updates)).
 
@@ -48,45 +49,49 @@ a release PR. Locally, `git fetch --prune` removes the deleted branches from `or
 
 ## Release notes
 
-Each version has its notes in [`release-notes/X.Y.Z.md`](release-notes/), in Portuguese, written
-in the same PR that bumps the version. They're reviewed like code, and the build checks them:
-the `checkReleaseNotes` task runs before every build (like `checkHardcodedUiText`), so
+Each version has its notes in [`release-notes/X.Y.Z.md`](release-notes/), written in the same PR
+that bumps the version. They're reviewed like code, and the build checks them: the
+`checkReleaseNotes` task runs before every build (like `checkHardcodedUiText`), so
 `./gradlew assembleDebug` fails locally and in CI when
 
 - `release-notes/<versionName>.md` doesn't exist for the current `versionName`;
-- a file is missing `## O que mudou` or `## Resumo no app`, or one of them is still the empty
+- a file is missing `## What's new` or `## In-app summary`, or one of them is still the empty
   template;
-- a `### xx` block in *Resumo no app* isn't a language code, or a block is over 700 characters;
+- the current version's *In-app summary* is missing one of the app's languages or has a block
+  for a language the app doesn't have (the list comes from the `values-xx/` folders, so adding a
+  language to the app also makes it required here), or a block is over 700 characters;
 - a file in `release-notes/` isn't named `X.Y.Z.md` (other than its README).
 
-Format (the template, with comments explaining each part, is in
-[`release-notes/README.md`](release-notes/README.md)):
+Older files are only checked for structure, so adding a language doesn't mean rewriting old
+notes. The template, with comments explaining each part, is in
+[`release-notes/README.md`](release-notes/README.md):
 
 ```markdown
-## O que mudou
+## What's new
 
-Didactic explanation for someone who didn't follow development: what changed, why, and what
-people will notice. Optional ### Novidades / ### Correções / ### Outras mudanças subsections.
+In English. Didactic explanation for someone who didn't follow development: what changed, why,
+and what people will notice. Optional ### New features / ### Fixes / ### Other changes.
 
-## Resumo no app
-
-### pt
-- Short, plain sentences for whoever looks after the phone. No technical terms.
+## In-app summary
 
 ### en
-- Optional: one block per language.
+- Short, plain sentences for whoever looks after the phone. No technical terms.
+
+### de
+- One block for each app language: en, de, es, fr, hi, id, it, ja, pt, ru, zh-CN.
 ```
 
-- **O que mudou** goes on the GitHub release page, before the list of PRs that GitHub generates.
-- **Resumo no app** is what the app shows when someone taps *New version available*. Language
-  blocks (`### pt`, `### en`, `### es`…) are optional: the app shows the device's language, else
-  English, else the first block. Without `###` blocks the same text is shown in every language.
+- **What's new** is the GitHub release text, so the release is entirely in English: this section
+  followed by the list of PRs that GitHub generates.
+- **In-app summary** is *not* in the release text. It's attached to the release as
+  `in-app-summary.json` (`{"en": "...", "pt": "...", ...}`), which the app shows when someone taps
+  *New version available*, in the device's language (else English).
 - HTML comments (`<!-- -->`) are ignored.
 
-To see the release text that will be published:
+To see what will be published:
 
 ```bash
-./gradlew releaseNotes && cat app/build/release-notes.md
+./gradlew releaseNotes && cat app/build/release-notes.md app/build/in-app-summary.json
 ```
 
 ## In-app updates
@@ -94,10 +99,9 @@ To see the release text that will be published:
 The app checks `releases/latest` of this repository at most every 6 hours while the settings are
 open, or right away when you tap **Version** in the settings. When the release is newer than the
 installed app, the settings show a **New version available** card at the top. It opens a screen
-with the *Resumo no app* and a button that downloads `modo-simples-X.Y.Z.apk` from the release and
-installs it. That's why the asset name and the
-`<!-- app-summary:start -->` / `<!-- app-summary:end -->` markers in the release notes must not
-change (see `Updates.kt`).
+with the summary from the `in-app-summary.json` asset and a button that downloads
+`modo-simples-X.Y.Z.apk` from the release and installs it. That's why those two asset names must
+not change (see `Updates.kt`).
 
 - In simple mode, installing asks for the PIN.
 - With full lock (device owner) the update installs silently. Otherwise Android asks for
