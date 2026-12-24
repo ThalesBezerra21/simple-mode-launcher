@@ -11,22 +11,22 @@ newer it can also be chosen just for this app, under **App languages** in the ph
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/home-ocean.png" width="200"><br>Ocean · app colors · Delta icons</td>
-    <td align="center"><img src="docs/screenshots/settings-ocean.png" width="200"><br>Settings in the Ocean colors</td>
-    <td align="center"><img src="docs/screenshots/home-lavender.png" width="200"><br>Lavender · small, icon only · Lawnicons</td>
-    <td align="center"><img src="docs/screenshots/settings-lavender.png" width="200"><br>Settings in the Lavender colors</td>
+    <td align="center"><img src="docs/screenshots/home-ocean.png" width="180"><br>Ocean · app colors · Delta icons</td>
+    <td align="center"><img src="docs/screenshots/settings-ocean.png" width="180"><br>Settings in the Ocean colors</td>
+    <td align="center"><img src="docs/screenshots/home-lavender.png" width="180"><br>Lavender · small, icon only · Lawnicons</td>
+    <td align="center"><img src="docs/screenshots/settings-lavender.png" width="180"><br>Settings in the Lavender colors</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/home-dunes.png" width="200"><br>Dunes · large list, dark tiles · Arcticons</td>
-    <td align="center"><img src="docs/screenshots/settings-dunes.png" width="200"><br>Settings in the Dunes colors</td>
-    <td align="center"><img src="docs/screenshots/home-terracotta.png" width="200"><br>Terracotta · glass tiles · serif font</td>
-    <td align="center"><img src="docs/screenshots/settings-terracotta.png" width="200"><br>Settings in the Terracotta colors</td>
+    <td align="center"><img src="docs/screenshots/home-dunes.png" width="180"><br>Dunes · large list, dark tiles · Arcticons</td>
+    <td align="center"><img src="docs/screenshots/settings-dunes.png" width="180"><br>Settings in the Dunes colors</td>
+    <td align="center"><img src="docs/screenshots/home-terracotta.png" width="180"><br>Terracotta · glass tiles · serif font</td>
+    <td align="center"><img src="docs/screenshots/settings-terracotta.png" width="180"><br>Settings in the Terracotta colors</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/appearance-light.png" width="200"><br>Appearance with live preview (light theme)</td>
-    <td align="center"><img src="docs/screenshots/appearance-dunes.png" width="200"><br>Theme, background, tiles and icon pack</td>
-    <td align="center"><img src="docs/screenshots/apps.png" width="200"><br>Choosing the apps (Aurora colors)</td>
-    <td align="center"><img src="docs/screenshots/pin.png" width="200"><br>PIN to leave simple mode</td>
+    <td align="center"><img src="docs/screenshots/appearance-light.png" width="180"><br>Appearance with live preview (light theme)</td>
+    <td align="center"><img src="docs/screenshots/appearance-dunes.png" width="180"><br>Theme, background, tiles and icon pack</td>
+    <td align="center"><img src="docs/screenshots/apps.png" width="180"><br>Choosing the apps (Aurora colors)</td>
+    <td align="center"><img src="docs/screenshots/pin.png" width="180"><br>PIN to leave simple mode</td>
   </tr>
 </table>
 
