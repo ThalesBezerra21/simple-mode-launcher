@@ -1,0 +1,28 @@
+# Todo PR para a main vira release: a descrição dele precisa das notas da versão
+# ("## O que mudou" e "## Resumo no app"; veja CONTRIBUTING.md). Roda de novo quando a
+# descrição é editada, sem recompilar o app.
+name: Notas da versão
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  notes:
+    name: Notas da versão
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Conferir a descrição do PR
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s' "$BODY" > "$RUNNER_TEMP/pr-body.md"
+          python3 .github/scripts/release_notes.py check "$RUNNER_TEMP/pr-body.md"
+          echo "### Como as notas vão ficar na release" >> "$GITHUB_STEP_SUMMARY"
+          python3 .github/scripts/release_notes.py build "$RUNNER_TEMP/pr-body.md" >> "$GITHUB_STEP_SUMMARY"

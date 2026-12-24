@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <!-- Menu de toque longo: "Desinstalar" -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- Atualizar o app pelas releases do GitHub (Configurações > Nova versão; ver Updates) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Tempo de uso: eventos de tela ligada/desbloqueada (o usuário libera em Configurações) -->
     <uses-permission
         android:name="android.permission.PACKAGE_USAGE_STATS"
@@ -125,6 +127,15 @@
 
         <activity
             android:name=".OrderActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".UpdateActivity"
+            android:exported="false" />
+
+        <!-- Resultado da instalação de uma atualização (PackageInstaller) -->
+        <receiver
+            android:name=".Updates$InstallReceiver"
             android:exported="false" />
 
         <!-- Roda só no modo normal: volta ao modo simples quando a tela desliga -->

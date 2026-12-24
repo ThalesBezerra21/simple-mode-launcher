@@ -21,7 +21,9 @@ a release PR. Locally, `git fetch --prune` removes the deleted branches from `or
 
 ### Releasing
 
-1. Open a PR **from `develop` into `main`**.
+1. Open a PR **from `develop` into `main`**, with the [release notes](#release-notes) in its
+   description. The quickest way is the release template:
+   <https://github.com/ThalesBezerra21/simple-mode-launcher/compare/main...develop?template=release.md&expand=1>
 2. In that PR, bump the version in `app/build.gradle.kts` (see [Versions](#versions)). Bump it in
    `develop` first and then open the PR.
 3. Merge with a **merge commit** (not squash), so `main` and `develop` keep the same history.
@@ -30,18 +32,75 @@ a release PR. Locally, `git fetch --prune` removes the deleted branches from `or
      to bump the version);
    - builds the release APK signed with the release key, and the debug APK;
    - publishes a GitHub Release `Simple Mode X.Y.Z` with `modo-simples-X.Y.Z.apk` and
-     `modo-simples-X.Y.Z-debug.apk`, plus notes generated from the merged PRs. Edit the notes on
-     the release page afterwards if you want to.
+     `modo-simples-X.Y.Z-debug.apk`. Its notes are the release notes from the PR description,
+     followed by the notes GitHub generates from the merged PRs.
+5. Within a few hours, installed copies of the app show **New version available** at the top
+   of their settings (see [In-app updates](#in-app-updates)).
 
 ### Hotfix (emergency)
 
 1. Branch off `main`: `git switch main && git pull && git switch -c hotfix/what-broke`.
 2. Fix it and bump the **PATCH** version (e.g. 1.0.0 → 1.0.1).
-3. Open a PR into `main`, then merge it with a merge commit. A release is published as above.
+3. Open a PR into `main` with the [release notes](#release-notes) in its description
+   (`?template=release.md`), then merge it with a merge commit. A release is published as above.
 4. The release workflow opens a **`main` → `develop` PR** so the fix also lands in `develop`. Merge
    it with a merge commit. If the PR can't be opened automatically (see [Setup](#one-time-setup)),
    open it yourself. Don't skip this step, or the next release from `develop` will undo the fix.
    (After a normal release from `develop` there's nothing to bring back, so no PR is opened.)
+
+## Release notes
+
+Every PR into `main` is a release, so its **description** must contain the release notes, in
+Portuguese, in this format. The [Notas da versão workflow](.github/workflows/release-notes.yml)
+checks it on every edit and shows a preview in the run summary; the PR can't be merged until it
+passes. The template is [`.github/PULL_REQUEST_TEMPLATE/release.md`](.github/PULL_REQUEST_TEMPLATE/release.md).
+
+```markdown
+## O que mudou
+
+Didactic explanation for someone who didn't follow development: what changed, why, and what
+people will notice. "Before… now…" examples help. Optional ### Novidades / ### Correções /
+### Outras mudanças subsections.
+
+## Resumo no app
+
+### pt
+- Short, plain sentences for whoever looks after the phone. No technical terms.
+
+### en
+- Optional: one block per language.
+```
+
+- **O que mudou** goes on the GitHub release page, before the list of PRs that GitHub generates.
+- **Resumo no app** is what the app shows when someone taps *New version available*. Up to
+  700 characters per language. Language blocks (`### pt`, `### en`, `### es`…) are optional: the
+  app shows the device's language, else English, else the first block. Without `###` blocks the
+  same text is shown in every language.
+- HTML comments (`<!-- -->`) are ignored. Edit the description, not the release, if the notes
+  are wrong before merging.
+
+[`.github/scripts/release_notes.py`](.github/scripts/release_notes.py) does the checking and
+builds the release text. To try it locally on a description saved to a file:
+
+```bash
+python3 .github/scripts/release_notes.py build pr-body.md
+```
+
+## In-app updates
+
+The app checks `releases/latest` of this repository at most every 6 hours while the settings are
+open, or right away when you tap **Version** in the settings. When the release is newer than the
+installed app, the settings show a **New version available** card at the top. It opens a screen
+with the *Resumo no app* and a button that downloads `modo-simples-X.Y.Z.apk` from the release and
+installs it. That's why the asset name and the
+`<!-- app-summary:start -->` / `<!-- app-summary:end -->` markers in the release notes must not
+change (see `Updates.kt`).
+
+- In simple mode, installing asks for the PIN.
+- With full lock (device owner) the update installs silently. Otherwise Android asks for
+  confirmation, and the first time it asks to allow Simple Mode to install apps.
+- Android only accepts the update when it's signed with the same key as the installed app, so it
+  works for copies installed from release APKs, not for debug builds.
 
 ## Versions
 
@@ -133,7 +192,8 @@ GitHub Actions to create and approve pull requests*. This lets the release workf
 `main` → `develop` PR.
 
 **3. Branch protection** for `main` and `develop` (Settings → Branches or Rules): require a pull
-request before merging, and require the **Build** status check to pass.
+request before merging, and require the **Build** status check to pass. On `main`, also require
+**Notas da versão** (the release notes check).
 
 **4. Default branch**: `develop`, so new PRs target it by default.
 

@@ -217,4 +217,26 @@
     <string name="blocked_title_generic">Этого приложения нет на простом экране</string>
     <string name="blocked_body">В простом режиме можно открывать только приложения с простого экрана.</string>
     <string name="blocked_ok">Понятно</string>
+
+    <!-- Atualizações -->
+    <string name="update_available">Доступна новая версия</string>
+    <string name="update_available_hint">Версия %1$s · Нажмите, чтобы узнать, что нового, и установить</string>
+    <string name="update_title">Новая версия</string>
+    <string name="update_versions">Установлена: %1$s · Новая: %2$s</string>
+    <string name="update_whats_new">Что нового</string>
+    <string name="update_no_notes">Для этой версии нет описания изменений.</string>
+    <string name="update_download">Скачать и установить</string>
+    <string name="update_download_size">Скачать и установить (%1$s)</string>
+    <string name="update_downloading">Загрузка… %1$d%%</string>
+    <string name="update_installing">Установка…</string>
+    <string name="update_later">Не сейчас</string>
+    <string name="update_failed_network">Не удалось скачать. Проверьте подключение к интернету и попробуйте снова.</string>
+    <string name="update_failed_file">Скачанный файл повреждён. Попробуйте позже.</string>
+    <string name="update_failed_install">Не удалось установить обновление. Попробуйте снова.</string>
+    <string name="update_allow_install">Чтобы устанавливать обновления, разрешите «Простому режиму» устанавливать приложения на следующем экране. Затем вернитесь сюда и снова нажмите кнопку.</string>
+    <string name="update_open_settings">Открыть настройки</string>
+    <string name="version">Версия</string>
+    <string name="update_checking">Поиск новой версии…</string>
+    <string name="update_up_to_date">У вас последняя версия.</string>
+    <string name="update_check_failed">Не удалось проверить наличие новой версии. Проверьте подключение к интернету.</string>
 </resources>

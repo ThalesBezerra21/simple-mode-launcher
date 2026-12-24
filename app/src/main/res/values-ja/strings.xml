@@ -208,4 +208,26 @@
     <string name="blocked_title_generic">このアプリはシンプル画面にありません</string>
     <string name="blocked_body">シンプルモードでは、シンプル画面にあるアプリだけを開けます。</string>
     <string name="blocked_ok">OK</string>
+
+    <!-- Atualizações -->
+    <string name="update_available">新しいバージョンがあります</string>
+    <string name="update_available_hint">バージョン %1$s · タップして変更点を見てインストール</string>
+    <string name="update_title">新しいバージョン</string>
+    <string name="update_versions">インストール済み: %1$s · 新しいバージョン: %2$s</string>
+    <string name="update_whats_new">変更点</string>
+    <string name="update_no_notes">このバージョンには変更点の概要がありません。</string>
+    <string name="update_download">ダウンロードしてインストール</string>
+    <string name="update_download_size">ダウンロードしてインストール（%1$s）</string>
+    <string name="update_downloading">ダウンロード中… %1$d%%</string>
+    <string name="update_installing">インストール中…</string>
+    <string name="update_later">後で</string>
+    <string name="update_failed_network">ダウンロードできませんでした。インターネット接続を確認して、もう一度お試しください。</string>
+    <string name="update_failed_file">ダウンロードしたファイルが正しくありません。後でもう一度お試しください。</string>
+    <string name="update_failed_install">アップデートをインストールできませんでした。もう一度お試しください。</string>
+    <string name="update_allow_install">アップデートをインストールするには、次の画面でシンプルモードにアプリのインストールを許可してください。その後ここに戻り、もう一度ボタンをタップしてください。</string>
+    <string name="update_open_settings">設定を開く</string>
+    <string name="version">バージョン</string>
+    <string name="update_checking">新しいバージョンを確認中…</string>
+    <string name="update_up_to_date">最新バージョンです。</string>
+    <string name="update_check_failed">新しいバージョンを確認できませんでした。インターネット接続を確認してください。</string>
 </resources>

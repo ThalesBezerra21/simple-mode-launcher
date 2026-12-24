@@ -36,6 +36,22 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
+      # Notas escritas na descrição do PR que entrou na main (checadas pelo workflow
+      # "Notas da versão" antes do merge). Vão para a release antes das notas geradas.
+      - name: Notas da versão
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            --jq '[.[] | select(.base.ref == "main" and .merged_at != null)][0].body // empty' \
+            > "$RUNNER_TEMP/pr-body.md"
+          if [[ ! -s "$RUNNER_TEMP/pr-body.md" ]]; then
+            echo "::error::Não achei o PR mergeado na main para o commit $GITHUB_SHA (ou ele está sem descrição). Toda release vem de um PR com as notas da versão; veja CONTRIBUTING.md."
+            exit 1
+          fi
+          python3 .github/scripts/release_notes.py build "$RUNNER_TEMP/pr-body.md" > "$RUNNER_TEMP/release-notes.md"
+          cat "$RUNNER_TEMP/release-notes.md"
+
       - name: Chave de assinatura
         env:
           KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
@@ -88,6 +104,7 @@ jobs:
           gh release create "$TAG" dist/*.apk \
             --target "$GITHUB_SHA" \
             --title "Simple Mode $VERSION" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" \
             --generate-notes
 
       - name: Remover a chave
