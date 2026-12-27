@@ -95,7 +95,7 @@ class HomeActivity : Activity() {
 
     private fun showCurrentMode() {
         screen.removeCallbacks(focusTimer)
-        Focus.expire(this, prefs)
+        Focus.sync(this, prefs)
         val look = prefs.activeLook
         Perf.section("Home.applyLook") { screen.applyLook(look) }
         // Icon pack: read in the background; the icons swap on their own when it's ready.
@@ -104,12 +104,12 @@ class HomeActivity : Activity() {
         IconPacks.sync(this, look.iconPack) { if (shown && !isDestroyed) screen.refreshIcons() }
         if (prefs.restricted) showSimpleMode(look) else showNormalMode()
         shown = true
-        prefs.focus?.until?.let {
+        Focus.nextChange(prefs)?.let {
             screen.postDelayed(focusTimer, (it - System.currentTimeMillis()).coerceAtLeast(0) + 50)
         }
     }
 
-    /** The focus time ran out with the home screen open. */
+    /** Focus mode starts or ends by itself with the home screen open. */
     private val focusTimer = Runnable { if (resumed) showCurrentMode() }
 
     private fun showSimpleMode(look: ScreenLook = prefs.activeLook) =

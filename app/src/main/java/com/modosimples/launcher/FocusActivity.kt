@@ -10,7 +10,6 @@ import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
 import android.os.Bundle
-import android.provider.Settings
 import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.View
@@ -163,6 +162,8 @@ class FocusActivity : ThemedActivity() {
                 addView(Ui.text(context, list.name, 20f, bold = true))
             })
             addView(Ui.text(context, resources.getQuantityString(R.plurals.focus_apps, count, count), 14f, Ui.MUTED))
+            if (list.schedules.isNotEmpty()) addView(Ui.text(context, list.schedules.first().text(context) +
+                if (list.schedules.size > 1) "  +${list.schedules.size - 1}" else "", 14f, Ui.ACCENT))
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 setPadding(0, dp(8), 0, 0)
@@ -186,7 +187,7 @@ class FocusActivity : ThemedActivity() {
     }
 
     private fun edit(id: String) {
-        startActivity(Intent(this, AppPickerActivity::class.java).putExtra(AppPickerActivity.EXTRA_FOCUS_LIST, id))
+        startActivity(Intent(this, FocusListActivity::class.java).putExtra(FocusListActivity.EXTRA_ID, id))
     }
 
     // ---------- Explanation ----------
@@ -275,24 +276,17 @@ class FocusActivity : ThemedActivity() {
         startActivityForResult(PinActivity.verify(this), REQ_PIN)
     }
 
-    /** The list turns on Do Not Disturb, but Android needs the user's permission for that. */
     private fun askDndAccess(list: FocusList, until: Long?) {
         val open = {
             pendingStart = { start(list, until) } // still without access: asks again
-            Kiosk.openOutside(this, prefs, Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+            Dnd.openAccessScreen(this, prefs)
         }
-        AlertDialog.Builder(this)
-            .setTitle(getString(R.string.focus_dnd))
-            .setMessage(getString(R.string.focus_dnd_access, list.name, getString(R.string.app_name)))
-            // From simple mode, the system settings need the PIN.
-            .setPositiveButton(getString(R.string.allow_usage_access)) { _, _ -> if (prefs.unlocked) open() else withPin(open) }
-            .setNegativeButton(getString(R.string.focus_dnd_without)) { _, _ ->
-                // Turned off in the list too: doesn't ask every time.
-                val without = list.copy(dnd = false)
-                Focus.save(this, prefs, without)
-                start(without, until)
-            }
-            .show()
+        // From simple mode, the system settings need the PIN.
+        Dnd.askAccess(this, list.name, onOpen = { if (prefs.unlocked) open() else withPin(open) }, onWithout = {
+            val without = list.copy(dnd = false)
+            Focus.save(this, prefs, without)
+            start(without, until)
+        })
     }
 
     @Deprecated("Deprecated in Java")
