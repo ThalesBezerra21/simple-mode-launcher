@@ -167,8 +167,10 @@ is closed right away. Settings, Play Store, Camera, Gallery etc. have an icon an
 
 Why not an accessibility service: banking apps (Nubank, Inter, BB…) refuse to open while an
 unknown accessibility service is on, because Pix scams use accessibility to control the phone.
-The older **Simple Mode: protection** accessibility service still exists and works the same way,
-but the settings screen recommends turning it off and using usage access instead.
+Play Protect also blocks apps from outside the Play Store that declare one, or that ask to read
+notifications or SMS, so Simple Mode uses none of these.
+
+On Android 8 usage access lacks the needed events: there, only full lock blocks other apps.
 
 ## Translations
 
@@ -218,7 +220,6 @@ list of languages shown in Android's app language setting is generated from thes
 | `Guard.kt` | Which apps and system screens may stay open in simple mode |
 | `UsageGuardService.kt` | Protection through usage access: closes apps that aren't on the simple screen |
 | `UsageAccessDemoView.kt` | Animation in the popup that asks for usage access |
-| `GuardService.kt` | Older protection through an accessibility service (banking apps block it) |
 | `NormalModeService.kt` | Normal mode notification and automatic return to simple mode when the screen turns off; focus mode notification and timer |
 | `Stats.kt` | Daily stats (exits and time in each mode) |
 | `UpdateReceiver.kt` | After an app update, restores the home screen (with full lock) |

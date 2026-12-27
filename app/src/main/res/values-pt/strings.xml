@@ -2,7 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Modo Simples</string>
     <string name="guard_label">Modo Simples: proteção</string>
-    <string name="guard_description">Com o modo simples ativo, fecha na hora a tela de apps recentes e qualquer app que não esteja na tela simples. Não lê o conteúdo da tela.</string>
 
     <string name="exit_hold_desc">Sair do modo simples. Toque e segure.</string>
     <string name="exit_hold_toast">Toque e segure para sair do modo simples</string>
@@ -148,8 +147,6 @@
     <string name="recents_protection">Proteção dos recentes</string>
     <string name="recents_protection_on">No modo simples, a tela de apps recentes e qualquer app fora da tela simples fecham em menos de meio segundo. Usa o acesso ao uso, então apps de banco continuam funcionando.</string>
     <string name="recents_protection_off">Sem o bloqueio total, a tela de apps recentes (do launcher do sistema, com o papel de parede dele) deixa abrir outros apps. Esta proteção fecha essa tela, e qualquer app fora da tela simples, no modo simples.\n\nNa próxima tela, permita o acesso ao uso para o Modo Simples.</string>
-    <string name="recents_protection_accessibility">Esta proteção está usando a Acessibilidade (\"%1$s\"), e apps de banco podem se recusar a abrir enquanto ela estiver ligada.\n\nPermita o acesso ao uso para o Modo Simples e depois desative \"%1$s\" em Configurações → Acessibilidade. A proteção continua funcionando, sem bloquear os apps de banco.</string>
-    <string name="open_accessibility">Abrir Acessibilidade</string>
     <string name="lock_legend">🔒 pede o PIN</string>
     <string name="status_since">%1$s desde %2$s</string>
     <string name="today">HOJE</string>

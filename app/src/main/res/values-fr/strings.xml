@@ -2,7 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Mode Simple</string>
     <string name="guard_label">Mode Simple : protection</string>
-    <string name="guard_description">Tant que le mode simple est actif, ferme instantanément l\'écran des applis récentes et toute appli qui n\'est pas sur l\'écran simple. Le contenu de l\'écran n\'est pas lu.</string>
 
     <!-- Home -->
     <string name="exit_hold_desc">Quitter le mode simple. Appui long.</string>
@@ -156,8 +155,6 @@
     <string name="recents_protection">Protection des récents</string>
     <string name="recents_protection_on">En mode simple, l\'écran des applis récentes et toute appli hors de l\'écran simple se ferment en moins d\'une demi-seconde. La protection utilise l\'accès aux données d\'utilisation, donc les applis bancaires continuent de fonctionner.</string>
     <string name="recents_protection_off">Sans le verrouillage total, l\'écran des applis récentes (dessiné par le lanceur du système, avec son fond d\'écran) permet d\'ouvrir d\'autres applis. Cette protection ferme cet écran, et toute appli hors de l\'écran simple, en mode simple.\n\nSur l\'écran suivant, autorisez l\'accès aux données d\'utilisation pour le mode simple.</string>
-    <string name="recents_protection_accessibility">Cette protection utilise l\'Accessibilité (\"%1$s\"), et les applis bancaires peuvent refuser de s\'ouvrir tant qu\'elle est activée.\n\nAutorisez l\'accès aux données d\'utilisation, puis désactivez \"%1$s\" dans Paramètres → Accessibilité. La protection continue de fonctionner, sans bloquer les applis bancaires.</string>
-    <string name="open_accessibility">Ouvrir Accessibilité</string>
     <string name="lock_legend">🔒 demande le code PIN</string>
     <string name="status_since">%1$s depuis %2$s</string>
     <string name="today">AUJOURD\'HUI</string>

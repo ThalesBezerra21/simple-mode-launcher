@@ -43,7 +43,7 @@ object Kiosk {
     /** System screens allowed for a moment (photo picker, uninstall, info). */
     private val extraPackages = linkedSetOf<String>()
 
-    /** Packages allowed for a moment (also used by [GuardService]). */
+    /** Packages allowed for a moment (also used by [Guard]). */
     val externalPackages: Set<String> get() = extraPackages
 
     private fun applyPackages(ctx: Context, prefs: Prefs) {

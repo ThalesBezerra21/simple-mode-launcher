@@ -2,7 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">सरल मोड</string>
     <string name="guard_label">सरल मोड: सुरक्षा</string>
-    <string name="guard_description">सरल मोड चालू रहने पर, हाल के ऐप की स्क्रीन और सरल स्क्रीन पर न दिखने वाले किसी भी ऐप को तुरंत बंद कर देता है। यह स्क्रीन की सामग्री नहीं पढ़ता।</string>
 
     <!-- Home -->
     <string name="exit_hold_desc">सरल मोड से बाहर निकलें। दबाकर रखें।</string>
@@ -155,8 +154,6 @@
     <string name="recents_protection">हाल के ऐप की सुरक्षा</string>
     <string name="recents_protection_on">सरल मोड में, हाल के ऐप की स्क्रीन और सरल स्क्रीन से बाहर का कोई भी ऐप आधे सेकंड से कम में बंद हो जाता है। यह उपयोग की जानकारी के ऐक्सेस का इस्तेमाल करता है, इसलिए बैंकिंग ऐप काम करते रहते हैं।</string>
     <string name="recents_protection_off">पूरे लॉक के बिना, हाल के ऐप की स्क्रीन (जिसे सिस्टम लॉन्चर अपने वॉलपेपर के साथ दिखाता है) से दूसरे ऐप खोले जा सकते हैं। यह सुरक्षा सरल मोड में उस स्क्रीन को, और सरल स्क्रीन से बाहर के किसी भी ऐप को, बंद कर देती है।\n\nअगली स्क्रीन पर, सरल मोड को उपयोग की जानकारी का ऐक्सेस दें।</string>
-    <string name="recents_protection_accessibility">यह सुरक्षा सुलभता (\"%1$s\") का इस्तेमाल कर रही है, और इसके चालू रहते बैंकिंग ऐप खुलने से मना कर सकते हैं।\n\nउपयोग की जानकारी का ऐक्सेस दें, फिर सेटिंग → सुलभता में \"%1$s\" बंद करें। सुरक्षा बैंकिंग ऐप को रोके बिना काम करती रहेगी।</string>
-    <string name="open_accessibility">सुलभता खोलें</string>
     <string name="lock_legend">🔒 पिन मांगता है</string>
     <string name="status_since">%2$s से %1$s</string>
     <string name="today">आज</string>

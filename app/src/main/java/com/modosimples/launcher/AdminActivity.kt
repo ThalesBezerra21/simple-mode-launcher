@@ -160,7 +160,7 @@ class AdminActivity : ThemedActivity() {
     private var builtState: List<Any?>? = null
     private fun screenState(): List<Any?> = Perf.section("Admin.state") {
         listOf(
-            prefs.snapshot(), prefs.focus, pinOk, Apps.isDefaultHome(this), Kiosk.isOwner(this), GuardService.isEnabled(this),
+            prefs.snapshot(), prefs.focus, pinOk, Apps.isDefaultHome(this), Kiosk.isOwner(this),
             Apps.changeCount, palette, DateFormat.is24HourFormat(this), Updates.available(this)?.version,
         )
     }
@@ -228,9 +228,8 @@ class AdminActivity : ThemedActivity() {
             row(getString(R.string.full_lock), onOff(owner)) { showFullLockInfo(owner) },
         )
         if (!owner) {
-            val guard = Perf.section("Admin.guardEnabled") { GuardService.isEnabled(this) }
             val usage = Stats.hasUsageAccess(this)
-            rows += row(getString(R.string.recents_protection), onOff(guard || usage)) { showRecentsInfo(guard, usage) }
+            rows += row(getString(R.string.recents_protection), onOff(usage)) { showRecentsInfo(usage) }
         }
         rows += row(getString(R.string.version), Updates.installedVersion(this)) { checkForUpdate() }
         group(*rows.toTypedArray())
@@ -509,30 +508,14 @@ class AdminActivity : ThemedActivity() {
         b.show()
     }
 
-    /**
-     * [guard] = old protection (accessibility) on; [usage] = usage access granted,
-     * which turns on the new protection ([UsageGuardService]). The old one makes banking apps refuse
-     * to open, so the dialog takes the person to the new one and then to turning off the old one.
-     */
-    private fun showRecentsInfo(guard: Boolean, usage: Boolean) {
+    /** [usage] = usage access granted, which turns on the protection ([UsageGuardService]). */
+    private fun showRecentsInfo(usage: Boolean) {
         val b = AlertDialog.Builder(this).setTitle(getString(R.string.recents_protection))
-        when {
-            guard -> {
-                b.setMessage(getString(R.string.recents_protection_accessibility, getString(R.string.guard_label)))
-                    .setNegativeButton(getString(R.string.cancel), null)
-                if (usage) {
-                    b.setPositiveButton(getString(R.string.open_accessibility)) { _, _ ->
-                        protectedAction { Kiosk.openOutside(this, prefs, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-                    }
-                } else {
-                    b.setPositiveButton(getString(R.string.allow_usage_access)) { _, _ ->
-                        protectedAction { openUsageAccessSettings() }
-                    }
-                }
-            }
-            usage -> b.setMessage(getString(R.string.recents_protection_on))
+        if (usage) {
+            b.setMessage(getString(R.string.recents_protection_on))
                 .setPositiveButton(getString(R.string.close), null)
-            else -> b.setMessage(getString(R.string.recents_protection_off))
+        } else {
+            b.setMessage(getString(R.string.recents_protection_off))
                 .setNegativeButton(getString(R.string.cancel), null)
                 .setPositiveButton(getString(R.string.allow_usage_access)) { _, _ ->
                     protectedAction { openUsageAccessSettings() }
