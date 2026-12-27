@@ -13,8 +13,8 @@ android {
         targetSdk = 35
         // Version MAJOR.MINOR.PATCH (SemVer); versionCode derived from it:
         // MAJOR*10000 + MINOR*100 + PATCH (MINOR and PATCH up to 99). Release tag: vMAJOR.MINOR.PATCH.
-        versionCode = 10200
-        versionName = "1.2.0"
+        versionCode = 10300
+        versionName = "1.3.0"
     }
 
     // Release signing: only when the SIGNING_* variables exist (in CI they come from the GitHub
