@@ -219,20 +219,15 @@ class AdminActivity : ThemedActivity() {
         section(getString(R.string.system))
         val isDefault = Perf.section("Admin.isDefaultHome") { Apps.isDefaultHome(this) }
         val owner = Perf.section("Admin.isOwner") { Kiosk.isOwner(this) }
-        val rows = mutableListOf(
+        group(
             row(getString(R.string.default_launcher),
                 getString(if (isDefault) R.string.yes else R.string.no),
                 valueColor = if (isDefault) Ui.MUTED else Ui.DANGER, needsPin = true) {
                 protectedAction { Kiosk.openOutside(this, prefs, Intent(Settings.ACTION_HOME_SETTINGS)) }
             },
             row(getString(R.string.full_lock), onOff(owner)) { showFullLockInfo(owner) },
+            row(getString(R.string.version), Updates.installedVersion(this)) { checkForUpdate() },
         )
-        if (!owner) {
-            val usage = Stats.hasUsageAccess(this)
-            rows += row(getString(R.string.recents_protection), onOff(usage)) { showRecentsInfo(usage) }
-        }
-        rows += row(getString(R.string.version), Updates.installedVersion(this)) { checkForUpdate() }
-        group(*rows.toTypedArray())
         if (!isDefault) note(getString(R.string.not_default_launcher), Ui.DANGER)
 
         if (locked && !pinOk) {
@@ -508,22 +503,6 @@ class AdminActivity : ThemedActivity() {
                     Toast.makeText(this, getString(R.string.copied), Toast.LENGTH_SHORT).show()
                 }
                 .setPositiveButton(getString(R.string.close), null)
-        }
-        b.show()
-    }
-
-    /** [usage] = usage access granted, which turns on the protection ([UsageGuardService]). */
-    private fun showRecentsInfo(usage: Boolean) {
-        val b = AlertDialog.Builder(this).setTitle(getString(R.string.recents_protection))
-        if (usage) {
-            b.setMessage(getString(R.string.recents_protection_on))
-                .setPositiveButton(getString(R.string.close), null)
-        } else {
-            b.setMessage(getString(R.string.recents_protection_off))
-                .setNegativeButton(getString(R.string.cancel), null)
-                .setPositiveButton(getString(R.string.allow_usage_access)) { _, _ ->
-                    protectedAction { openUsageAccessSettings() }
-                }
         }
         b.show()
     }
