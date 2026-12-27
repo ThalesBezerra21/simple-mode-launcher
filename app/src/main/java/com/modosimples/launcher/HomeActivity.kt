@@ -89,6 +89,8 @@ class HomeActivity : Activity() {
         // Surprise of the day: the first launch of the day draws background, fonts and icons.
         if (DailyShuffle.applyIfDue(this, prefs)) Theme.refresh(this)
         showCurrentMode()
+        // Later, so it doesn't compete with the screen: Android forgets the usage events after a few days.
+        screen.postDelayed({ if (!isDestroyed) UsageHistory.syncInBackground(this) }, 5000)
     }
 
     private fun showCurrentMode() {

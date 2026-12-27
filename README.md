@@ -90,8 +90,10 @@ At the top of the settings is today's summary: how many times simple mode was tu
 the usage time in each mode, counting only while the screen is on and unlocked. This time comes
 from Android's usage events (the same ones Digital Wellbeing uses), so you need to allow
 "usage access" once through the button shown in the summary (Android 9 or newer). Tapping the
-summary shows how that time was spread over the day and across the apps: tap an hour to see only
-its apps, or an app to see only its hours.
+summary shows that time by day, by hour and by app: tap a day of the week at the top to see it, an
+hour to see only its apps, or an app to see only that app in both charts. The arrows go back up to
+four weeks. Android itself forgets these events after a few days, so the app saves the totals of
+each day, only on the phone.
 
 In normal mode there is a "Tap to return to simple mode" notification, and the app also returns
 to simple mode on its own when the screen turns off (this can be turned off in the settings).
@@ -225,8 +227,9 @@ list of languages shown in Android's app language setting is generated from thes
 | `UsageAccessDemoView.kt` | Animation in the popup that asks for usage access |
 | `NormalModeService.kt` | Normal mode notification and automatic return to simple mode when the screen turns off; focus mode notification and timer |
 | `Stats.kt` | Daily stats (exits, time in each mode and time in each app) |
-| `UsageActivity.kt` | Today's usage by hour and by app, opened from the summary in the settings |
-| `HourColumn.kt` | One hour of the chart in that screen |
+| `UsageHistory.kt` | Saves the usage time of each finished day, for four weeks |
+| `UsageActivity.kt` | Usage by day, by hour and by app, opened from the summary in the settings |
+| `ChartColumn.kt` | One column of the charts in that screen |
 | `UpdateReceiver.kt` | After an app update, restores the home screen (with full lock) |
 | `Updates.kt` | Checks the latest GitHub release, downloads the APK and installs it (PackageInstaller) |
 | `UpdateActivity.kt` | New version screen: summary from the release notes and the download button |

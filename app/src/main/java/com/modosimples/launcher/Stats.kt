@@ -9,6 +9,8 @@ import android.provider.Settings
 import android.os.Build
 import android.os.Process
 import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -262,16 +264,30 @@ object Stats {
      * Empty without usage access.
      */
     @BackgroundThread
-    fun todayByApp(ctx: Context): Map<String?, LongArray> = Perf.section("Stats.todayByApp") {
-        val out = HashMap<String?, LongArray>()
-        if (!hasUsageAccess(ctx)) return@section out
+    fun todayByApp(ctx: Context): DayUsage = Perf.section("Stats.todayByApp") {
+        if (!hasUsageAccess(ctx)) return@section emptyMap()
         val now = System.currentTimeMillis()
         val from = startOfDay(now)
-        val events = readEvents(ctx, from, now)
+        byApp(readEvents(ctx, from, now), from, now)
+    }
+
+    /** The same for a day that is over, or null if Android no longer has the events of the whole day. */
+    @BackgroundThread
+    fun finishedDay(ctx: Context, day: LocalDate): DayUsage? {
+        val from = startOf(day)
+        val to = startOf(day.plusDays(1))
+        val events = readEvents(ctx, from, to)
+        return if ((events.times.firstOrNull() ?: to) < from) byApp(events, from, to) else null
+    }
+
+    fun startOf(day: LocalDate): Long = day.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+
+    private fun byApp(events: Events, from: Long, to: Long): DayUsage {
+        val out = HashMap<String?, LongArray>()
         val shown = shownApps(events)
         val cal = Calendar.getInstance()
         var next = 0 // first change after t
-        for (r in activeIntervals(events, from, now)) {
+        for (r in activeIntervals(events, from, to)) {
             var t = r.first
             while (t <= r.last) {
                 while (next < shown.size && shown[next].at <= t) next++
@@ -282,7 +298,7 @@ object Stats {
                 t = end
             }
         }
-        out
+        return out
     }
 
     fun formatDuration(ms: Long): String {

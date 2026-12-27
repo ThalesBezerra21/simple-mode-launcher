@@ -8,9 +8,9 @@ import android.graphics.Path
 import android.view.View
 import com.modosimples.launcher.Ui.dp
 
-/** One hour of the chart in [UsageActivity]: [parts] (color and time) stacked from the bottom; [max] fills the height. */
+/** One column (a day or an hour) of the charts in [UsageActivity]: [parts] (color and time) stacked from the bottom; [max] fills the height. */
 @SuppressLint("ViewConstructor") // only created in code
-class HourColumn(ctx: Context, private val parts: List<Pair<Int, Long>>, private val max: Long, dimmed: Boolean) : View(ctx) {
+class ChartColumn(ctx: Context, private val parts: List<Pair<Int, Long>>, private val max: Long, dimmed: Boolean) : View(ctx) {
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val shape = Path()
@@ -18,7 +18,7 @@ class HourColumn(ctx: Context, private val parts: List<Pair<Int, Long>>, private
     init { if (dimmed) alpha = 0.35f }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        val side = w * 0.12f
+        val side = maxOf(w * 0.12f, (w - context.dp(24)) / 2f)
         val top = h - plotHeight() * parts.sumOf { it.second } / max
         val r = minOf(context.dp(3).toFloat(), h - top)
         shape.reset()
@@ -27,7 +27,7 @@ class HourColumn(ctx: Context, private val parts: List<Pair<Int, Long>>, private
     }
 
     /** The room above the scale isn't part of the chart, but can be touched. */
-    private fun plotHeight() = (height - context.dp(12)).toFloat()
+    private fun plotHeight() = (height - context.dp(ROOM_DP)).toFloat()
 
     override fun onDraw(canvas: Canvas) {
         if (parts.isEmpty()) return
@@ -42,5 +42,10 @@ class HourColumn(ctx: Context, private val parts: List<Pair<Int, Long>>, private
             canvas.drawRect(0f, top + cut, width.toFloat(), bottom, paint)
             bottom = top
         }
+    }
+
+    companion object {
+        /** Room above the scale, for the text of its top line. */
+        const val ROOM_DP = 12
     }
 }
