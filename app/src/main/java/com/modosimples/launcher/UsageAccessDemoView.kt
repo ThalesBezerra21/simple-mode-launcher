@@ -13,10 +13,10 @@ import android.view.animation.LinearInterpolator
 import com.modosimples.launcher.Ui.dp
 
 /**
- * Animação didática do pedido de "Acesso ao uso": uma miniatura da tela do sistema
- * com a linha do Modo Simples; um dedo vai até a chave, toca, e a chave liga. Repete.
+ * Teaching animation for the "Usage access" request: a thumbnail of the system screen
+ * with the Simple Mode row; a finger goes to the switch, taps it, and the switch turns on. Repeats.
  *
- * Com as animações do sistema desligadas (acessibilidade), mostra só o quadro final.
+ * With system animations off (accessibility), shows only the final frame.
  */
 class UsageAccessDemoView(context: Context) : View(context) {
 
@@ -25,7 +25,7 @@ class UsageAccessDemoView(context: Context) : View(context) {
     private val appName = context.getString(R.string.app_name)
     private val icon: Drawable? = context.packageManager.getApplicationIcon(context.packageName)
 
-    /** Miniatura da tela do sistema: um tom acima do fundo do popup, para se destacar. */
+    /** Thumbnail of the system screen: one shade above the popup background, so it stands out. */
     private val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Palette.blend(palette.bg, palette.text, if (palette.light) 0.07f else 0.10f)
     }
@@ -56,7 +56,7 @@ class UsageAccessDemoView(context: Context) : View(context) {
     private var shownName: CharSequence = appName
     private var titleY = 0f
 
-    /** Posição na animação, de 0 a 1. */
+    /** Position in the animation, from 0 to 1. */
     private var t = 0f
 
     private val animator = ValueAnimator.ofFloat(0f, 1f).apply {
@@ -113,7 +113,7 @@ class UsageAccessDemoView(context: Context) : View(context) {
         icon?.draw(canvas)
         canvas.drawText(shownName, 0, shownName.length, nameX, nameY, namePaint)
 
-        // Chave: desliga → liga com o toque e volta a desligar no fim do ciclo.
+        // Switch: off → on with the tap and back to off at the end of the cycle.
         val on = when {
             t < TAP_AT -> 0f
             t < TAP_AT + 0.08f -> ease((t - TAP_AT) / 0.08f)
@@ -128,7 +128,7 @@ class UsageAccessDemoView(context: Context) : View(context) {
         thumbPaint.color = Palette.blend(palette.muted, palette.onAccent, on)
         canvas.drawCircle(thumbX, track.centerY(), thumbR, thumbPaint)
 
-        // Dedo: entra de baixo, toca a chave (encolhe + onda) e some.
+        // Finger: comes in from below, taps the switch (shrinks + ripple) and disappears.
         val targetX = track.centerX()
         val targetY = track.centerY()
         val startX = card.centerX()
@@ -160,7 +160,7 @@ class UsageAccessDemoView(context: Context) : View(context) {
         const val TAP_AT = 0.32f
         const val FADE_AT = 0.6f
         const val RESET_AT = 0.85f
-        /** Quadro parado (animações desligadas): dedo sobre a chave já ligada. */
+        /** Still frame (animations off): finger over the switch, already on. */
         const val STILL = 0.5f
     }
 }

@@ -14,25 +14,25 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * Páginas lado a lado, trocadas com um deslize horizontal (como na tela inicial do Android).
- * Cada filho ocupa uma página inteira.
+ * Pages side by side, switched with a horizontal swipe (like Android's home screen).
+ * Each child takes a whole page.
  */
 class Pager(ctx: Context) : ViewGroup(ctx) {
 
     var currentPage = 0
         private set
 
-    /** Chamado quando a página atual muda. */
+    /** Called when the current page changes. */
     var onPageChanged: ((Int) -> Unit)? = null
 
-    /** Chamado quando o tamanho muda (as páginas precisam ser remontadas). */
+    /** Called when the size changes (the pages need to be rebuilt). */
     var onResize: (() -> Unit)? = null
 
     val pageCount get() = childCount
 
     private val scroller = OverScroller(ctx, DecelerateInterpolator(2f))
     private val slop = ViewConfiguration.get(ctx).scaledTouchSlop
-    private val flingVelocity = ctx.dp(350) // px/s para trocar de página com um "peteleco"
+    private val flingVelocity = ctx.dp(350) // px/s to switch pages with a "flick"
     private var tracker: VelocityTracker? = null
     private var downX = 0f
     private var downY = 0f
@@ -60,7 +60,7 @@ class Pager(ctx: Context) : ViewGroup(ctx) {
         if (w != oldw || h != oldh) onResize?.invoke()
     }
 
-    /** Vai para a página indicada (com ou sem animação). */
+    /** Goes to the given page (with or without animation). */
     fun setPage(page: Int, animate: Boolean = true) {
         val target = page.coerceIn(0, (pageCount - 1).coerceAtLeast(0))
         if (!scroller.isFinished) scroller.abortAnimation()
@@ -108,7 +108,7 @@ class Pager(ctx: Context) : ViewGroup(ctx) {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downX = ev.x; downY = ev.y; lastX = ev.x
-                // Tocar durante a animação "segura" a página.
+                // Touching during the animation "holds" the page.
                 dragging = !scroller.isFinished
                 if (dragging) scroller.abortAnimation()
             }
@@ -132,7 +132,7 @@ class Pager(ctx: Context) : ViewGroup(ctx) {
                 lastX = ev.x
                 val max = (pageCount - 1) * width
                 val next = scrollX + dx
-                // Resistência nas pontas (primeira e última página).
+                // Resistance at the ends (first and last page).
                 val step = if (next < 0 || next > max) dx / 3f else dx
                 scrollBy(step.roundToInt(), 0)
             }
@@ -150,7 +150,7 @@ class Pager(ctx: Context) : ViewGroup(ctx) {
 
     override fun performClick() = super.performClick()
 
-    /** Ao soltar o dedo: vai para a página seguinte/anterior ou volta para a atual. */
+    /** On lifting the finger: goes to the next/previous page or back to the current one. */
     private fun settle(cancelled: Boolean) {
         val t = tracker
         var target = if (width > 0) (scrollX.toFloat() / width).roundToInt() else currentPage
@@ -165,7 +165,7 @@ class Pager(ctx: Context) : ViewGroup(ctx) {
         setPage(target)
     }
 
-    // Leitor de tela: rolar para frente/trás troca de página.
+    // Screen reader: scrolling forward/backward switches pages.
     override fun getAccessibilityClassName(): CharSequence = "android.widget.HorizontalScrollView"
 
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {

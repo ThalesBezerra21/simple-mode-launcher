@@ -12,7 +12,7 @@ import android.widget.ScrollView
 import com.modosimples.launcher.Ui.dp
 import com.modosimples.launcher.Ui.padForSystemBars
 
-/** Muda a ordem dos apps da tela simples com botões ▲ / ▼. */
+/** Changes the order of the simple screen apps with ▲ / ▼ buttons. */
 class OrderActivity : ThemedActivity() {
 
     private lateinit var prefs: Prefs
@@ -54,6 +54,8 @@ class OrderActivity : ThemedActivity() {
 
     private fun render() {
         list.removeAllViews()
+        // Kept in the process after the first read: moving an app doesn't read the icons again.
+        val icons = Icons.get(this, apps)
         apps.forEachIndexed { i, app ->
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -65,7 +67,7 @@ class OrderActivity : ThemedActivity() {
             row.addView(Ui.text(this, "${i + 1}", 18f, Ui.MUTED, bold = true).apply {
                 minWidth = dp(28)
             })
-            row.addView(ImageView(this).apply { setImageDrawable(app.icon(this@OrderActivity)) },
+            row.addView(ImageView(this).apply { setImageDrawable(icons[i]) },
                 LinearLayout.LayoutParams(dp(44), dp(44)))
             row.addView(Ui.text(this, if (app.isWork) "${app.label} · ${getString(R.string.work)}" else app.label, 19f).apply { setPadding(dp(14), 0, dp(8), 0) },
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))

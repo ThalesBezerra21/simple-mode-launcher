@@ -12,12 +12,12 @@ import android.os.Build
 import android.telecom.TelecomManager
 
 /**
- * "Bloqueio total": quando o app é Device Owner, o modo simples usa o Lock Task Mode
- * do Android. Assim a barra de notificações, a tela de recentes e a troca de launcher
- * ficam bloqueadas, e só os apps permitidos podem ser abertos.
+ * "Full lock": when the app is Device Owner, simple mode uses Android's Lock Task Mode.
+ * That way the notification shade, the recents screen and switching launchers
+ * are blocked, and only the allowed apps can be opened.
  *
- * Sem Device Owner o launcher funciona normalmente, mas um usuário insistente ainda
- * consegue sair pela barra de notificações / recentes.
+ * Without Device Owner the launcher works normally, but a persistent user can still
+ * get out through the notification shade / recents.
  */
 object Kiosk {
 
@@ -25,7 +25,7 @@ object Kiosk {
 
     fun isOwner(ctx: Context) = dpm(ctx).isDeviceOwnerApp(ctx.packageName)
 
-    /** Garante que este app continue sendo o launcher padrão (só como Device Owner). */
+    /** Makes sure this app stays the default launcher (only as Device Owner). */
     fun pinAsHome(ctx: Context) {
         if (!isOwner(ctx)) return
         val home = IntentFilter(Intent.ACTION_MAIN).apply {
@@ -33,38 +33,39 @@ object Kiosk {
             addCategory(Intent.CATEGORY_DEFAULT)
         }
         val admin = AdminReceiver.component(ctx)
-        // Limpa antes: se a mesma regra já estiver registrada, o Android a ignora,
-        // mesmo quando uma atualização do app apagou a escolha de launcher.
+        // Clears first: if the same rule is already registered, Android ignores it,
+        // even when an app update wiped the launcher choice.
         dpm(ctx).clearPackagePersistentPreferredActivities(admin, ctx.packageName)
         dpm(ctx).addPersistentPreferredActivity(admin, home, ComponentName(ctx, HomeActivity::class.java))
     }
 
-    /** Telas do sistema liberadas por um instante (seletor de foto, desinstalar, informações). */
+    /** System screens allowed for a moment (photo picker, uninstall, info). */
     private val extraPackages = linkedSetOf<String>()
 
-    /** Pacotes liberados por um instante (também usados pela [GuardService]). */
+    /** Packages allowed for a moment (also used by [GuardService]). */
     val externalPackages: Set<String> get() = extraPackages
 
     private fun applyPackages(ctx: Context, prefs: Prefs) {
         val packages = linkedSetOf(ctx.packageName)
-        // Só apps do perfil pessoal: o perfil de trabalho tem administrador próprio.
-        packages += prefs.allowedApps.filter { Apps.isPersonalKey(it) }
-        // Discador padrão: necessário para que chamadas recebidas apareçam.
+        // Only apps of the personal profile: the work profile has its own admin.
+        packages += prefs.activeApps.filter { Apps.isPersonalKey(it) }
+        // Default dialer: needed for incoming calls to show up.
         ctx.getSystemService(TelecomManager::class.java)?.defaultDialerPackage?.let { packages += it }
         packages += extraPackages
-        // A tela inicial chama isto a cada volta ao início: só fala com o sistema se mudou.
+        // The home screen calls this every time it goes back home: only talks to the system if something changed.
         if (packages == appliedPackages) return
         dpm(ctx).setLockTaskPackages(AdminReceiver.component(ctx), packages.toTypedArray())
         appliedPackages = packages
     }
 
-    /** Últimos valores passados ao sistema neste processo (evita chamadas repetidas e caras). */
+    /** Last values passed to the system in this process (avoids repeated, expensive calls). */
     private var appliedPackages: Set<String>? = null
     private var configured = false
+    private var appliedFeatures = -1
 
     /**
-     * Libera, enquanto o bloqueio total estiver ativo, o app do sistema que atende [intent]
-     * (ex.: o seletor de imagens ou o desinstalador). Desfeito por [clearExternal].
+     * Allows, while full lock is on, the system app that handles [intent]
+     * (e.g. the image picker or the uninstaller). Undone by [clearExternal].
      */
     fun allowExternal(ctx: Context, prefs: Prefs, intent: Intent) {
         val pm = ctx.packageManager
@@ -75,7 +76,7 @@ object Kiosk {
         if (isOwner(ctx)) applyPackages(ctx, prefs)
     }
 
-    /** Volta a permitir só os apps escolhidos. */
+    /** Goes back to allowing only the chosen apps. */
     fun clearExternal(ctx: Context, prefs: Prefs) {
         if (extraPackages.isEmpty()) return
         extraPackages.clear()
@@ -88,15 +89,18 @@ object Kiosk {
         val admin = AdminReceiver.component(a)
         applyPackages(a, prefs)
 
-        // Recursos e launcher padrão: uma vez por processo (uma atualização do app reinicia o processo).
-        if (!configured && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            dpm.setLockTaskFeatures(
-                admin,
-                DevicePolicyManager.LOCK_TASK_FEATURE_HOME or
-                    DevicePolicyManager.LOCK_TASK_FEATURE_GLOBAL_ACTIONS or // menu de desligar
-                    DevicePolicyManager.LOCK_TASK_FEATURE_SYSTEM_INFO or    // hora/bateria na barra
-                    DevicePolicyManager.LOCK_TASK_FEATURE_KEYGUARD          // tela de bloqueio normal
-            )
+        // Features and default launcher: only when they change (an app update restarts the process).
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            var features = DevicePolicyManager.LOCK_TASK_FEATURE_HOME or
+                DevicePolicyManager.LOCK_TASK_FEATURE_GLOBAL_ACTIONS or // power menu
+                DevicePolicyManager.LOCK_TASK_FEATURE_SYSTEM_INFO or    // time/battery in the status bar
+                DevicePolicyManager.LOCK_TASK_FEATURE_KEYGUARD          // regular lock screen
+            // Focus mode is ended from its notification, so the shade must be reachable.
+            if (prefs.focus != null) features = features or DevicePolicyManager.LOCK_TASK_FEATURE_NOTIFICATIONS
+            if (features != appliedFeatures) {
+                dpm.setLockTaskFeatures(admin, features)
+                appliedFeatures = features
+            }
         }
 
         if (!configured) pinAsHome(a)
@@ -108,7 +112,7 @@ object Kiosk {
         }
     }
 
-    /** true quando o bloqueio total está segurando a tela (só apps permitidos abrem). */
+    /** true when full lock is holding the screen (only allowed apps open). */
     fun isActive(ctx: Context) =
         ctx.getSystemService(ActivityManager::class.java).lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
 
@@ -119,7 +123,7 @@ object Kiosk {
         }
     }
 
-    /** Remove o Device Owner para permitir desinstalar o app. */
+    /** Removes Device Owner so the app can be uninstalled. */
     fun removeOwner(ctx: Context) {
         if (!isOwner(ctx)) return
         val dpm = dpm(ctx)
@@ -128,6 +132,7 @@ object Kiosk {
         dpm.setLockTaskPackages(admin, emptyArray())
         appliedPackages = null
         configured = false
+        appliedFeatures = -1
         @Suppress("DEPRECATION")
         dpm.clearDeviceOwnerApp(ctx.packageName)
     }

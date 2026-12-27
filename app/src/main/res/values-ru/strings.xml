@@ -239,4 +239,38 @@
     <string name="update_checking">Поиск новой версии…</string>
     <string name="update_up_to_date">У вас последняя версия.</string>
     <string name="update_check_failed">Не удалось проверить наличие новой версии. Проверьте подключение к интернету.</string>
+
+    <!-- Focus mode -->
+    <string name="focus_mode">Режим фокусировки</string>
+    <string name="focus_intro">Будут открываться только приложения из выбранного списка — на заданное время или пока вы не отключите режим. Нажмите на список, чтобы начать.</string>
+    <string name="focus_lists">Списки фокусировки</string>
+    <string name="focus_no_lists">Списков пока нет. Создайте список с нужными приложениями.</string>
+    <string name="focus_new_list">Новый список</string>
+    <string name="focus_edit_list">Изменить список</string>
+    <string name="focus_edit">Изменить</string>
+    <string name="focus_list_name">Название списка</string>
+    <string name="focus_how_long">%1$s: на какое время?</string>
+    <string name="focus_choose_time">До определённого времени…</string>
+    <string name="focus_until_off">Пока я не отключу</string>
+    <string name="focus_until">До %1$s</string>
+    <string name="focus_active">Фокусировка: %1$s</string>
+    <string name="focus_end">Завершить фокусировку</string>
+    <string name="focus_end_q">Завершить режим фокусировки?</string>
+    <string name="focus_ended">Режим фокусировки завершён</string>
+    <string name="focus_blocked_title">«%1$s» нет в этом списке фокусировки</string>
+    <string name="focus_blocked_body">Режим фокусировки включён. Можно открывать только приложения из списка «%1$s».</string>
+    <string name="focus_delete_q">Удалить список «%1$s»?</string>
+    <string name="focus_help">Как работает режим фокусировки</string>
+    <string name="focus_help_list">Нажмите на список: будут открываться только приложения из него.</string>
+    <string name="focus_help_time">Выберите, на какое время, или оставьте режим включённым, пока не отключите его.</string>
+    <string name="focus_help_end">Чтобы завершить раньше, используйте уведомление или ✕ на главном экране.</string>
+    <string name="focus_help_anim">Анимация: палец нажимает кнопку фокусировки, часть приложений заблокирована, пока идёт время, а затем все снова доступны.</string>
+    <string name="focus_sample_work">Работа и учёба</string>
+    <string name="focus_sample_essentials">Самое нужное</string>
+    <plurals name="focus_apps">
+        <item quantity="one">%d приложение</item>
+        <item quantity="few">%d приложения</item>
+        <item quantity="many">%d приложений</item>
+        <item quantity="other">%d приложения</item>
+    </plurals>
 </resources>

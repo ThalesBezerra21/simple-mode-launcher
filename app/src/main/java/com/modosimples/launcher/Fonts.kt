@@ -5,10 +5,10 @@ import android.content.res.Resources
 import android.graphics.Typeface
 
 /**
- * Fontes que podem ser escolhidas para as telas do app e para os nomes dos apps na tela simples.
+ * Fonts that can be chosen for the app's screens and for the app names on the simple screen.
  *
- * As telas do app recebem a fonte pelo tema ([style], aplicado em [ThemedActivity]): todo texto
- * criado depois disso já nasce com ela. Os nomes dos apps e o relógio usam [typeface].
+ * The app's screens get the font from the theme ([style], applied in [ThemedActivity]): every text
+ * created after that already has it. The app names and the clock use [typeface].
  */
 object Fonts {
     class Font(val id: String, val name: Int, val family: String?, val font: Int?, val style: Int?)
@@ -27,14 +27,14 @@ object Fonts {
 
     fun get(id: String?) = ALL.firstOrNull { it.id == id } ?: ALL[0]
 
-    /** Coloca a fonte escolhida no tema (antes de criar as views). */
+    /** Puts the chosen font in the theme (before creating the views). */
     fun applyTo(theme: Resources.Theme, id: String?) {
         get(id).style?.let { theme.applyStyle(it, true) }
     }
 
     private val cache = HashMap<String, Typeface>()
 
-    /** A fonte [id] em [style] (Typeface.NORMAL, BOLD...); null = fonte padrão do sistema. */
+    /** The font [id] in [style] (Typeface.NORMAL, BOLD...); null = system default font. */
     fun typeface(ctx: Context, id: String?, style: Int = Typeface.NORMAL): Typeface? {
         val f = get(id)
         val base = cache.getOrPut(f.id) {

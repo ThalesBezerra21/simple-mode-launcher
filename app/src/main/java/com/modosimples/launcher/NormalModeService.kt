@@ -10,78 +10,173 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
+import android.graphics.drawable.Icon
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 
 /**
- * Serviço em primeiro plano ativo apenas no modo normal. Mostra uma notificação
- * "Voltar ao modo simples" e, se a opção estiver ligada, volta ao modo simples
- * assim que a tela desliga. (Um receiver comum não basta: o Android congela o
- * processo do launcher enquanto outro launcher está em uso.)
+ * Foreground service that runs in normal mode and in focus mode.
+ *
+ * - Normal mode: shows a "Back to simple mode" notification and, if the option is on, goes back to
+ *   simple mode as soon as the screen turns off. (A regular receiver isn't enough: Android freezes
+ *   the launcher process while another launcher is in use.)
+ * - Focus mode: shows the permanent notification that ends it, and ends it when the time is up.
+ *
+ * It's a single service because Android doesn't let an app start another foreground service from
+ * the background: when focus mode ends by itself, this one just switches to the other notification.
  */
 class NormalModeService : Service() {
 
-    private val screenOff = object : BroadcastReceiver() {
+    private val handler = Handler(Looper.getMainLooper())
+    private val refreshLater = Runnable { refresh() }
+    private lateinit var prefs: Prefs
+
+    private val screen = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            val prefs = Prefs(context)
-            if (!prefs.autoLockOnScreenOff) return
-            prefs.unlocked = false
-            try {
-                startActivity(homeIntent(context))
-            } catch (_: Exception) {
-                // Se o sistema bloquear, o modo simples aparece no próximo toque em Home.
+            if (intent.action == Intent.ACTION_SCREEN_OFF && prefs.autoLockOnScreenOff && prefs.unlocked) {
+                prefs.unlocked = false
+                // In focus mode the screen stays as it is; simple mode comes when it ends.
+                if (prefs.focus == null) goHome()
             }
-            stopSelf()
+            // The timer stops while the phone sleeps: checks the time again on every wake-up.
+            refresh()
         }
     }
 
     override fun onCreate() {
         super.onCreate()
-        registerReceiver(screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF))
+        prefs = Prefs(this)
+        registerReceiver(screen, IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+        })
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (!Prefs(this).unlocked) {
-            stopSelf()
-            return START_NOT_STICKY
+        // The notification was swiped away: it must be posted again even if nothing changed.
+        if (intent?.getBooleanExtra(EXTRA_REPOST, false) == true) shown = null
+        refresh()
+        return if (prefs.unlocked || prefs.focus != null) START_STICKY else START_NOT_STICKY
+    }
+
+    /** Shows the notification of the current mode, or stops when there is nothing to show. */
+    private fun refresh() {
+        handler.removeCallbacks(refreshLater)
+        // Without restrictions left, whoever is using an app isn't interrupted. Otherwise the home
+        // screen comes back: the open app may not be allowed, and only it can end the full lock.
+        if (Focus.expire(this, prefs) && (!prefs.unlocked || Kiosk.isActive(this))) goHome()
+
+        val focus = prefs.focus
+        when {
+            focus != null -> {
+                show(FOCUS_ID, focus) { focusNotification(focus) }
+                focus.until?.let {
+                    handler.postDelayed(refreshLater, (it - System.currentTimeMillis()).coerceAtLeast(0) + 50)
+                }
+            }
+            prefs.unlocked -> show(NORMAL_ID, NORMAL_ID) { normalNotification() }
+            else -> stopSelf()
         }
-        val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(
-            NotificationChannel(CHANNEL, getString(R.string.normal_mode), NotificationManager.IMPORTANCE_LOW)
-        )
-        val tap = PendingIntent.getActivity(
-            this, 0, homeIntent(this).putExtra(HomeActivity.EXTRA_LOCK, true),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
-        val notification = Notification.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle(getString(R.string.normal_mode_active))
-            .setContentText(getString(R.string.tap_to_return))
-            .setContentIntent(tap)
-            .setOngoing(true)
-            .build()
+    }
+
+    private fun goHome() {
+        try {
+            startActivity(homeIntent(this))
+        } catch (_: Exception) {
+            // If the system blocks it, the right mode shows up on the next Home tap.
+        }
+    }
+
+    /**
+     * What the notification on screen shows. The home screen starts this service every time it
+     * opens and the screen turns on and off all the time: posting the same notification again
+     * costs several system calls on the main thread (channel, intents, foreground), so it's skipped.
+     */
+    private var shown: Any? = null
+
+    /** Posts the notification [id], built by [build], unless the one on screen already shows [state]. */
+    private fun show(id: Int, state: Any, build: () -> Notification) {
+        val key = listOf(id, state, resources.configuration.locales)
+        if (key == shown) return
+        val notification = build()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            startForeground(id, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         } else {
-            startForeground(NOTIFICATION_ID, notification)
+            startForeground(id, notification)
         }
-        return START_STICKY
+        // Only one of the two at a time.
+        getSystemService(NotificationManager::class.java).cancel(if (id == FOCUS_ID) NORMAL_ID else FOCUS_ID)
+        shown = key
+    }
+
+    private fun builder(channel: String, name: String): Notification.Builder {
+        getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel(channel, name, NotificationManager.IMPORTANCE_LOW)
+        )
+        return Notification.Builder(this, channel).setOngoing(true)
+    }
+
+    private fun openHome(requestCode: Int, extra: String? = null) = PendingIntent.getActivity(
+        this, requestCode, homeIntent(this).apply { if (extra != null) putExtra(extra, true) },
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+    )
+
+    private fun normalNotification() = builder(NORMAL_CHANNEL, getString(R.string.normal_mode))
+        .setSmallIcon(R.drawable.ic_launcher_foreground)
+        .setContentTitle(getString(R.string.normal_mode_active))
+        .setContentText(getString(R.string.tap_to_return))
+        .setContentIntent(openHome(0, HomeActivity.EXTRA_LOCK))
+        .build()
+
+    /** Stays while focus mode is on: tap opens the home screen, the button ends it. */
+    private fun focusNotification(focus: FocusSession): Notification {
+        val b = builder(FOCUS_CHANNEL, getString(R.string.focus_mode))
+            .setSmallIcon(R.drawable.ic_focus)
+            .setContentTitle(getString(R.string.focus_active, focus.list.name))
+            .setContentText(Focus.untilText(this, focus))
+            .setContentIntent(openHome(1))
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setCategory(Notification.CATEGORY_STATUS)
+            .setOnlyAlertOnce(true)
+            .addAction(Notification.Action.Builder(
+                Icon.createWithResource(this, R.drawable.ic_close), getString(R.string.focus_end),
+                openHome(2, HomeActivity.EXTRA_END_FOCUS)).build())
+            // Android 14+ lets the user swipe away even ongoing notifications: puts it back.
+            .setDeleteIntent(PendingIntent.getService(this, 0,
+                Intent(this, NormalModeService::class.java).putExtra(EXTRA_REPOST, true),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+        if (focus.until != null) {
+            b.setWhen(focus.until).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
+        } else {
+            b.setShowWhen(false)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+        }
+        return b.build()
     }
 
     override fun onDestroy() {
-        unregisterReceiver(screenOff)
+        handler.removeCallbacks(refreshLater)
+        unregisterReceiver(screen)
         super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     companion object {
-        private const val CHANNEL = "normal_mode"
-        private const val NOTIFICATION_ID = 1
+        private const val NORMAL_CHANNEL = "normal_mode"
+        private const val FOCUS_CHANNEL = "focus_mode"
+        private const val NORMAL_ID = 1 // 2 = UsageGuardService
+        private const val FOCUS_ID = 3
+        private const val EXTRA_REPOST = "repost"
 
         private fun homeIntent(ctx: Context) = Intent(ctx, HomeActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
+        /** Call only in normal mode or focus mode (the service must show a notification). */
         fun start(ctx: Context) {
             try {
                 ctx.startForegroundService(Intent(ctx, NormalModeService::class.java))

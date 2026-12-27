@@ -1,0 +1,60 @@
+# Runs on every PR into develop or main, and again when its title or description is edited.
+# Checks that the PR title is a Conventional Commit in English (it becomes the squash commit),
+# that the description and the PR's commit messages are in English and follow Conventional
+# Commits, and that the lines the PR adds have their comments, names and docs in English.
+# Only standard-library Python, so it takes seconds. See "Language and commits" in CONTRIBUTING.md.
+#
+# The push to main is for the main → develop PR opened by the release workflow: PRs opened with
+# the Actions token don't trigger workflows, but the "Conventions" check of the main commit (which
+# passes, since everything in main was checked in its own PR) counts for that PR.
+name: Conventions
+
+on:
+  pull_request:
+    branches: [develop, main]
+    types: [opened, edited, reopened, synchronize]
+  push:
+    branches: [main]
+
+concurrency:
+  group: conventions-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  conventions:
+    name: Conventions
+    runs-on: ubuntu-latest
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      HEAD_REF: ${{ github.head_ref }}
+    steps:
+      - name: Push to main
+        if: github.event_name == 'push'
+        run: echo "Everything in main was checked in its own PR."
+
+      - uses: actions/checkout@v5
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: PR title and description
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python3 .github/scripts/conventions.py pr
+
+      # Release (develop → main) and back-merge (main → develop) PRs only carry commits and lines
+      # that were already checked in their own PRs.
+      - name: Commit messages
+        if: always() && github.event_name == 'pull_request' && env.HEAD_REF != 'develop' && env.HEAD_REF != 'main'
+        run: python3 .github/scripts/conventions.py commits "$BASE_SHA" "$HEAD_SHA"
+
+      - name: English in added comments, names and docs
+        if: always() && github.event_name == 'pull_request' && env.HEAD_REF != 'develop' && env.HEAD_REF != 'main'
+        run: python3 .github/scripts/conventions.py lang --diff "$BASE_SHA"

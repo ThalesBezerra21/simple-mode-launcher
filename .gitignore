@@ -5,10 +5,10 @@ local.properties
 *.iml
 .kotlin/
 
-# Chave de release (nunca commitar)
+# Release key (never commit it)
 release-key/
 *.jks
 *.keystore
 
-# APKs vão na release do GitHub, não no repositório
+# APKs go in the GitHub release, not in the repository
 apk/

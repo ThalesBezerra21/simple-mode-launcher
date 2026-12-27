@@ -14,7 +14,7 @@ import android.widget.TextView
 import com.modosimples.launcher.Ui.dp
 import com.modosimples.launcher.Ui.padForSystemBars
 
-/** Teclado numérico para criar ou verificar o PIN. */
+/** Number pad to create or check the PIN. */
 class PinActivity : ThemedActivity() {
 
     private lateinit var prefs: Prefs

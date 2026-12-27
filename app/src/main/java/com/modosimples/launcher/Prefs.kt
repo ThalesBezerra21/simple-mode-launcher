@@ -11,14 +11,14 @@ class Prefs(ctx: Context) {
     private val app = ctx.applicationContext
     private val sp = ctx.applicationContext.getSharedPreferences("modo_simples", Context.MODE_PRIVATE)
 
-    /** Pacotes exibidos no modo simples, na ordem em que aparecem. */
+    /** Packages shown in simple mode, in the order they appear. */
     var allowedApps: List<String>
         get() = sp.getString(KEY_APPS, "")!!.split(',').filter { it.isNotBlank() }
         set(v) = sp.edit().putString(KEY_APPS, v.joinToString(",")).apply()
 
     /**
-     * true = modo normal liberado; false = modo simples.
-     * Gravado com commit() de propósito: a troca de modo não pode se perder se o processo morrer logo depois.
+     * true = normal mode unlocked; false = simple mode.
+     * Saved with commit() on purpose: the mode change can't be lost if the process dies right after.
      */
     @set:android.annotation.SuppressLint("ApplySharedPref")
     var unlocked: Boolean
@@ -31,14 +31,49 @@ class Prefs(ctx: Context) {
             sp.edit().putBoolean(KEY_UNLOCKED, v).putLong(KEY_MODE_SINCE, now).commit()
         }
 
-    /** Desde quando o modo atual está ativo. */
+    // ---------- Focus mode (see [Focus]) ----------
+
+    /** Focus mode running now, or null. */
+    val focus: FocusSession? get() = Focus.session(this)
+
+    /** Only some apps may open now: simple mode or focus mode. */
+    val restricted: Boolean get() = !unlocked || focus != null
+
+    /** Apps that may open while [restricted]: the focus list, or the simple mode apps. */
+    val activeApps: List<String> get() = focus?.list?.apps ?: allowedApps
+
+    /** Focus lists, as JSON (read and written by [Focus]). */
+    var focusListsJson: String
+        get() = sp.getString(KEY_FOCUS_LISTS, "[]")!!
+        set(v) = sp.edit().putString(KEY_FOCUS_LISTS, v).apply()
+
+    /** List of the current session, even if its time is already up; null = focus mode off. */
+    val focusListId: String? get() = sp.getString(KEY_FOCUS_LIST, null)
+
+    /** End of the current session (0 = until it's turned off). */
+    val focusUntil: Long get() = sp.getLong(KEY_FOCUS_UNTIL, 0)
+
+    /** The popup that explains focus mode was already shown. */
+    var focusHelpSeen: Boolean
+        get() = sp.getBoolean(KEY_FOCUS_HELP, false)
+        set(v) = sp.edit().putBoolean(KEY_FOCUS_HELP, v).apply()
+
+    /** The ready-made lists were already created (once: deleted ones don't come back). */
+    var focusSamplesAdded: Boolean
+        get() = sp.getBoolean(KEY_FOCUS_SAMPLES, false)
+        set(v) = sp.edit().putBoolean(KEY_FOCUS_SAMPLES, v).apply()
+
+    fun setFocus(listId: String?, until: Long) =
+        sp.edit().putString(KEY_FOCUS_LIST, listId).putLong(KEY_FOCUS_UNTIL, until).apply()
+
+    /** Since when the current mode has been on. */
     val modeSince: Long
         get() {
             if (!sp.contains(KEY_MODE_SINCE)) sp.edit().putLong(KEY_MODE_SINCE, System.currentTimeMillis()).apply()
             return sp.getLong(KEY_MODE_SINCE, 0)
         }
 
-    /** Componente (pacote/classe) do launcher usado no modo normal, ou null para a lista própria. */
+    /** Component (package/class) of the launcher used in normal mode, or null for our own list. */
     var normalLauncher: String?
         get() = sp.getString(KEY_NORMAL_LAUNCHER, null)
         set(v) = sp.edit().putString(KEY_NORMAL_LAUNCHER, v).apply()
@@ -47,76 +82,76 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean(KEY_AUTOLOCK, true)
         set(v) = sp.edit().putBoolean(KEY_AUTOLOCK, v).apply()
 
-    /** "Agora não" no pedido de acesso ao uso: não pergunta de novo antes desta hora. */
+    /** "Not now" on the usage access request: doesn't ask again before this time. */
     var usagePromptSnoozedUntil: Long
         get() = sp.getLong(KEY_USAGE_PROMPT_SNOOZE, 0)
         set(v) = sp.edit().putLong(KEY_USAGE_PROMPT_SNOOZE, v).apply()
 
-    // ---------- Aparência ----------
+    // ---------- Appearance ----------
 
-    /** "preset:N" (fundo pronto) ou "image" (foto escolhida). */
+    /** "preset:N" (built-in background) or "image" (chosen photo). */
     var wallpaper: String
         get() = sp.getString(KEY_WALLPAPER, "preset:1")!!
         set(v) = sp.edit().putString(KEY_WALLPAPER, v).apply()
 
-    /** Tema das telas do app: [Theme.MODE_DARK], _LIGHT, _SYSTEM ou _WALLPAPER (cores do fundo, o padrão). */
+    /** Theme of the app's screens: [Theme.MODE_DARK], _LIGHT, _SYSTEM or _WALLPAPER (background colors, the default). */
     var themeMode: Int
         get() = sp.getInt(KEY_THEME, Theme.MODE_WALLPAPER)
         set(v) = sp.edit().putInt(KEY_THEME, v).apply()
 
-    /** Usar o fundo escolhido também na tela de bloqueio do aparelho. */
+    /** Also use the chosen background on the device's lock screen. */
     var lockScreenWallpaper: Boolean
         get() = sp.getBoolean(KEY_LOCK_WALLPAPER, false)
         set(v) = sp.edit().putBoolean(KEY_LOCK_WALLPAPER, v).apply()
 
-    /** 0 = pequeno (3 por linha), 1 = médio (2 por linha), 2 = grande (lista). */
+    /** 0 = small (3 per row), 1 = medium (2 per row), 2 = large (list). */
     var iconSize: Int
         get() = sp.getInt(KEY_ICON_SIZE, 1)
         set(v) = sp.edit().putInt(KEY_ICON_SIZE, v).apply()
 
-    /** 0 = cores do app, 1 = vidro, 2 = escuro, 3 = sem fundo (só o ícone). */
+    /** 0 = app colors, 1 = glass, 2 = dark, 3 = no background (icon only). */
     var tileStyle: Int
         get() = sp.getInt(KEY_TILE_STYLE, 0)
         set(v) = sp.edit().putInt(KEY_TILE_STYLE, v).apply()
 
-    /** Mostrar o nome embaixo (ou ao lado) de cada app na tela simples. */
+    /** Show the name below (or next to) each app on the simple screen. */
     var showLabels: Boolean
         get() = sp.getBoolean(KEY_SHOW_LABELS, true)
         set(v) = sp.edit().putBoolean(KEY_SHOW_LABELS, v).apply()
 
-    /** Pacote de ícones escolhido (nome do pacote), ou null para os ícones do sistema. */
+    /** Chosen icon pack (package name), or null for the system icons. */
     var iconPack: String?
         get() = sp.getString(KEY_ICON_PACK, null)
         set(v) = sp.edit().putString(KEY_ICON_PACK, v).apply()
 
-    /** Fonte das telas do app (id de [Fonts.ALL]). */
+    /** Font of the app's screens (id from [Fonts.ALL]). */
     var appFont: String
         get() = sp.getString(KEY_APP_FONT, Fonts.DEFAULT)!!
         set(v) = sp.edit().putString(KEY_APP_FONT, v).apply()
 
-    /** Fonte dos nomes dos apps e do relógio na tela simples (id de [Fonts.ALL]). */
+    /** Font of the app names and the clock on the simple screen (id from [Fonts.ALL]). */
     var labelFont: String
         get() = sp.getString(KEY_LABEL_FONT, Fonts.DEFAULT)!!
         set(v) = sp.edit().putString(KEY_LABEL_FONT, v).apply()
 
-    /** Surpresa do dia: fundo, fontes e pacote de ícones sorteados uma vez por dia (ver [DailyShuffle]). */
+    /** Surprise of the day: background, fonts and icon pack drawn once a day (see [DailyShuffle]). */
     var dailyShuffle: Boolean
         get() = sp.getBoolean(KEY_DAILY_SHUFFLE, false)
         set(v) = sp.edit().putBoolean(KEY_DAILY_SHUFFLE, v).apply()
 
-    /** Dia (época, no fuso local) do último sorteio da surpresa do dia. */
+    /** Day (epoch, in the local time zone) of the last surprise of the day draw. */
     var dailyShuffleDay: Long
         get() = sp.getLong(KEY_DAILY_SHUFFLE_DAY, -1)
         set(v) = sp.edit().putLong(KEY_DAILY_SHUFFLE_DAY, v).apply()
 
-    /** Cópia de todas as preferências: comparar duas cópias diz se alguma coisa mudou. */
+    /** Copy of all preferences: comparing two copies tells whether anything changed. */
     fun snapshot(): Map<String, *> = sp.all
 
     // ---------- PIN ----------
 
     fun hasPin() = sp.contains(KEY_PIN_HASH)
 
-    /** commit() de propósito: um PIN novo não pode se perder se o processo morrer logo depois. */
+    /** commit() on purpose: a new PIN can't be lost if the process dies right after. */
     @android.annotation.SuppressLint("ApplySharedPref")
     fun setPin(pin: String) {
         val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
@@ -138,9 +173,9 @@ class Prefs(ctx: Context) {
         return Base64.encodeToString(key, Base64.NO_WRAP)
     }
 
-    // ---------- Proteção contra tentativas repetidas ----------
+    // ---------- Protection against repeated attempts ----------
 
-    /** Milissegundos restantes de bloqueio após muitas tentativas erradas (0 = liberado). */
+    /** Milliseconds left of lockout after too many wrong attempts (0 = unlocked). */
     fun lockoutRemainingMs(): Long =
         (sp.getLong(KEY_LOCKOUT_UNTIL, 0) - System.currentTimeMillis()).coerceAtLeast(0)
 
@@ -161,6 +196,11 @@ class Prefs(ctx: Context) {
         private const val KEY_UNLOCKED = "unlocked"
         private const val KEY_MODE_SINCE = "mode_since"
         private const val KEY_NORMAL_LAUNCHER = "normal_launcher"
+        private const val KEY_FOCUS_LISTS = "focus_lists"
+        private const val KEY_FOCUS_LIST = "focus_list"
+        private const val KEY_FOCUS_HELP = "focus_help_seen"
+        private const val KEY_FOCUS_SAMPLES = "focus_samples_added"
+        private const val KEY_FOCUS_UNTIL = "focus_until"
         private const val KEY_WALLPAPER = "wallpaper"
         private const val KEY_THEME = "theme_mode"
         private const val KEY_LOCK_WALLPAPER = "lock_screen_wallpaper"
