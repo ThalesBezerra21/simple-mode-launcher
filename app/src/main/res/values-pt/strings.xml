@@ -53,6 +53,9 @@
     <string name="theme_wallpaper">Do fundo</string>
     <string name="theme_wallpaper_sub">cores do fundo</string>
     <string name="background">Fundo</string>
+    <string name="look_default">Padrão</string>
+    <string name="look_custom">Personalizada</string>
+    <string name="look_use_default">Usar padrão</string>
     <string name="icon_size">Tamanho dos ícones</string>
     <string name="size_small">Pequeno</string>
     <string name="size_small_sub">3 por linha</string>

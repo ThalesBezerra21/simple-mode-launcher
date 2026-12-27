@@ -116,6 +116,10 @@ notifications are turned off for the app.
 - Two lists come ready, made from the apps the phone has: **Work and study** (email, calendar,
   browser, calculator, productivity apps) and **Essentials** (phone, messages, contacts, camera, maps,
   clock). They can be edited or deleted.
+- Each list can have its own look, under **Appearance** while editing it: background (a built-in one or
+  a photo), icon size, tile style, icon pack, app names, font and app order. Whatever isn't changed
+  follows the app's **Appearance** screen, and **Use default** undoes a change. It shows only while
+  focus mode is on; the app theme and the lock screen don't change.
 - It works from normal mode and from simple mode, and goes back to the same mode when it ends. If
   "Re-enable simple mode on screen off" is on and the screen turns off meanwhile, it ends in simple mode.
 - From simple mode, it asks for the PIN only to start a list with apps outside simple mode (marked
@@ -191,15 +195,17 @@ list of languages shown in Android's app language setting is generated from thes
 | `HomeActivity.kt` | Home screen: simple grid or hand-off to normal mode |
 | `PinActivity.kt` | PIN keypad (create/verify). After 5 failures, waits get longer each time |
 | `AdminActivity.kt` | Settings |
-| `AppPickerActivity.kt` | Choosing the apps (simple mode or a focus list) |
-| `AppearanceActivity.kt` | Background, size and style, with preview |
+| `AppPickerActivity.kt` | Choosing the apps (simple mode or a focus list, with its name) |
+| `AppearanceActivity.kt` | Background, size and style, with preview (default look or a focus list) |
 | `OrderActivity.kt` | App order |
 | `Focus.kt` | Focus mode: lists and the current session |
 | `FocusActivity.kt` | Focus lists and starting focus mode |
 | `FocusDemoView.kt` | Animation in the popup that explains focus mode |
 | `SimpleScreenView.kt` | The simple screen (used on the home screen and in the preview) |
 | `Pager.kt` | Horizontal home screen pages (swipe sideways) |
+| `ScreenLook.kt` | What makes up the look of the simple screen: the default one and the changes of each focus list |
 | `Look.kt` | Backgrounds, per-app color and tile drawing |
+| `WallpaperSwatch.kt` | Thumbnail of a background, in the pickers |
 | `ArtWallpaper.kt` | Backgrounds drawn in code (gradients, boho, dunes) |
 | `IconPacks.kt` | Icon pack support (ADW/Nova/Apex/GO format) |
 | `IconPackDownloads.kt` | Downloadable open-source icon packs (download, SHA-256 check, storage) |

@@ -88,16 +88,20 @@ class HomeActivity : Activity() {
 
         // Surprise of the day: the first launch of the day draws background, fonts and icons.
         if (DailyShuffle.applyIfDue(this, prefs)) Theme.refresh(this, prefs)
-        Perf.section("Home.applyWallpaper") { screen.applyWallpaper(prefs) }
-        // Icon pack: read in the background; the icons swap on their own when it's ready.
-        IconPacks.sync(this, prefs.iconPack) { if (!isDestroyed) screen.refreshIcons() }
         showCurrentMode()
     }
 
     private fun showCurrentMode() {
         screen.removeCallbacks(focusTimer)
         Focus.expire(this, prefs)
-        if (prefs.restricted) showSimpleMode() else showNormalMode()
+        val look = prefs.activeLook
+        Perf.section("Home.applyLook") { screen.applyLook(look) }
+        // Icon pack: read in the background; the icons swap on their own when it's ready.
+        // If it's already in memory, the grid below is built with it (no second build).
+        var shown = false
+        IconPacks.sync(this, look.iconPack) { if (shown && !isDestroyed) screen.refreshIcons() }
+        if (prefs.restricted) showSimpleMode(look) else showNormalMode()
+        shown = true
         prefs.focus?.until?.let {
             screen.postDelayed(focusTimer, (it - System.currentTimeMillis()).coerceAtLeast(0) + 50)
         }
@@ -106,9 +110,10 @@ class HomeActivity : Activity() {
     /** The focus time ran out with the home screen open. */
     private val focusTimer = Runnable { if (resumed) showCurrentMode() }
 
-    private fun showSimpleMode() = Perf.section("Home.showSimpleMode") { showSimpleModeNow() }
+    private fun showSimpleMode(look: ScreenLook = prefs.activeLook) =
+        Perf.section("Home.showSimpleMode") { showSimpleModeNow(look) }
 
-    private fun showSimpleModeNow() {
+    private fun showSimpleModeNow(look: ScreenLook) {
         val focus = prefs.focus
         if (focus != null) NormalModeService.start(this) else NormalModeService.stop(this)
         Perf.section("Kiosk.enter") { Kiosk.enter(this, prefs) }
@@ -143,7 +148,7 @@ class HomeActivity : Activity() {
 
         screen.emptyText.visibility = if (apps.isEmpty()) View.VISIBLE else View.GONE
         screen.emptyText.text = getString(R.string.home_empty)
-        screen.showApps(apps, prefs.iconSize, prefs.tileStyle, prefs.showLabels,
+        screen.showApps(apps, look,
             // The app menu changes the simple mode apps and leads to system screens: not in focus mode.
             onLongClick = if (focus == null) { app -> showAppMenu(app) } else null) {
             Apps.launch(this, it)
@@ -385,7 +390,7 @@ class HomeActivity : Activity() {
         else allApps.filterIndexed { i, _ -> searchKeys[i].contains(q) }
         screen.emptyText.text = getString(R.string.no_app_found)
         screen.emptyText.visibility = if (filtered.isEmpty() && q.isNotEmpty()) View.VISIBLE else View.GONE
-        screen.showApps(filtered, Look.SIZE_MINI, prefs.tileStyle, onLongClick = { showAppMenu(it) }) {
+        screen.showApps(filtered, prefs, Look.SIZE_MINI, showLabels = true, onLongClick = { showAppMenu(it) }) {
             launchFromSearch(it)
         }
     }

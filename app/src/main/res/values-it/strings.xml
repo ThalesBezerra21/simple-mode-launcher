@@ -57,6 +57,9 @@
     <string name="theme_wallpaper">Sfondo</string>
     <string name="theme_wallpaper_sub">i suoi colori</string>
     <string name="background">Sfondo</string>
+    <string name="look_default">Predefinito</string>
+    <string name="look_custom">Personalizzato</string>
+    <string name="look_use_default">Usa predefinito</string>
     <string name="icon_size">Dimensione icone</string>
     <string name="size_small">Piccole</string>
     <string name="size_small_sub">3 per riga</string>

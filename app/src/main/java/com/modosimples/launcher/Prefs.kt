@@ -7,7 +7,7 @@ import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
-class Prefs(ctx: Context) {
+class Prefs(ctx: Context) : ScreenLook {
     private val app = ctx.applicationContext
     private val sp = ctx.applicationContext.getSharedPreferences("modo_simples", Context.MODE_PRIVATE)
 
@@ -41,6 +41,9 @@ class Prefs(ctx: Context) {
 
     /** Apps that may open while [restricted]: the focus list, or the simple mode apps. */
     val activeApps: List<String> get() = focus?.list?.apps ?: allowedApps
+
+    /** Look of the simple screen now: the one of the focus list in use, or the default one. */
+    val activeLook: ScreenLook get() = focus?.let { FocusLook(this, it.list.look) } ?: this
 
     /** Focus lists, as JSON (read and written by [Focus]). */
     var focusListsJson: String
@@ -90,7 +93,7 @@ class Prefs(ctx: Context) {
     // ---------- Appearance ----------
 
     /** "preset:N" (built-in background) or "image" (chosen photo). */
-    var wallpaper: String
+    override var wallpaper: String
         get() = sp.getString(KEY_WALLPAPER, "preset:1")!!
         set(v) = sp.edit().putString(KEY_WALLPAPER, v).apply()
 
@@ -105,22 +108,22 @@ class Prefs(ctx: Context) {
         set(v) = sp.edit().putBoolean(KEY_LOCK_WALLPAPER, v).apply()
 
     /** 0 = small (3 per row), 1 = medium (2 per row), 2 = large (list). */
-    var iconSize: Int
+    override var iconSize: Int
         get() = sp.getInt(KEY_ICON_SIZE, 1)
         set(v) = sp.edit().putInt(KEY_ICON_SIZE, v).apply()
 
     /** 0 = app colors, 1 = glass, 2 = dark, 3 = no background (icon only). */
-    var tileStyle: Int
+    override var tileStyle: Int
         get() = sp.getInt(KEY_TILE_STYLE, 0)
         set(v) = sp.edit().putInt(KEY_TILE_STYLE, v).apply()
 
     /** Show the name below (or next to) each app on the simple screen. */
-    var showLabels: Boolean
+    override var showLabels: Boolean
         get() = sp.getBoolean(KEY_SHOW_LABELS, true)
         set(v) = sp.edit().putBoolean(KEY_SHOW_LABELS, v).apply()
 
     /** Chosen icon pack (package name), or null for the system icons. */
-    var iconPack: String?
+    override var iconPack: String?
         get() = sp.getString(KEY_ICON_PACK, null)
         set(v) = sp.edit().putString(KEY_ICON_PACK, v).apply()
 
@@ -130,7 +133,7 @@ class Prefs(ctx: Context) {
         set(v) = sp.edit().putString(KEY_APP_FONT, v).apply()
 
     /** Font of the app names and the clock on the simple screen (id from [Fonts.ALL]). */
-    var labelFont: String
+    override var labelFont: String
         get() = sp.getString(KEY_LABEL_FONT, Fonts.DEFAULT)!!
         set(v) = sp.edit().putString(KEY_LABEL_FONT, v).apply()
 

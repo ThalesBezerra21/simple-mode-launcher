@@ -162,18 +162,15 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
     private var fontId: String? = null
 
     /** Applies background and font; does nothing if nothing changed (called every time it goes back home). */
-    fun applyWallpaper(prefs: Prefs) {
-        val key = Look.wallpaperKey(context, prefs)
+    fun applyLook(look: ScreenLook) {
+        val key = Look.wallpaperKey(context, look.wallpaper)
         if (key != wallpaperKey) {
-            Look.applyWallpaper(context, prefs, wallpaper, scrim)
+            Look.applyWallpaper(look.wallpaper, wallpaper, scrim)
             wallpaperKey = key
         }
-        val font = prefs.labelFont
-        if (font != fontId) {
-            applyFont(font)
-            fontId = font
-            labelTypeface = null
-            request?.let { buildPages() } // the app names also use the font
+        if (look.labelFont != fontId) {
+            applyFont(look.labelFont)
+            fontId = look.labelFont
         }
     }
 
@@ -188,25 +185,23 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
     }
 
     private class Request(
-        val apps: List<AppEntry>, val size: Int, val style: Int, val showLabels: Boolean,
+        val apps: List<AppEntry>, val size: Int, val style: Int, val showLabels: Boolean, val font: String,
         val onClick: (AppEntry) -> Unit, val onLongClick: ((AppEntry) -> Unit)?,
     ) {
         /** Same content on screen (the clicks are read from the current request, so they don't count). */
         fun sameLook(o: Request) = apps == o.apps && size == o.size && style == o.style &&
-            showLabels == o.showLabels && (onLongClick == null) == (o.onLongClick == null)
+            showLabels == o.showLabels && font == o.font && (onLongClick == null) == (o.onLongClick == null)
     }
     private var request: Request? = null
     /** Icon pack generation used in the last build. */
     private var builtGeneration = -1
-    /** Font of the app names, created once per build (not once per tile). */
-    private var labelTypeface: Typeface? = null
 
-    /** Shows the apps; the pages are built according to the space available on the screen. */
+    /** Shows the apps with [look]; the pages are built according to the space available on the screen. */
     fun showApps(
-        apps: List<AppEntry>, size: Int, style: Int, showLabels: Boolean = true,
+        apps: List<AppEntry>, look: ScreenLook, size: Int = look.iconSize, showLabels: Boolean = look.showLabels,
         onLongClick: ((AppEntry) -> Unit)? = null, onClick: (AppEntry) -> Unit,
     ) {
-        val next = Request(apps, size, style, showLabels, onClick, onLongClick)
+        val next = Request(apps, size, look.tileStyle, showLabels, look.labelFont, onClick, onLongClick)
         val old = request
         request = next
         // Going back home with nothing changed doesn't rebuild the grid (the most common case).
@@ -266,7 +261,7 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
         if (iconGeneration != IconPacks.generation) { icons.clear(); iconGeneration = IconPacks.generation }
         val cols = Look.columns(req.size)
         val gap = if (req.size == Look.SIZE_MINI) 0 else context.dp(if (req.size == Look.SIZE_SMALL) 6 else 8)
-        val font = labelTypeface ?: Look.labelTypeface(context).also { labelTypeface = it }
+        val font = Fonts.typeface(context, req.font) // once per build, not once per tile
         Perf.section("SimpleScreen.icons") { loadIcons(req.apps) }
         if (Look.usesAppColor(req.size, req.style)) Perf.section("SimpleScreen.colors") {
             for (app in req.apps) Look.appColorFor(app, icons.getValue(app.key).second)

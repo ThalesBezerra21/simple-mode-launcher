@@ -25,7 +25,8 @@ import com.modosimples.launcher.Ui.padForSystemBars
 
 /**
  * List of all apps with checkboxes. The selection order sets the order on the screen.
- * Chooses the simple mode apps or, with [EXTRA_FOCUS_LIST], the name and apps of a focus list.
+ * Chooses the simple mode apps or, with [EXTRA_FOCUS_LIST], the name, apps
+ * and look (in [AppearanceActivity]) of a focus list.
  */
 class AppPickerActivity : ThemedActivity() {
 
@@ -38,6 +39,9 @@ class AppPickerActivity : ThemedActivity() {
     private var focusList: FocusList? = null
     private var nameField: EditText? = null
     private var openedUnlocked = false
+    /** Look of the focus list (see [FocusLook]). */
+    private var look: Map<LookPart, String> = emptyMap()
+    private var lookRow: LinearLayout? = null
     /** List to save after the PIN. */
     private var pendingList: FocusList? = null
 
@@ -47,7 +51,10 @@ class AppPickerActivity : ThemedActivity() {
         openedUnlocked = prefs.unlocked
         focusId = intent.getStringExtra(EXTRA_FOCUS_LIST)
         focusList = Focus.find(prefs, focusId)
-        selected = LinkedHashSet(if (focusId == null) prefs.allowedApps else focusList?.apps.orEmpty())
+        // The screen was rebuilt (photo picker, theme...): keeps what wasn't saved yet.
+        val start = savedInstanceState?.getString(STATE_LIST)?.let { Focus.unpack(it) } ?: focusList
+        selected = LinkedHashSet(start?.apps ?: if (focusId == null) prefs.allowedApps else emptyList())
+        look = start?.look.orEmpty()
         val apps = Apps.launchable(this)
 
         val root = LinearLayout(this).apply {
@@ -69,9 +76,18 @@ class AppPickerActivity : ThemedActivity() {
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
                 imeOptions = EditorInfo.IME_ACTION_DONE
                 filters = arrayOf(InputFilter.LengthFilter(MAX_NAME))
-                setText(focusList?.name.orEmpty())
+                setText(start?.name.orEmpty())
             }
             root.addView(nameField, fieldParams())
+            lookRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                background = Ui.rounded(context, Ui.TILE, 14)
+                setPadding(dp(16), dp(8), dp(12), dp(8))
+                setOnClickListener { openAppearance() }
+            }
+            root.addView(lookRow, fieldParams())
+            showLook()
         }
 
         // Search bar
@@ -117,6 +133,39 @@ class AppPickerActivity : ThemedActivity() {
         if (focusId == null && openedUnlocked && !prefs.unlocked) finish()
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_LIST, Focus.pack(current()))
+    }
+
+    override fun onDestroy() {
+        // Photos replaced, or chosen and not saved.
+        if (isFinishing && focusId != null) Look.cleanFocusPhotos(this, prefs)
+        super.onDestroy()
+    }
+
+    /** The list as it is on the screen now. */
+    private fun current() =
+        FocusList(focusId.orEmpty(), nameField?.text?.toString()?.trim().orEmpty(), selected.toList(), look)
+
+    /** "Appearance" row: default or custom, and a thumbnail of the background. */
+    private fun showLook() {
+        val row = lookRow ?: return
+        row.removeAllViews()
+        row.addView(Ui.text(this, getString(R.string.appearance), 18f),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(Ui.text(this, getString(if (look.isEmpty()) R.string.look_default else R.string.look_custom), 15f, Ui.MUTED))
+        row.addView(WallpaperSwatch.thumb(this, FocusLook(prefs, look).wallpaper).apply {
+            background = Ui.rounded(context, Ui.BG, 8)
+            clipToOutline = true
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(dp(28), dp(44)).apply { marginStart = dp(12) })
+    }
+
+    @Suppress("DEPRECATION")
+    private fun openAppearance() = startActivityForResult(
+        Intent(this, AppearanceActivity::class.java).putExtra(AppearanceActivity.EXTRA_LIST, Focus.pack(current())), REQ_LOOK)
+
     private fun field(label: Int) = EditText(this).apply {
         hint = getString(label)
         contentDescription = getString(label)
@@ -139,16 +188,14 @@ class AppPickerActivity : ThemedActivity() {
 
     /** [leaving]: called by Back, which closes the screen without saving if the PIN isn't entered. */
     private fun save(leaving: Boolean = false) {
-        val id = focusId
-        if (id == null) {
+        if (focusId == null) {
             prefs.allowedApps = selected.toList()
         } else {
             if (selected.isEmpty()) {
                 Toast.makeText(this, getString(R.string.choose_one_app), Toast.LENGTH_SHORT).show()
                 return
             }
-            val name = nameField?.text?.toString()?.trim().orEmpty().ifEmpty { getString(R.string.focus_mode) }
-            val list = FocusList(id, name, selected.toList())
+            val list = current().let { it.copy(name = it.name.ifEmpty { getString(R.string.focus_mode) }) }
             // Only the apps being added count: renaming or removing apps doesn't open anything new.
             if (Focus.needsPin(prefs, selected - focusList?.apps.orEmpty().toSet())) {
                 pendingList = list
@@ -165,6 +212,14 @@ class AppPickerActivity : ThemedActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_LOOK) {
+            val list = data?.getStringExtra(AppearanceActivity.EXTRA_LIST)?.let { Focus.unpack(it) } ?: return
+            look = list.look
+            selected = LinkedHashSet(list.apps) // same apps, maybe in another order
+            showLook()
+            updateCounter()
+            return
+        }
         if (requestCode != REQ_PIN && requestCode != REQ_PIN_LEAVING) return
         val list = pendingList
         pendingList = null
@@ -233,5 +288,7 @@ class AppPickerActivity : ThemedActivity() {
         private const val MAX_NAME = 40
         private const val REQ_PIN = 1
         private const val REQ_PIN_LEAVING = 2
+        private const val REQ_LOOK = 3
+        private const val STATE_LIST = "list"
     }
 }
