@@ -47,7 +47,7 @@ object Icons {
         return d
     }
 
-    private fun wanted(ctx: Context) = IconPacks.wantedVariant(ctx, Prefs(ctx).iconPack)
+    private fun wanted(ctx: Context) = IconPacks.wantedVariant(ctx, IconPacks.selected(ctx))
 
     /** Starts reading the icons in the background (doesn't wait). */
     fun prefetch(ctx: Context, apps: List<AppEntry>) {

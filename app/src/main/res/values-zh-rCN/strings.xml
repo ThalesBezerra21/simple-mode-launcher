@@ -54,7 +54,9 @@
     <string name="theme_wallpaper">背景</string>
     <string name="theme_wallpaper_sub">取其颜色</string>
     <string name="background">背景</string>
-    <string name="wallpaper_default">默认</string>
+    <string name="look_default">默认</string>
+    <string name="look_custom">自定义</string>
+    <string name="look_use_default">恢复默认</string>
     <string name="icon_size">图标大小</string>
     <string name="size_small">小</string>
     <string name="size_small_sub">每行 3 个</string>

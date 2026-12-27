@@ -55,7 +55,9 @@
     <string name="theme_wallpaper">बैकग्राउंड</string>
     <string name="theme_wallpaper_sub">उसके रंग</string>
     <string name="background">बैकग्राउंड</string>
-    <string name="wallpaper_default">डिफ़ॉल्ट</string>
+    <string name="look_default">डिफ़ॉल्ट</string>
+    <string name="look_custom">कस्टम</string>
+    <string name="look_use_default">डिफ़ॉल्ट इस्तेमाल करें</string>
     <string name="icon_size">आइकॉन का आकार</string>
     <string name="size_small">छोटा</string>
     <string name="size_small_sub">हर पंक्ति में 3</string>

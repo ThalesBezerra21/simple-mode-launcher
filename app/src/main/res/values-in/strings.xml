@@ -54,7 +54,9 @@
     <string name="theme_wallpaper">Latar</string>
     <string name="theme_wallpaper_sub">warnanya</string>
     <string name="background">Latar belakang</string>
-    <string name="wallpaper_default">Default</string>
+    <string name="look_default">Default</string>
+    <string name="look_custom">Kustom</string>
+    <string name="look_use_default">Gunakan default</string>
     <string name="icon_size">Ukuran ikon</string>
     <string name="size_small">Kecil</string>
     <string name="size_small_sub">3 per baris</string>
