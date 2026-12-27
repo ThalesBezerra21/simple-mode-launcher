@@ -233,4 +233,29 @@
     <string name="update_checking">Checking for a new version…</string>
     <string name="update_up_to_date">You have the latest version.</string>
     <string name="update_check_failed">Couldn\'t check for a new version. Check the internet connection.</string>
+
+    <!-- Focus mode -->
+    <string name="focus_mode">Focus mode</string>
+    <string name="focus_intro">Only the apps in the list you choose will open, for a set time or until you turn it off. Tap a list to start.</string>
+    <string name="focus_lists">Focus lists</string>
+    <string name="focus_no_lists">No lists yet. Create one with the apps you need.</string>
+    <string name="focus_new_list">New list</string>
+    <string name="focus_edit_list">Edit list</string>
+    <string name="focus_edit">Edit</string>
+    <string name="focus_list_name">List name</string>
+    <string name="focus_how_long">%1$s: for how long?</string>
+    <string name="focus_choose_time">Until a set time…</string>
+    <string name="focus_until_off">Until I turn it off</string>
+    <string name="focus_until">Until %1$s</string>
+    <string name="focus_active">Focus: %1$s</string>
+    <string name="focus_end">End focus mode</string>
+    <string name="focus_end_q">End focus mode?</string>
+    <string name="focus_ended">Focus mode ended</string>
+    <string name="focus_blocked_title">%1$s is not in this focus list</string>
+    <string name="focus_blocked_body">Focus mode is on. Only the apps in the “%1$s” list can be opened.</string>
+    <string name="focus_delete_q">Delete the “%1$s” list?</string>
+    <plurals name="focus_apps">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
 </resources>

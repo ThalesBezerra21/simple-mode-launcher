@@ -1,0 +1,177 @@
+package com.modosimples.launcher
+
+import android.app.AlertDialog
+import android.app.TimePickerDialog
+import android.content.Intent
+import android.graphics.Color
+import android.icu.text.MeasureFormat
+import android.icu.util.Measure
+import android.icu.util.MeasureUnit
+import android.os.Bundle
+import android.text.format.DateFormat
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import com.modosimples.launcher.Ui.dp
+import com.modosimples.launcher.Ui.padForSystemBars
+import java.util.Calendar
+import java.util.Locale
+
+/** Focus mode: tap a list to start it; create, edit and delete lists (see [Focus]). */
+class FocusActivity : ThemedActivity() {
+
+    private lateinit var prefs: Prefs
+    private lateinit var content: LinearLayout
+    private var openedUnlocked = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        prefs = Prefs(this)
+        openedUnlocked = prefs.unlocked
+        content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        content.padForSystemBars(dp(20), dp(20), dp(20), dp(32))
+        setContentView(ScrollView(this).apply {
+            setBackgroundColor(Ui.BG)
+            addView(content)
+        })
+        askNotificationPermission()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // The screen turned off and simple mode came back: from now on this screen needs the PIN.
+        if (openedUnlocked && !prefs.unlocked) return finish()
+        build()
+    }
+
+    private fun build() {
+        content.removeAllViews()
+        content.addView(Ui.text(this, getString(R.string.focus_mode), 30f, bold = true))
+        content.addView(Ui.text(this, getString(R.string.focus_intro), 16f, Ui.MUTED).apply {
+            setPadding(0, dp(6), 0, dp(10))
+        })
+
+        val focus = prefs.focus
+        if (focus != null) content.addView(activeCard(focus))
+
+        val lists = Focus.lists(prefs)
+        content.addView(Ui.text(this, getString(R.string.focus_lists).uppercase(), 12f, Ui.MUTED, bold = true).apply {
+            setPadding(dp(4), dp(18), 0, 0)
+        })
+        if (lists.isEmpty()) content.addView(Ui.text(this, getString(R.string.focus_no_lists), 16f).apply {
+            setPadding(dp(4), dp(10), dp(4), dp(6))
+        })
+        lists.forEach { content.addView(listRow(it)) }
+        content.addView(Ui.button(this, getString(R.string.focus_new_list), if (lists.isEmpty()) Ui.ACCENT else Ui.TILE) {
+            edit(Focus.newId())
+        }.apply { gravity = Gravity.CENTER })
+        if (!Apps.isDefaultHome(this)) content.addView(
+            Ui.text(this, getString(R.string.not_default_launcher), 14f, Ui.DANGER).apply { setPadding(dp(4), dp(12), dp(4), 0) })
+    }
+
+    private fun card() = LinearLayout(this).apply {
+        background = Ui.rounded(this@FocusActivity, Ui.TILE, 20)
+        setPadding(dp(20), dp(16), dp(12), dp(16))
+        layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(10) }
+    }
+
+    private fun activeCard(focus: FocusSession): View = card().apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(20), dp(18), dp(20), dp(18))
+        addView(Ui.text(context, getString(R.string.focus_active, focus.list.name), 20f, bold = true))
+        addView(Ui.text(context, Focus.untilText(context, focus), 16f, Ui.MUTED).apply { setPadding(0, dp(2), 0, dp(4)) })
+        addView(Ui.button(context, getString(R.string.focus_end), Ui.ACCENT) {
+            Focus.stop(prefs)
+            goHome()
+        }.apply { gravity = Gravity.CENTER })
+    }
+
+    private fun listRow(list: FocusList): View = card().apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setOnClickListener { chooseDuration(list) }
+        val apps = Apps.allowed(context, list.apps)
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(Ui.text(context, list.name, 20f, bold = true))
+            addView(Ui.text(context, resources.getQuantityString(R.plurals.focus_apps, apps.size, apps.size), 14f, Ui.MUTED))
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                setPadding(0, dp(8), 0, 0)
+                apps.take(MAX_ICONS).forEach { app ->
+                    addView(ImageView(context).apply {
+                        setImageDrawable(app.icon(context))
+                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                    }, LinearLayout.LayoutParams(dp(28), dp(28)).apply { marginEnd = dp(8) })
+                }
+            })
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        addView(Ui.button(context, getString(R.string.focus_edit), Color.TRANSPARENT) { edit(list.id) }.apply {
+            setTextColor(Ui.ACCENT)
+            textSize = 16f
+            minWidth = 0
+            minimumWidth = 0
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            contentDescription = getString(R.string.focus_edit) + " " + list.name
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        })
+    }
+
+    private fun edit(id: String) {
+        startActivity(Intent(this, AppPickerActivity::class.java).putExtra(AppPickerActivity.EXTRA_FOCUS_LIST, id))
+    }
+
+    // ---------- Start ----------
+
+    private fun chooseDuration(list: FocusList) {
+        val format = MeasureFormat.getInstance(Locale.getDefault(), MeasureFormat.FormatWidth.WIDE)
+        val labels = MINUTES.map {
+            format.format(if (it < 60) Measure(it, MeasureUnit.MINUTE) else Measure(it / 60, MeasureUnit.HOUR))
+        } + getString(R.string.focus_choose_time) + getString(R.string.focus_until_off)
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.focus_how_long, list.name))
+            .setItems(labels.toTypedArray()) { _, which ->
+                when (which) {
+                    in MINUTES.indices -> start(list, System.currentTimeMillis() + MINUTES[which] * 60_000L)
+                    MINUTES.size -> chooseEndTime(list)
+                    else -> start(list, null)
+                }
+            }
+            .setNegativeButton(getString(R.string.cancel), null)
+            .show()
+    }
+
+    private fun chooseEndTime(list: FocusList) {
+        val suggestion = Calendar.getInstance().apply { add(Calendar.HOUR_OF_DAY, 1) }
+        TimePickerDialog(this, { _, hour, minute ->
+            val end = Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, hour); set(Calendar.MINUTE, minute)
+                set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+                // A time that has already passed today means tomorrow.
+                if (timeInMillis <= System.currentTimeMillis()) add(Calendar.DAY_OF_YEAR, 1)
+            }
+            start(list, end.timeInMillis)
+        }, suggestion.get(Calendar.HOUR_OF_DAY), suggestion.get(Calendar.MINUTE), DateFormat.is24HourFormat(this)).show()
+    }
+
+    private fun start(list: FocusList, until: Long?) {
+        Focus.start(prefs, list, until)
+        goHome()
+    }
+
+    /** The home screen applies the mode (restrictions, notification, protection). */
+    private fun goHome() {
+        startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        finish()
+    }
+
+    companion object {
+        private val MINUTES = listOf(15, 30, 60, 120, 240)
+        private const val MAX_ICONS = 6
+    }
+}

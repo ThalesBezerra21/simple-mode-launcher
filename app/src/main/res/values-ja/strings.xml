@@ -230,4 +230,28 @@
     <string name="update_checking">新しいバージョンを確認中…</string>
     <string name="update_up_to_date">最新バージョンです。</string>
     <string name="update_check_failed">新しいバージョンを確認できませんでした。インターネット接続を確認してください。</string>
+
+    <!-- Focus mode -->
+    <string name="focus_mode">集中モード</string>
+    <string name="focus_intro">選んだリストのアプリだけを、決めた時間まで、またはオフにするまで開けます。リストをタップすると始まります。</string>
+    <string name="focus_lists">集中リスト</string>
+    <string name="focus_no_lists">リストはまだありません。必要なアプリを入れて作成してください。</string>
+    <string name="focus_new_list">新しいリスト</string>
+    <string name="focus_edit_list">リストを編集</string>
+    <string name="focus_edit">編集</string>
+    <string name="focus_list_name">リスト名</string>
+    <string name="focus_how_long">%1$s：どのくらい続けますか？</string>
+    <string name="focus_choose_time">時刻を指定…</string>
+    <string name="focus_until_off">オフにするまで</string>
+    <string name="focus_until">%1$sまで</string>
+    <string name="focus_active">集中：%1$s</string>
+    <string name="focus_end">集中モードを終了</string>
+    <string name="focus_end_q">集中モードを終了しますか？</string>
+    <string name="focus_ended">集中モードが終了しました</string>
+    <string name="focus_blocked_title">「%1$s」はこの集中リストにありません</string>
+    <string name="focus_blocked_body">集中モードがオンです。リスト「%1$s」のアプリだけを開けます。</string>
+    <string name="focus_delete_q">リスト「%1$s」を削除しますか？</string>
+    <plurals name="focus_apps">
+        <item quantity="other">%d個のアプリ</item>
+    </plurals>
 </resources>

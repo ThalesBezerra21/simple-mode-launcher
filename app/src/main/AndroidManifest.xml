@@ -122,6 +122,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".FocusActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".AppearanceActivity"
             android:exported="false" />
 
@@ -138,14 +142,14 @@
             android:name=".Updates$InstallReceiver"
             android:exported="false" />
 
-        <!-- Runs only in normal mode: goes back to simple mode when the screen turns off -->
+        <!-- Normal mode: goes back to simple mode when the screen turns off. Focus mode: its notification and timer -->
         <service
             android:name=".NormalModeService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Detects the screen turning off to turn the launcher simple mode back on" />
+                android:value="Detects the screen turning off to turn the launcher simple mode back on, and keeps the focus mode notification and timer" />
         </service>
 
         <!-- Protection without accessibility (usage access): banking apps don't refuse to open -->

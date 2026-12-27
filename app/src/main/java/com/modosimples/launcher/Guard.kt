@@ -6,7 +6,7 @@ import android.content.pm.PackageManager
 import android.telecom.TelecomManager
 import android.view.inputmethod.InputMethodManager
 
-/** Which screens may stay open in simple mode (used by both protections). */
+/** Which screens may stay open in simple mode and in focus mode (used by both protections). */
 object Guard {
 
     /** Status bar, system dialogs, calls and the apps' permission requests. */
@@ -34,7 +34,7 @@ object Guard {
         // Screen saver (while charging): without this the simple screen would interrupt it.
         if (cls == DREAM_ACTIVITY) return true
         if (pkg == ctx.packageName || pkg in ALWAYS) return true
-        if (prefs.allowedApps.any { Apps.packageOf(it) == pkg }) return true
+        if (prefs.activeApps.any { Apps.packageOf(it) == pkg }) return true
         if (pkg in Kiosk.externalPackages) return true
         // Photo/file picker: on Android 13+ it may come from another package.
         if (Kiosk.externalPackages.isNotEmpty() && pkg in PICKERS) return true

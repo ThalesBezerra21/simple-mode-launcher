@@ -48,7 +48,7 @@ object Kiosk {
     private fun applyPackages(ctx: Context, prefs: Prefs) {
         val packages = linkedSetOf(ctx.packageName)
         // Only apps of the personal profile: the work profile has its own admin.
-        packages += prefs.allowedApps.filter { Apps.isPersonalKey(it) }
+        packages += prefs.activeApps.filter { Apps.isPersonalKey(it) }
         // Default dialer: needed for incoming calls to show up.
         ctx.getSystemService(TelecomManager::class.java)?.defaultDialerPackage?.let { packages += it }
         packages += extraPackages
@@ -61,6 +61,7 @@ object Kiosk {
     /** Last values passed to the system in this process (avoids repeated, expensive calls). */
     private var appliedPackages: Set<String>? = null
     private var configured = false
+    private var appliedFeatures = -1
 
     /**
      * Allows, while full lock is on, the system app that handles [intent]
@@ -88,15 +89,18 @@ object Kiosk {
         val admin = AdminReceiver.component(a)
         applyPackages(a, prefs)
 
-        // Features and default launcher: once per process (an app update restarts the process).
-        if (!configured && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            dpm.setLockTaskFeatures(
-                admin,
-                DevicePolicyManager.LOCK_TASK_FEATURE_HOME or
-                    DevicePolicyManager.LOCK_TASK_FEATURE_GLOBAL_ACTIONS or // power menu
-                    DevicePolicyManager.LOCK_TASK_FEATURE_SYSTEM_INFO or    // time/battery in the status bar
-                    DevicePolicyManager.LOCK_TASK_FEATURE_KEYGUARD          // regular lock screen
-            )
+        // Features and default launcher: only when they change (an app update restarts the process).
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            var features = DevicePolicyManager.LOCK_TASK_FEATURE_HOME or
+                DevicePolicyManager.LOCK_TASK_FEATURE_GLOBAL_ACTIONS or // power menu
+                DevicePolicyManager.LOCK_TASK_FEATURE_SYSTEM_INFO or    // time/battery in the status bar
+                DevicePolicyManager.LOCK_TASK_FEATURE_KEYGUARD          // regular lock screen
+            // Focus mode is ended from its notification, so the shade must be reachable.
+            if (prefs.focus != null) features = features or DevicePolicyManager.LOCK_TASK_FEATURE_NOTIFICATIONS
+            if (features != appliedFeatures) {
+                dpm.setLockTaskFeatures(admin, features)
+                appliedFeatures = features
+            }
         }
 
         if (!configured) pinAsHome(a)
@@ -128,6 +132,7 @@ object Kiosk {
         dpm.setLockTaskPackages(admin, emptyArray())
         appliedPackages = null
         configured = false
+        appliedFeatures = -1
         @Suppress("DEPRECATION")
         dpm.clearDeviceOwnerApp(ctx.packageName)
     }

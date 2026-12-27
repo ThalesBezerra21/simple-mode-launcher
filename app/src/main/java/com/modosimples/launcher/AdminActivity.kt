@@ -1,14 +1,11 @@
 package com.modosimples.launcher
 
-import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
-import android.app.admin.DevicePolicyManager
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
@@ -163,7 +160,7 @@ class AdminActivity : ThemedActivity() {
     private var builtState: List<Any?>? = null
     private fun screenState(): List<Any?> = Perf.section("Admin.state") {
         listOf(
-            prefs.snapshot(), pinOk, Apps.isDefaultHome(this), Kiosk.isOwner(this), GuardService.isEnabled(this),
+            prefs.snapshot(), prefs.focus, pinOk, Apps.isDefaultHome(this), Kiosk.isOwner(this), GuardService.isEnabled(this),
             Apps.changeCount, palette, DateFormat.is24HourFormat(this), Updates.available(this)?.version,
         )
     }
@@ -184,6 +181,14 @@ class AdminActivity : ThemedActivity() {
             if (locked) Ui.button(this, getString(R.string.exit_simple_mode), Ui.ACCENT) { exitSimpleMode() }.withLock()
             else Ui.button(this, getString(R.string.activate_now), Ui.ACCENT) { activateSimpleMode() }
         )
+
+        val focus = prefs.focus
+        section(getString(R.string.focus_mode))
+        val focusRow = row(getString(R.string.focus_lists), focus?.list?.name ?: "${Focus.lists(prefs).size}", needsPin = true) {
+            protectedAction { startActivity(Intent(this, FocusActivity::class.java)) }
+        }
+        if (focus == null) group(focusRow)
+        else group(focusRow, row(getString(R.string.focus_end)) { endFocus() })
 
         section(getString(R.string.simple_screen))
         group(
@@ -251,6 +256,10 @@ class AdminActivity : ThemedActivity() {
     }
 
     private fun statusLine(): View {
+        prefs.focus?.let {
+            return Ui.text(this, getString(R.string.focus_active, it.list.name) + "  ·  " + Focus.untilText(this, it), 15f, Ui.MUTED)
+                .apply { setPadding(0, dp(4), 0, 0) }
+        }
         val since = DateFormat.getTimeFormat(this).format(Date(prefs.modeSince))
         val label = getString(if (locked) R.string.simple_mode_active else R.string.normal_mode_active)
         val color = if (locked) SIMPLE_COLOR else NORMAL_COLOR
@@ -540,6 +549,7 @@ class AdminActivity : ThemedActivity() {
             startActivity(Intent(this, AppPickerActivity::class.java))
             return
         }
+        Focus.stop(prefs)
         prefs.unlocked = false
         startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         finish()
@@ -547,8 +557,16 @@ class AdminActivity : ThemedActivity() {
 
     private fun exitSimpleMode() = protectedAction {
         Stats.countExit(this)
+        Focus.stop(prefs)
         prefs.unlocked = true
         // HomeActivity ends the full lock and opens normal mode.
+        startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        finish()
+    }
+
+    /** Back to the mode underneath; HomeActivity applies it. */
+    private fun endFocus() {
+        Focus.stop(prefs)
         startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         finish()
     }
@@ -559,7 +577,7 @@ class AdminActivity : ThemedActivity() {
             Toast.makeText(this, getString(R.string.available_in_normal_mode), Toast.LENGTH_LONG).show()
         } else {
             // The protection (GuardService) allows this system screen until coming back here.
-            if (locked) Kiosk.allowExternal(this, prefs, intent)
+            if (prefs.restricted) Kiosk.allowExternal(this, prefs, intent)
             try {
                 startActivity(intent)
             } catch (_: Exception) {
@@ -572,21 +590,6 @@ class AdminActivity : ThemedActivity() {
     /** Opens the system screen where usage data access is granted. */
     private fun openUsageAccessSettings() {
         openOutside(Stats.usageAccessIntent(this))
-    }
-
-    /** The "Back to simple mode" notification needs this permission on Android 13+. */
-    private fun askNotificationPermission() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-        val perm = Manifest.permission.POST_NOTIFICATIONS
-        if (checkSelfPermission(perm) == PackageManager.PERMISSION_GRANTED) return
-        if (Kiosk.isOwner(this)) {
-            getSystemService(DevicePolicyManager::class.java).setPermissionGrantState(
-                AdminReceiver.component(this), packageName, perm,
-                DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED
-            )
-        } else {
-            requestPermissions(arrayOf(perm), 0)
-        }
     }
 
     private fun normalLauncherLabel(): String {

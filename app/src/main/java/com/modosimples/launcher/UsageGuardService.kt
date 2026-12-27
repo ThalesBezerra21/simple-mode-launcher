@@ -30,7 +30,7 @@ import android.os.SystemClock
  * Opening the simple screen from the background is allowed because this app is the default
  * home screen (Android exempts the default launcher from that restriction).
  *
- * Runs only in simple mode, with the screen on, without full lock and without the
+ * Runs only in simple mode and in focus mode, with the screen on, without full lock and without the
  * accessibility protection (which already does the same, faster).
  */
 class UsageGuardService : Service() {
@@ -86,7 +86,7 @@ class UsageGuardService : Service() {
         )
         val notification = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_lock_small)
-            .setContentTitle(getString(R.string.simple_mode_active))
+            .setContentTitle(getString(if (Prefs(this).focus != null) R.string.focus_mode else R.string.simple_mode_active))
             .setContentIntent(tap)
             .setOngoing(true)
             .build()
@@ -156,7 +156,7 @@ class UsageGuardService : Service() {
         private const val POLL_MS = 400L
 
         fun shouldRun(ctx: Context, prefs: Prefs = Prefs(ctx)): Boolean =
-            !prefs.unlocked && prefs.hasPin() && !Kiosk.isActive(ctx) &&
+            prefs.restricted && prefs.hasPin() && !Kiosk.isActive(ctx) &&
                 !GuardService.isEnabled(ctx) && Stats.hasUsageAccess(ctx)
 
         fun start(ctx: Context) {

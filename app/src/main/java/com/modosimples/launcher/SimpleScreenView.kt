@@ -41,6 +41,8 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
     val actionButton = ImageView(ctx)
     val settingsButton = ImageView(ctx)
     val emptyText = TextView(ctx)
+    /** Focus mode line below the date (hidden outside focus mode). */
+    val focusText = TextView(ctx)
     private val clock = TextClock(ctx)
     private val date = TextClock(ctx)
 
@@ -93,6 +95,15 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f)
             setPadding(dp(2), dp(4), 0, 0)
             setShadowLayer(dp(6).toFloat(), 0f, dp(1).toFloat(), Color.argb(90, 0, 0, 0))
+        })
+        clockCol.addView(focusText.apply {
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            maxLines = 2
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            setPadding(dp(2), dp(8), 0, 0)
+            setShadowLayer(dp(6).toFloat(), 0f, dp(1).toFloat(), Color.argb(90, 0, 0, 0))
+            visibility = View.GONE
         })
         header.addView(clockCol, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
@@ -160,6 +171,7 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
         val chosen = Fonts.typeface(context, id)
         clock.typeface = chosen ?: Typeface.create("sans-serif-light", Typeface.NORMAL)
         date.typeface = chosen ?: Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        focusText.typeface = chosen ?: Typeface.create("sans-serif-medium", Typeface.NORMAL)
         emptyText.typeface = chosen ?: Typeface.DEFAULT
         searchBox.typeface = chosen ?: Typeface.DEFAULT
     }

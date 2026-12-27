@@ -236,4 +236,30 @@
     <string name="update_checking">Ricerca di una nuova versione…</string>
     <string name="update_up_to_date">Hai la versione più recente.</string>
     <string name="update_check_failed">Impossibile cercare una nuova versione. Controlla la connessione a internet.</string>
+
+    <!-- Focus mode -->
+    <string name="focus_mode">Modalità concentrazione</string>
+    <string name="focus_intro">Si apriranno solo le app della lista scelta, per un tempo definito o finché non la disattivi. Tocca una lista per iniziare.</string>
+    <string name="focus_lists">Liste di concentrazione</string>
+    <string name="focus_no_lists">Ancora nessuna lista. Creane una con le app che ti servono.</string>
+    <string name="focus_new_list">Nuova lista</string>
+    <string name="focus_edit_list">Modifica lista</string>
+    <string name="focus_edit">Modifica</string>
+    <string name="focus_list_name">Nome della lista</string>
+    <string name="focus_how_long">%1$s: per quanto tempo?</string>
+    <string name="focus_choose_time">Fino a un orario…</string>
+    <string name="focus_until_off">Finché non la disattivo</string>
+    <string name="focus_until">Fino alle %1$s</string>
+    <string name="focus_active">Concentrazione: %1$s</string>
+    <string name="focus_end">Termina modalità concentrazione</string>
+    <string name="focus_end_q">Terminare la modalità concentrazione?</string>
+    <string name="focus_ended">Modalità concentrazione terminata</string>
+    <string name="focus_blocked_title">%1$s non è in questa lista di concentrazione</string>
+    <string name="focus_blocked_body">La modalità concentrazione è attiva. Si possono aprire solo le app della lista “%1$s”.</string>
+    <string name="focus_delete_q">Eliminare la lista “%1$s”?</string>
+    <plurals name="focus_apps">
+        <item quantity="one">%d app</item>
+        <item quantity="many">%d di app</item>
+        <item quantity="other">%d app</item>
+    </plurals>
 </resources>

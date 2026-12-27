@@ -230,4 +230,28 @@
     <string name="update_checking">Mencari versi baru…</string>
     <string name="update_up_to_date">Anda sudah memakai versi terbaru.</string>
     <string name="update_check_failed">Gagal mencari versi baru. Periksa koneksi internet.</string>
+
+    <!-- Focus mode -->
+    <string name="focus_mode">Mode fokus</string>
+    <string name="focus_intro">Hanya aplikasi di daftar pilihan Anda yang bisa dibuka, selama waktu tertentu atau sampai Anda mematikannya. Ketuk daftar untuk memulai.</string>
+    <string name="focus_lists">Daftar fokus</string>
+    <string name="focus_no_lists">Belum ada daftar. Buat satu dengan aplikasi yang Anda perlukan.</string>
+    <string name="focus_new_list">Daftar baru</string>
+    <string name="focus_edit_list">Edit daftar</string>
+    <string name="focus_edit">Edit</string>
+    <string name="focus_list_name">Nama daftar</string>
+    <string name="focus_how_long">%1$s: berapa lama?</string>
+    <string name="focus_choose_time">Sampai jam tertentu…</string>
+    <string name="focus_until_off">Sampai saya matikan</string>
+    <string name="focus_until">Sampai %1$s</string>
+    <string name="focus_active">Fokus: %1$s</string>
+    <string name="focus_end">Akhiri mode fokus</string>
+    <string name="focus_end_q">Akhiri mode fokus?</string>
+    <string name="focus_ended">Mode fokus berakhir</string>
+    <string name="focus_blocked_title">%1$s tidak ada di daftar fokus ini</string>
+    <string name="focus_blocked_body">Mode fokus aktif. Hanya aplikasi di daftar “%1$s” yang bisa dibuka.</string>
+    <string name="focus_delete_q">Hapus daftar “%1$s”?</string>
+    <plurals name="focus_apps">
+        <item quantity="other">%d aplikasi</item>
+    </plurals>
 </resources>

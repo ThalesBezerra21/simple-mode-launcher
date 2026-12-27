@@ -233,4 +233,29 @@
     <string name="update_checking">Suche nach neuer Version…</string>
     <string name="update_up_to_date">Du hast die neueste Version.</string>
     <string name="update_check_failed">Suche nach neuer Version fehlgeschlagen. Prüfe die Internetverbindung.</string>
+
+    <!-- Focus mode -->
+    <string name="focus_mode">Fokusmodus</string>
+    <string name="focus_intro">Nur die Apps der gewählten Liste lassen sich öffnen, für eine bestimmte Zeit oder bis du ihn ausschaltest. Tippe zum Starten auf eine Liste.</string>
+    <string name="focus_lists">Fokuslisten</string>
+    <string name="focus_no_lists">Noch keine Listen. Erstelle eine mit den Apps, die du brauchst.</string>
+    <string name="focus_new_list">Neue Liste</string>
+    <string name="focus_edit_list">Liste bearbeiten</string>
+    <string name="focus_edit">Bearbeiten</string>
+    <string name="focus_list_name">Name der Liste</string>
+    <string name="focus_how_long">%1$s: wie lange?</string>
+    <string name="focus_choose_time">Bis zu einer Uhrzeit…</string>
+    <string name="focus_until_off">Bis ich ihn ausschalte</string>
+    <string name="focus_until">Bis %1$s</string>
+    <string name="focus_active">Fokus: %1$s</string>
+    <string name="focus_end">Fokusmodus beenden</string>
+    <string name="focus_end_q">Fokusmodus beenden?</string>
+    <string name="focus_ended">Fokusmodus beendet</string>
+    <string name="focus_blocked_title">%1$s ist nicht in dieser Fokusliste</string>
+    <string name="focus_blocked_body">Der Fokusmodus ist aktiv. Nur die Apps der Liste „%1$s“ lassen sich öffnen.</string>
+    <string name="focus_delete_q">Liste „%1$s“ löschen?</string>
+    <plurals name="focus_apps">
+        <item quantity="one">%d App</item>
+        <item quantity="other">%d Apps</item>
+    </plurals>
 </resources>

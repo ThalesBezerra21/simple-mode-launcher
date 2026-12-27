@@ -101,6 +101,25 @@ The "Simple Mode" icon in the app drawer opens the settings.
 > launcher. Without full lock, set Simple Mode as the default launcher again after updating.
 > With full lock on, the app does this by itself.
 
+## Focus mode
+
+Focus mode allows only the apps of one list, for some time or until you turn it off. Open
+**Settings → Focus lists** to create, edit and delete lists (each one with its own name and apps),
+and tap a list to start it: 15 minutes to 4 hours, until a time you pick, or until you turn it off.
+
+While it's on, the home screen shows only the apps of that list, and a permanent notification shows
+the time left and an **End focus mode** button. The ✕ on the home screen ends it too, in case
+notifications are turned off for the app.
+
+- It works from normal mode and from simple mode, and goes back to the same mode when it ends. If
+  "Re-enable simple mode on screen off" is on and the screen turns off meanwhile, it ends in simple mode.
+- From simple mode, starting it and editing the lists ask for the PIN. Ending it doesn't, since
+  that only goes back to simple mode.
+- Other apps are blocked the same way as in simple mode, so it needs full lock or
+  [usage access](#protection-without-full-lock), and Simple Mode as the default launcher. With full
+  lock, the notification shade can be opened during focus mode, to reach the button.
+- Calls, permission prompts and the other system functions listed below keep working.
+
 ## Full lock (recommended)
 
 Without it, the notification shade and the recent apps stay available, and the
@@ -166,9 +185,11 @@ list of languages shown in Android's app language setting is generated from thes
 | `HomeActivity.kt` | Home screen: simple grid or hand-off to normal mode |
 | `PinActivity.kt` | PIN keypad (create/verify). After 5 failures, waits get longer each time |
 | `AdminActivity.kt` | Settings |
-| `AppPickerActivity.kt` | Choosing the apps |
+| `AppPickerActivity.kt` | Choosing the apps (simple mode or a focus list) |
 | `AppearanceActivity.kt` | Background, size and style, with preview |
 | `OrderActivity.kt` | App order |
+| `Focus.kt` | Focus mode: lists and the current session |
+| `FocusActivity.kt` | Focus lists and starting focus mode |
 | `SimpleScreenView.kt` | The simple screen (used on the home screen and in the preview) |
 | `Pager.kt` | Horizontal home screen pages (swipe sideways) |
 | `Look.kt` | Backgrounds, per-app color and tile drawing |
@@ -180,7 +201,7 @@ list of languages shown in Android's app language setting is generated from thes
 | `UsageGuardService.kt` | Protection through usage access: closes apps that aren't on the simple screen |
 | `UsageAccessDemoView.kt` | Animation in the popup that asks for usage access |
 | `GuardService.kt` | Older protection through an accessibility service (banking apps block it) |
-| `NormalModeService.kt` | Notification and automatic return to simple mode when the screen turns off |
+| `NormalModeService.kt` | Normal mode notification and automatic return to simple mode when the screen turns off; focus mode notification and timer |
 | `Stats.kt` | Daily stats (exits and time in each mode) |
 | `UpdateReceiver.kt` | After an app update, restores the home screen (with full lock) |
 | `Updates.kt` | Checks the latest GitHub release, downloads the APK and installs it (PackageInstaller) |

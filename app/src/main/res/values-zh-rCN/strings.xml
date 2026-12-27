@@ -230,4 +230,28 @@
     <string name="update_checking">正在检查新版本…</string>
     <string name="update_up_to_date">已是最新版本。</string>
     <string name="update_check_failed">无法检查新版本。请检查网络连接。</string>
+
+    <!-- Focus mode -->
+    <string name="focus_mode">专注模式</string>
+    <string name="focus_intro">在设定的时间内或在你关闭之前，只能打开所选列表中的应用。点按列表即可开始。</string>
+    <string name="focus_lists">专注列表</string>
+    <string name="focus_no_lists">还没有列表。请用你需要的应用创建一个。</string>
+    <string name="focus_new_list">新建列表</string>
+    <string name="focus_edit_list">编辑列表</string>
+    <string name="focus_edit">编辑</string>
+    <string name="focus_list_name">列表名称</string>
+    <string name="focus_how_long">%1$s：持续多久？</string>
+    <string name="focus_choose_time">直到指定时间…</string>
+    <string name="focus_until_off">直到我关闭</string>
+    <string name="focus_until">直到 %1$s</string>
+    <string name="focus_active">专注：%1$s</string>
+    <string name="focus_end">结束专注模式</string>
+    <string name="focus_end_q">结束专注模式？</string>
+    <string name="focus_ended">专注模式已结束</string>
+    <string name="focus_blocked_title">“%1$s”不在此专注列表中</string>
+    <string name="focus_blocked_body">专注模式已开启。只能打开“%1$s”列表中的应用。</string>
+    <string name="focus_delete_q">删除“%1$s”列表？</string>
+    <plurals name="focus_apps">
+        <item quantity="other">%d 个应用</item>
+    </plurals>
 </resources>

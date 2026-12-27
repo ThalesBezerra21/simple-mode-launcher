@@ -236,4 +236,30 @@
     <string name="update_checking">Recherche d\'une nouvelle version…</string>
     <string name="update_up_to_date">Vous avez la version la plus récente.</string>
     <string name="update_check_failed">Impossible de rechercher une nouvelle version. Vérifiez la connexion Internet.</string>
+
+    <!-- Focus mode -->
+    <string name="focus_mode">Mode concentration</string>
+    <string name="focus_intro">Seules les applis de la liste choisie s\'ouvriront, pendant un temps donné ou jusqu\'à ce que vous le désactiviez. Touchez une liste pour commencer.</string>
+    <string name="focus_lists">Listes de concentration</string>
+    <string name="focus_no_lists">Aucune liste pour l\'instant. Créez-en une avec les applis dont vous avez besoin.</string>
+    <string name="focus_new_list">Nouvelle liste</string>
+    <string name="focus_edit_list">Modifier la liste</string>
+    <string name="focus_edit">Modifier</string>
+    <string name="focus_list_name">Nom de la liste</string>
+    <string name="focus_how_long">%1$s : pendant combien de temps ?</string>
+    <string name="focus_choose_time">Jusqu\'à une heure précise…</string>
+    <string name="focus_until_off">Jusqu\'à ce que je le désactive</string>
+    <string name="focus_until">Jusqu\'à %1$s</string>
+    <string name="focus_active">Concentration : %1$s</string>
+    <string name="focus_end">Arrêter le mode concentration</string>
+    <string name="focus_end_q">Arrêter le mode concentration ?</string>
+    <string name="focus_ended">Mode concentration terminé</string>
+    <string name="focus_blocked_title">%1$s n\'est pas dans cette liste de concentration</string>
+    <string name="focus_blocked_body">Le mode concentration est actif. Seules les applis de la liste « %1$s » peuvent être ouvertes.</string>
+    <string name="focus_delete_q">Supprimer la liste « %1$s » ?</string>
+    <plurals name="focus_apps">
+        <item quantity="one">%d appli</item>
+        <item quantity="many">%d d\'applis</item>
+        <item quantity="other">%d applis</item>
+    </plurals>
 </resources>
