@@ -189,6 +189,7 @@ object IconPacks {
         }.orElse(null)
     }
 
+    @BackgroundThread
     private fun load(ctx: Context, pkg: String, stamp: Long): Pack {
         val res = try {
             ctx.packageManager.getResourcesForApplication(pkg)

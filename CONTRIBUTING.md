@@ -200,11 +200,27 @@ in CI, and you can run it locally too:
 The [CI workflow](.github/workflows/ci.yml) runs on every PR and on every push to `develop` and `main`:
 
 - `./gradlew assembleDebug assembleRelease`, which also runs the fatal Lint rules (missing
-  translations, hard-coded UI text, performance issues) and the `checkHardcodedUiText` task;
+  translations, hard-coded UI text, performance issues, and the [project rules](#project-lint-rules))
+  and the `checkHardcodedUiText` task;
+- `./gradlew :lint-checks:test`, the tests of the project lint rules;
 - the version check above;
 - for PRs into `main`, a check that the PR comes from `develop` or `hotfix/*`, and a check that
   it bumps the version: `versionName` must be greater than the one on `main`, and its tag
   `vX.Y.Z` must not exist yet. A PR that forgets the bump can't be merged.
+
+### Project lint rules
+
+The [`lint-checks`](lint-checks) module adds two rules, fatal like the others:
+
+| Rule | Fails when | Fix |
+|---|---|---|
+| `DirectIconLoad` | An app icon is read with `AppEntry.icon()` or `LauncherActivityInfo.getIcon/getBadgedIcon` outside `Icons`, `AppCache` and `IconPacks` | `Icons.get(ctx, apps)`: parallel, kept in memory and on disk |
+| `SlowCallOnMainThread` | A function marked `@BackgroundThread` is called straight from a main-thread callback (`onCreate`, `onResume`, `onDraw`, `getView`, `onReceive`, a click, `post`...) | Call it from a background thread and bring the result back with `runOnUiThread` |
+
+Mark with `@BackgroundThread` any new function that makes system calls, reads files or uses the
+network without a cache. The rule only sees direct calls: a helper called from `onResume` that
+calls the slow function isn't followed. The lint API version in `lint-checks/build.gradle.kts`
+follows the Android Gradle Plugin (AGP X.Y.Z → lint (X+23).Y.Z): update both together.
 
 The separate [Conventions workflow](.github/workflows/conventions.yml) checks the language and the
 commit messages (see [Language and commits](#language-and-commits)).
@@ -212,7 +228,7 @@ commit messages (see [Language and commits](#language-and-commits)).
 Run the same build locally before opening a PR:
 
 ```bash
-./gradlew assembleDebug assembleRelease
+./gradlew :lint-checks:test assembleDebug assembleRelease
 ```
 
 UI strings go in `app/src/main/res/values/strings.xml` **and** in every `values-xx/` folder. The

@@ -127,7 +127,7 @@ class AppPickerActivity : ThemedActivity() {
                 })
             }
             val app = apps[position]
-            (row.getChildAt(0) as ImageView).setImageDrawable(icons.getOrPut(app.key) { app.icon(this@AppPickerActivity) })
+            (row.getChildAt(0) as ImageView).setImageDrawable(icons.getOrPut(app.key) { Icons.get(ctx, listOf(app)).first() })
             (row.getChildAt(1) as TextView).text = if (app.isWork) "${app.label}  ·  ${getString(R.string.work)}" else app.label
             (row.getChildAt(2) as CheckBox).isChecked = app.key in selected
             return row

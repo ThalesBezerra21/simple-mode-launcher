@@ -8,7 +8,7 @@ Follow [CONTRIBUTING.md](CONTRIBUTING.md) for branches, versions, releases and c
 - Bumping the version needs `release-notes/X.Y.Z.md` in the same PR: `## What's new` in English
   (the GitHub release text) and `## In-app summary` with one `### xx` block per app language
   (template in `release-notes/README.md`). The build checks it.
-- Run `./gradlew assembleDebug assembleRelease` before opening a PR. New UI strings need a
+- Run `./gradlew :lint-checks:test assembleDebug assembleRelease` before opening a PR. New UI strings need a
   translation in every `values-xx/strings.xml`.
 - Write comments, function/class names, docs, commit messages and PR titles/descriptions in
   English. Commit messages and PR titles follow Conventional Commits (`feat(scope): …`, `fix: …`).

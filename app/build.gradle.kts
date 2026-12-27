@@ -72,10 +72,18 @@ android {
             "UseValueOf",            // new Integer(...) instead of valueOf
             "UnspecifiedRegisterReceiverFlag", // registerReceiver without EXPORTED/NOT_EXPORTED (breaks on Android 14+)
             "WakelockTimeout",       // wakelock without a timeout (drains the battery)
+            // Project rules (module lint-checks):
+            "DirectIconLoad",        // app icon read without the icon cache; use Icons.get
+            "SlowCallOnMainThread",  // @BackgroundThread function called from onCreate/onResume/a click...
         )
         abortOnError = true
         checkReleaseBuilds = true
     }
+}
+
+dependencies {
+    // Project lint rules (DirectIconLoad, SlowCallOnMainThread); not part of the APK.
+    lintChecks(project(":lint-checks"))
 }
 
 // Lint catches setText("..."), but not the Kotlin form `view.text = "..."`, nor Toast,

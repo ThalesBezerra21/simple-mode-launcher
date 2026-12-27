@@ -65,7 +65,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
 
       - name: Build
-        run: ./gradlew --no-daemon assembleDebug assembleRelease
+        run: ./gradlew --no-daemon :lint-checks:test assembleDebug assembleRelease
 
       - uses: actions/upload-artifact@v6
         with:
