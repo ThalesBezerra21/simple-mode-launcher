@@ -2,7 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">सरल मोड</string>
     <string name="guard_label">सरल मोड: सुरक्षा</string>
-    <string name="guard_description">सरल मोड चालू रहने पर, हाल के ऐप की स्क्रीन और सरल स्क्रीन पर न दिखने वाले किसी भी ऐप को तुरंत बंद कर देता है। यह स्क्रीन की सामग्री नहीं पढ़ता।</string>
 
     <!-- Home -->
     <string name="exit_hold_desc">सरल मोड से बाहर निकलें। दबाकर रखें।</string>
@@ -155,8 +154,6 @@
     <string name="recents_protection">हाल के ऐप की सुरक्षा</string>
     <string name="recents_protection_on">सरल मोड में, हाल के ऐप की स्क्रीन और सरल स्क्रीन से बाहर का कोई भी ऐप आधे सेकंड से कम में बंद हो जाता है। यह उपयोग की जानकारी के ऐक्सेस का इस्तेमाल करता है, इसलिए बैंकिंग ऐप काम करते रहते हैं।</string>
     <string name="recents_protection_off">पूरे लॉक के बिना, हाल के ऐप की स्क्रीन (जिसे सिस्टम लॉन्चर अपने वॉलपेपर के साथ दिखाता है) से दूसरे ऐप खोले जा सकते हैं। यह सुरक्षा सरल मोड में उस स्क्रीन को, और सरल स्क्रीन से बाहर के किसी भी ऐप को, बंद कर देती है।\n\nअगली स्क्रीन पर, सरल मोड को उपयोग की जानकारी का ऐक्सेस दें।</string>
-    <string name="recents_protection_accessibility">यह सुरक्षा सुलभता (\"%1$s\") का इस्तेमाल कर रही है, और इसके चालू रहते बैंकिंग ऐप खुलने से मना कर सकते हैं।\n\nउपयोग की जानकारी का ऐक्सेस दें, फिर सेटिंग → सुलभता में \"%1$s\" बंद करें। सुरक्षा बैंकिंग ऐप को रोके बिना काम करती रहेगी।</string>
-    <string name="open_accessibility">सुलभता खोलें</string>
     <string name="lock_legend">🔒 पिन मांगता है</string>
     <string name="status_since">%2$s से %1$s</string>
     <string name="today">आज</string>
@@ -174,6 +171,16 @@
     <string name="stats_desc_no_access">इस्तेमाल का समय उपलब्ध नहीं है: इस्तेमाल के डेटा का ऐक्सेस नहीं दिया गया है।</string>
     <string name="stats_desc_times">सरल मोड में इस्तेमाल का समय: %1$s। सामान्य मोड में इस्तेमाल का समय: %2$s।</string>
     <string name="usage_header">इस्तेमाल का समय</string>
+    <string name="usage_by_app">दिन और ऐप के हिसाब से देखें</string>
+    <string name="usage_title">इस्तेमाल का समय</string>
+    <string name="usage_empty">इस दिन कोई इस्तेमाल नहीं।</string>
+    <string name="usage_hint">सिर्फ़ वही देखने के लिए किसी दिन, घंटे या ऐप पर टैप करें।</string>
+    <string name="usage_average">रोज़ का औसत: %1$s</string>
+    <string name="usage_previous_week">पिछले 7 दिन</string>
+    <string name="usage_next_week">अगले 7 दिन</string>
+    <string name="usage_no_data">कोई डेटा नहीं</string>
+    <string name="usage_other">अन्य</string>
+    <string name="usage_other_apps">अन्य ऐप</string>
     <string name="choose_one_app">पहले कम से कम एक ऐप चुनें</string>
     <string name="available_in_normal_mode">सामान्य मोड में उपलब्ध</string>
     <string name="this_app_list">पूरा लॉन्चर</string>
@@ -257,6 +264,9 @@
     <string name="focus_blocked_title">%1$s इस फ़ोकस सूची में नहीं है</string>
     <string name="focus_blocked_body">फ़ोकस मोड चालू है। सिर्फ़ “%1$s” सूची के ऐप खोले जा सकते हैं।</string>
     <string name="focus_delete_q">“%1$s” सूची मिटाएँ?</string>
+    <string name="focus_dnd">परेशान न करें</string>
+    <string name="focus_dnd_access">फ़ोकस मोड चालू रहने पर “%1$s” सूची “परेशान न करें” चालू करती है। अनुमति देने के लिए अगली स्क्रीन पर %2$s चालू करें। Android में चुने गए अपवाद, जैसे कॉल और अलार्म, लागू रहेंगे।</string>
+    <string name="focus_dnd_without">इसके बिना शुरू करें</string>
     <string name="focus_help">फ़ोकस मोड कैसे काम करता है</string>
     <string name="focus_help_list">किसी सूची पर टैप करें: सिर्फ़ उसके ऐप खुलेंगे।</string>
     <string name="focus_help_time">समय चुनें, या इसे तब तक चालू रखें जब तक आप बंद न करें।</string>

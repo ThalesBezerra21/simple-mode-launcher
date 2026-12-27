@@ -89,7 +89,11 @@ leaving simple mode) ask for the PIN and are marked with 🔒.
 At the top of the settings is today's summary: how many times simple mode was turned off and
 the usage time in each mode, counting only while the screen is on and unlocked. This time comes
 from Android's usage events (the same ones Digital Wellbeing uses), so you need to allow
-"usage access" once through the button shown in the summary (Android 9 or newer).
+"usage access" once through the button shown in the summary (Android 9 or newer). Tapping the
+summary shows that time by day, by hour and by app: tap a day of the week at the top to see it, an
+hour to see only its apps, or an app to see only that app in both charts. The arrows go back up to
+four weeks. Android itself forgets these events after a few days, so the app saves the totals of
+each day, only on the phone.
 
 In normal mode there is a "Tap to return to simple mode" notification, and the app also returns
 to simple mode on its own when the screen turns off (this can be turned off in the settings).
@@ -117,9 +121,14 @@ notifications are turned off for the app.
   browser, calculator, productivity apps) and **Essentials** (phone, messages, contacts, camera, maps,
   clock). They can be edited or deleted.
 - Each list can have its own look, under **Appearance** while editing it: background (a built-in one or
-  a photo), icon size, tile style, icon pack, app names, font and app order. Whatever isn't changed
+  a photo), theme, icon size, tile style, icon pack, app names, font and app order. Whatever isn't changed
   follows the app's **Appearance** screen, and **Use default** undoes a change. It shows only while
-  focus mode is on; the app theme and the lock screen don't change.
+  focus mode is on; the lock screen doesn't change. The theme (popups and settings screens) takes the
+  colors of the list's background by default, whatever the app's theme is.
+- Each list turns on Android's **Do Not Disturb** while it's in use, and turns it off at the end (unless
+  it was already on). It's on by default and can be turned off while editing the list. The exceptions
+  chosen in Android (calls, alarms...) still apply. The first time, it asks for Do Not Disturb access;
+  **Start without it** turns the option off for that list.
 - It works from normal mode and from simple mode, and goes back to the same mode when it ends. If
   "Re-enable simple mode on screen off" is on and the screen turns off meanwhile, it ends in simple mode.
 - From simple mode, it asks for the PIN only to start a list with apps outside simple mode (marked
@@ -163,8 +172,10 @@ is closed right away. Settings, Play Store, Camera, Gallery etc. have an icon an
 
 Why not an accessibility service: banking apps (Nubank, Inter, BB…) refuse to open while an
 unknown accessibility service is on, because Pix scams use accessibility to control the phone.
-The older **Simple Mode: protection** accessibility service still exists and works the same way,
-but the settings screen recommends turning it off and using usage access instead.
+Play Protect also blocks apps from outside the Play Store that declare one, or that ask to read
+notifications or SMS, so Simple Mode uses none of these.
+
+On Android 8 usage access lacks the needed events: there, only full lock blocks other apps.
 
 ## Translations
 
@@ -199,6 +210,7 @@ list of languages shown in Android's app language setting is generated from thes
 | `AppearanceActivity.kt` | Background, size and style, with preview (default look or a focus list) |
 | `OrderActivity.kt` | App order |
 | `Focus.kt` | Focus mode: lists and the current session |
+| `Dnd.kt` | Do Not Disturb during focus mode |
 | `FocusActivity.kt` | Focus lists and starting focus mode |
 | `FocusDemoView.kt` | Animation in the popup that explains focus mode |
 | `SimpleScreenView.kt` | The simple screen (used on the home screen and in the preview) |
@@ -213,9 +225,11 @@ list of languages shown in Android's app language setting is generated from thes
 | `Guard.kt` | Which apps and system screens may stay open in simple mode |
 | `UsageGuardService.kt` | Protection through usage access: closes apps that aren't on the simple screen |
 | `UsageAccessDemoView.kt` | Animation in the popup that asks for usage access |
-| `GuardService.kt` | Older protection through an accessibility service (banking apps block it) |
 | `NormalModeService.kt` | Normal mode notification and automatic return to simple mode when the screen turns off; focus mode notification and timer |
-| `Stats.kt` | Daily stats (exits and time in each mode) |
+| `Stats.kt` | Daily stats (exits, time in each mode and time in each app) |
+| `UsageHistory.kt` | Saves the usage time of each finished day, for four weeks |
+| `UsageActivity.kt` | Usage by day, by hour and by app, opened from the summary in the settings |
+| `ChartColumn.kt` | One column of the charts in that screen |
 | `UpdateReceiver.kt` | After an app update, restores the home screen (with full lock) |
 | `Updates.kt` | Checks the latest GitHub release, downloads the APK and installs it (PackageInstaller) |
 | `UpdateActivity.kt` | New version screen: summary from the release notes and the download button |

@@ -30,8 +30,7 @@ import android.os.SystemClock
  * Opening the simple screen from the background is allowed because this app is the default
  * home screen (Android exempts the default launcher from that restriction).
  *
- * Runs only in simple mode and in focus mode, with the screen on, without full lock and without the
- * accessibility protection (which already does the same, faster).
+ * Runs only in simple mode and in focus mode, with the screen on and without full lock.
  */
 class UsageGuardService : Service() {
 
@@ -157,7 +156,7 @@ class UsageGuardService : Service() {
 
         fun shouldRun(ctx: Context, prefs: Prefs = Prefs(ctx)): Boolean =
             prefs.restricted && prefs.hasPin() && !Kiosk.isActive(ctx) &&
-                !GuardService.isEnabled(ctx) && Stats.hasUsageAccess(ctx)
+                Stats.hasUsageAccess(ctx)
 
         fun start(ctx: Context) {
             if (!shouldRun(ctx)) return

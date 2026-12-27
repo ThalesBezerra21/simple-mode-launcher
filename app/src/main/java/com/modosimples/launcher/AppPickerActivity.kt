@@ -18,6 +18,7 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
+import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import com.modosimples.launcher.Ui.dp
@@ -42,6 +43,8 @@ class AppPickerActivity : ThemedActivity() {
     /** Look of the focus list (see [FocusLook]). */
     private var look: Map<LookPart, String> = emptyMap()
     private var lookRow: LinearLayout? = null
+    /** Do Not Disturb option of the focus list. */
+    private var dndSwitch: Switch? = null
     /** List to save after the PIN. */
     private var pendingList: FocusList? = null
 
@@ -88,6 +91,17 @@ class AppPickerActivity : ThemedActivity() {
             }
             root.addView(lookRow, fieldParams())
             showLook()
+            dndSwitch = Switch(this).apply {
+                text = getString(R.string.focus_dnd)
+                setTextColor(Ui.TEXT)
+                textSize = 18f
+                background = Ui.rounded(context, Ui.TILE, 14)
+                setPadding(dp(16), dp(14), dp(12), dp(14))
+                Theme.tintSwitch(this, palette)
+                isSaveEnabled = false // comes back with the rest of the list
+                isChecked = start?.dnd ?: true
+            }
+            root.addView(dndSwitch, fieldParams())
         }
 
         // Search bar
@@ -146,7 +160,8 @@ class AppPickerActivity : ThemedActivity() {
 
     /** The list as it is on the screen now. */
     private fun current() =
-        FocusList(focusId.orEmpty(), nameField?.text?.toString()?.trim().orEmpty(), selected.toList(), look)
+        FocusList(focusId.orEmpty(), nameField?.text?.toString()?.trim().orEmpty(), selected.toList(), look,
+            dndSwitch?.isChecked ?: true)
 
     /** "Appearance" row: default or custom, and a thumbnail of the background. */
     private fun showLook() {
@@ -203,7 +218,7 @@ class AppPickerActivity : ThemedActivity() {
                 startActivityForResult(PinActivity.verify(this), if (leaving) REQ_PIN_LEAVING else REQ_PIN)
                 return
             }
-            Focus.save(prefs, list)
+            Focus.save(this, prefs, list)
         }
         finish()
     }
@@ -224,7 +239,7 @@ class AppPickerActivity : ThemedActivity() {
         val list = pendingList
         pendingList = null
         if (resultCode == RESULT_OK && list != null) {
-            Focus.save(prefs, list)
+            Focus.save(this, prefs, list)
             finish()
         } else if (requestCode == REQ_PIN_LEAVING) finish()
     }
@@ -234,7 +249,7 @@ class AppPickerActivity : ThemedActivity() {
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.focus_delete_q, list.name))
             .setPositiveButton(getString(R.string.delete)) { _, _ ->
-                Focus.delete(prefs, list.id)
+                Focus.delete(this, prefs, list.id)
                 finish()
             }
             .setNegativeButton(getString(R.string.cancel), null)

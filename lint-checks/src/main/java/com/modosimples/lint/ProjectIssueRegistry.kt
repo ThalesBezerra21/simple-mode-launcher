@@ -10,6 +10,7 @@ class ProjectIssueRegistry : IssueRegistry() {
     override val issues: List<Issue> = listOf(
         DirectIconLoadDetector.ISSUE,
         BackgroundThreadDetector.ISSUE,
+        BlockedPermissionDetector.ISSUE,
     )
 
     override val api: Int = CURRENT_API

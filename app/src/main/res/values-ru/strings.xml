@@ -2,7 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Простой режим</string>
     <string name="guard_label">Простой режим: защита</string>
-    <string name="guard_description">Пока включён простой режим, мгновенно закрывает экран недавних приложений и любое приложение, которого нет на простом экране. Содержимое экрана не считывается.</string>
 
     <!-- Home -->
     <string name="exit_hold_desc">Выйти из простого режима. Нажмите и удерживайте.</string>
@@ -157,8 +156,6 @@
     <string name="recents_protection">Защита недавних</string>
     <string name="recents_protection_on">В простом режиме экран недавних приложений и любое приложение вне простого экрана закрываются менее чем за полсекунды. Используется доступ к истории использования, поэтому банковские приложения продолжают работать.</string>
     <string name="recents_protection_off">Без полной блокировки экран недавних приложений (его рисует системный лаунчер со своим фоном) позволяет открывать другие приложения. Эта защита закрывает этот экран и любое приложение вне простого экрана в простом режиме.\n\nНа следующем экране разрешите простому режиму доступ к истории использования.</string>
-    <string name="recents_protection_accessibility">Эта защита использует спец. возможности («%1$s»), и банковские приложения могут отказываться открываться, пока она включена.\n\nРазрешите доступ к истории использования, затем выключите «%1$s» в разделе Настройки → Спец. возможности. Защита продолжит работать, не блокируя банковские приложения.</string>
-    <string name="open_accessibility">Открыть спец. возможности</string>
     <string name="lock_legend">🔒 запрашивает PIN-код</string>
     <string name="status_since">%1$s с %2$s</string>
     <string name="today">СЕГОДНЯ</string>
@@ -180,6 +177,16 @@
     <string name="stats_desc_no_access">Время использования недоступно: доступ к данным об использовании не разрешён.</string>
     <string name="stats_desc_times">Время в простом режиме: %1$s. Время в обычном режиме: %2$s.</string>
     <string name="usage_header">ВРЕМЯ ИСПОЛЬЗОВАНИЯ</string>
+    <string name="usage_by_app">Посмотреть по дням и приложениям</string>
+    <string name="usage_title">Время использования</string>
+    <string name="usage_empty">В этот день не использовалось.</string>
+    <string name="usage_hint">Нажмите на день, час или приложение, чтобы увидеть только его.</string>
+    <string name="usage_average">В среднем за день: %1$s</string>
+    <string name="usage_previous_week">Предыдущие 7 дней</string>
+    <string name="usage_next_week">Следующие 7 дней</string>
+    <string name="usage_no_data">нет данных</string>
+    <string name="usage_other">Другое</string>
+    <string name="usage_other_apps">Другие приложения</string>
     <string name="choose_one_app">Сначала выберите хотя бы одно приложение</string>
     <string name="available_in_normal_mode">Доступно в обычном режиме</string>
     <string name="this_app_list">Полный лаунчер</string>
@@ -263,6 +270,9 @@
     <string name="focus_blocked_title">«%1$s» нет в этом списке фокусировки</string>
     <string name="focus_blocked_body">Режим фокусировки включён. Можно открывать только приложения из списка «%1$s».</string>
     <string name="focus_delete_q">Удалить список «%1$s»?</string>
+    <string name="focus_dnd">Не беспокоить</string>
+    <string name="focus_dnd_access">Список «%1$s» включает режим «Не беспокоить» на время фокусировки. Чтобы разрешить это, включите %2$s на следующем экране. Исключения, выбранные в Android, например звонки и будильники, продолжат действовать.</string>
+    <string name="focus_dnd_without">Начать без него</string>
     <string name="focus_help">Как работает режим фокусировки</string>
     <string name="focus_help_list">Нажмите на список: будут открываться только приложения из него.</string>
     <string name="focus_help_time">Выберите, на какое время, или оставьте режим включённым, пока не отключите его.</string>

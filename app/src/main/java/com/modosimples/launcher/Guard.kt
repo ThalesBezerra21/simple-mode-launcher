@@ -6,7 +6,7 @@ import android.content.pm.PackageManager
 import android.telecom.TelecomManager
 import android.view.inputmethod.InputMethodManager
 
-/** Which screens may stay open in simple mode and in focus mode (used by both protections). */
+/** Which screens may stay open in simple mode and in focus mode (used by [UsageGuardService]). */
 object Guard {
 
     /** Status bar, system dialogs, calls and the apps' permission requests. */

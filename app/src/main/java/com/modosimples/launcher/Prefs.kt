@@ -42,7 +42,7 @@ class Prefs(ctx: Context) : ScreenLook {
     /** Apps that may open while [restricted]: the focus list, or the simple mode apps. */
     val activeApps: List<String> get() = focus?.list?.apps ?: allowedApps
 
-    /** Look of the simple screen now: the one of the focus list in use, or the default one. */
+    /** Look of the app now: the one of the focus list in use, or the default one. */
     val activeLook: ScreenLook get() = focus?.let { FocusLook(this, it.list.look) } ?: this
 
     /** Focus lists, as JSON (read and written by [Focus]). */
@@ -55,6 +55,11 @@ class Prefs(ctx: Context) : ScreenLook {
 
     /** End of the current session (0 = until it's turned off). */
     val focusUntil: Long get() = sp.getLong(KEY_FOCUS_UNTIL, 0)
+
+    /** Focus mode turned Do Not Disturb on, and must turn it off (see [Dnd]). */
+    var dndOn: Boolean
+        get() = sp.getBoolean(KEY_DND_ON, false)
+        set(v) = sp.edit().putBoolean(KEY_DND_ON, v).apply()
 
     /** The popup that explains focus mode was already shown. */
     var focusHelpSeen: Boolean
@@ -98,7 +103,7 @@ class Prefs(ctx: Context) : ScreenLook {
         set(v) = sp.edit().putString(KEY_WALLPAPER, v).apply()
 
     /** Theme of the app's screens: [Theme.MODE_DARK], _LIGHT, _SYSTEM or _WALLPAPER (background colors, the default). */
-    var themeMode: Int
+    override var themeMode: Int
         get() = sp.getInt(KEY_THEME, Theme.MODE_WALLPAPER)
         set(v) = sp.edit().putInt(KEY_THEME, v).apply()
 
@@ -203,6 +208,7 @@ class Prefs(ctx: Context) : ScreenLook {
         private const val KEY_FOCUS_LIST = "focus_list"
         private const val KEY_FOCUS_HELP = "focus_help_seen"
         private const val KEY_FOCUS_SAMPLES = "focus_samples_added"
+        private const val KEY_DND_ON = "focus_dnd_on"
         private const val KEY_FOCUS_UNTIL = "focus_until"
         private const val KEY_WALLPAPER = "wallpaper"
         private const val KEY_THEME = "theme_mode"

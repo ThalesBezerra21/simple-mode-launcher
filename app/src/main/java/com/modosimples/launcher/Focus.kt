@@ -16,8 +16,12 @@ import java.util.UUID
 /**
  * A named set of apps (same keys as [Prefs.allowedApps]) that focus mode allows.
  * [look] = what it changes in the look of the simple screen while it's on (see [FocusLook]).
+ * [dnd] = turns on Do Not Disturb meanwhile (see [Dnd]).
  */
-data class FocusList(val id: String, val name: String, val apps: List<String>, val look: Map<LookPart, String> = emptyMap())
+data class FocusList(
+    val id: String, val name: String, val apps: List<String>,
+    val look: Map<LookPart, String> = emptyMap(), val dnd: Boolean = true,
+)
 
 /** Focus mode running now. [until] = end time, or null = until the user turns it off. */
 data class FocusSession(val list: FocusList, val until: Long?)
@@ -55,11 +59,12 @@ object Focus {
     private fun fromJson(o: JSONObject): FocusList {
         val apps = o.getJSONArray("apps")
         return FocusList(o.getString("id"), o.getString("name"), List(apps.length()) { apps.getString(it) },
-            LookPart.values().filter { o.has(it.key) }.associateWith { o.getString(it.key) })
+            LookPart.values().filter { o.has(it.key) }.associateWith { o.getString(it.key) },
+            o.optBoolean("dnd", true)) // lists saved before this option have it on
     }
 
     private fun toJson(list: FocusList) = JSONObject()
-        .put("id", list.id).put("name", list.name).put("apps", JSONArray(list.apps))
+        .put("id", list.id).put("name", list.name).put("apps", JSONArray(list.apps)).put("dnd", list.dnd)
         .apply { list.look.forEach { (part, value) -> put(part.key, value) } }
 
     /** A list as text, to hand it from one screen to another before it's saved. */
@@ -75,14 +80,15 @@ object Focus {
     fun newId(): String = UUID.randomUUID().toString()
 
     /** Creates the list, or replaces the one with the same id. */
-    fun save(prefs: Prefs, list: FocusList) {
+    fun save(ctx: Context, prefs: Prefs, list: FocusList) {
         val all = lists(prefs)
         write(prefs, if (all.any { it.id == list.id }) all.map { if (it.id == list.id) list else it } else all + list)
+        Dnd.sync(ctx, prefs) // it may be the one in use
     }
 
     /** Deletes the list; if it's the one in use, focus mode ends. */
-    fun delete(prefs: Prefs, id: String) {
-        if (prefs.focusListId == id) stop(prefs)
+    fun delete(ctx: Context, prefs: Prefs, id: String) {
+        if (prefs.focusListId == id) stop(ctx, prefs)
         write(prefs, lists(prefs).filter { it.id != id })
     }
 
@@ -161,14 +167,20 @@ object Focus {
     }
 
     /** [until] null = until it's turned off. The home screen applies it: open it right after. */
-    fun start(prefs: Prefs, list: FocusList, until: Long?) = prefs.setFocus(list.id, until ?: 0)
+    fun start(ctx: Context, prefs: Prefs, list: FocusList, until: Long?) {
+        prefs.setFocus(list.id, until ?: 0)
+        Dnd.sync(ctx, prefs)
+    }
 
-    fun stop(prefs: Prefs) = prefs.setFocus(null, 0)
+    fun stop(ctx: Context, prefs: Prefs) {
+        prefs.setFocus(null, 0)
+        Dnd.sync(ctx, prefs)
+    }
 
     /** If the time of a session is up, clears it and tells the user. Returns true when that happened. */
     fun expire(ctx: Context, prefs: Prefs): Boolean {
         if (prefs.focusListId == null || session(prefs) != null) return false
-        stop(prefs)
+        stop(ctx, prefs)
         Toast.makeText(ctx, ctx.getString(R.string.focus_ended), Toast.LENGTH_LONG).show()
         return true
     }

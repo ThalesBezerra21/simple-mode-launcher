@@ -9,6 +9,8 @@ import android.provider.Settings
 import android.os.Build
 import android.os.Process
 import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -45,6 +47,8 @@ object Stats {
     private const val DEVICE_SHUTDOWN = 26
     private const val DEVICE_STARTUP = 27
     private const val BOOT_WINDOW_MS = 5_000L
+    /** Longest time between leaving a screen and the next one showing up. */
+    private const val OPENING_MS = 5_000L
 
     private fun sp(ctx: Context) = ctx.applicationContext.getSharedPreferences("stats", Context.MODE_PRIVATE)
 
@@ -112,8 +116,10 @@ object Stats {
         else Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
     }
 
-    /** Intervals in which the screen was on and unlocked, within [from, to). */
-    private fun activeIntervals(ctx: Context, from: Long, to: Long): List<LongRange> {
+    /** What was read from the system events: type, time and the activity (package and class) of each one. */
+    private class Events(val types: List<Int>, val times: List<Long>, val pkgs: List<String?>, val classes: List<String?>)
+
+    private fun readEvents(ctx: Context, from: Long, to: Long): Events {
         val usm = ctx.getSystemService(UsageStatsManager::class.java)
         // Starts a day earlier to find out the screen state at the start of the period.
         // Reads everything first: we need to know where the device reboots are.
@@ -121,11 +127,22 @@ object Stats {
         val e = UsageEvents.Event()
         val types = ArrayList<Int>()
         val times = ArrayList<Long>()
+        val pkgs = ArrayList<String?>()
+        val classes = ArrayList<String?>()
         while (raw.hasNextEvent()) {
             raw.getNextEvent(e)
             types += e.eventType
             times += e.timeStamp
+            pkgs += e.packageName
+            classes += e.className
         }
+        return Events(types, times, pkgs, classes)
+    }
+
+    /** Intervals in which the screen was on and unlocked, within [from, to). */
+    private fun activeIntervals(events: Events, from: Long, to: Long): List<LongRange> {
+        val types = events.types
+        val times = events.times
         // Each reboot: the boot records several system events right before and right after
         // "started". Everything that was open before it ends at the last event before the boot.
         val boots = times.indices.filter { types[it] == DEVICE_STARTUP }.map { times[it] }
@@ -202,7 +219,7 @@ object Stats {
         val dayStart = startOfDay(now)
         var simple = 0L
         var normal = 0L
-        for (r in activeIntervals(ctx, dayStart, now)) {
+        for (r in activeIntervals(readEvents(ctx, dayStart, now), dayStart, now)) {
             // Splits the usage interval across the periods of each mode.
             var t = r.first
             while (t <= r.last) {
@@ -215,6 +232,73 @@ object Stats {
             }
         }
         return Day(simple, normal, exits, hasAccess = true)
+    }
+
+    /** From [at] on, [pkg] is the app on the screen (null = unknown, e.g. an app of the work profile). */
+    private class Shown(val at: Long, val pkg: String?)
+
+    private fun shownApps(events: Events): List<Shown> {
+        val out = ArrayList<Shown>()
+        var cls: String? = null
+        for (i in events.types.indices) {
+            val at = events.times[i]
+            val last = out.lastOrNull()
+            when (events.types[i]) {
+                UsageEvents.Event.ACTIVITY_RESUMED -> {
+                    // Short gap between two screens (the next one was opening): still the app before it.
+                    if (last != null && last.pkg == null && cls != null && at - last.at < OPENING_MS) out.removeAt(out.lastIndex)
+                    cls = events.classes[i]
+                    out += Shown(at, events.pkgs[i])
+                }
+                UsageEvents.Event.ACTIVITY_PAUSED ->
+                    if (last?.pkg != null && last.pkg == events.pkgs[i] && cls == events.classes[i]) out += Shown(at, null)
+                DEVICE_SHUTDOWN, DEVICE_STARTUP -> { cls = null; out += Shown(at, null) }
+            }
+        }
+        return out
+    }
+
+    /**
+     * Today's usage time of each app (by package) in each hour of the day. The time with an
+     * unknown app on the screen is under null, so the sum is the same as in [today].
+     * Empty without usage access.
+     */
+    @BackgroundThread
+    fun todayByApp(ctx: Context): DayUsage = Perf.section("Stats.todayByApp") {
+        if (!hasUsageAccess(ctx)) return@section emptyMap()
+        val now = System.currentTimeMillis()
+        val from = startOfDay(now)
+        byApp(readEvents(ctx, from, now), from, now)
+    }
+
+    /** The same for a day that is over, or null if Android no longer has the events of the whole day. */
+    @BackgroundThread
+    fun finishedDay(ctx: Context, day: LocalDate): DayUsage? {
+        val from = startOf(day)
+        val to = startOf(day.plusDays(1))
+        val events = readEvents(ctx, from, to)
+        return if ((events.times.firstOrNull() ?: to) < from) byApp(events, from, to) else null
+    }
+
+    fun startOf(day: LocalDate): Long = day.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+
+    private fun byApp(events: Events, from: Long, to: Long): DayUsage {
+        val out = HashMap<String?, LongArray>()
+        val shown = shownApps(events)
+        val cal = Calendar.getInstance()
+        var next = 0 // first change after t
+        for (r in activeIntervals(events, from, to)) {
+            var t = r.first
+            while (t <= r.last) {
+                while (next < shown.size && shown[next].at <= t) next++
+                cal.timeInMillis = t
+                val hourEnd = t + 3600_000L - cal.get(Calendar.MINUTE) * 60_000L - cal.get(Calendar.SECOND) * 1000L - cal.get(Calendar.MILLISECOND)
+                val end = minOf(r.last + 1, hourEnd, shown.getOrNull(next)?.at ?: Long.MAX_VALUE)
+                out.getOrPut(shown.getOrNull(next - 1)?.pkg) { LongArray(24) }[cal.get(Calendar.HOUR_OF_DAY)] += end - t
+                t = end
+            }
+        }
+        return out
     }
 
     fun formatDuration(ms: Long): String {

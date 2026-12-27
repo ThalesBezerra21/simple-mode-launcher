@@ -19,12 +19,11 @@ import com.modosimples.launcher.Ui.dp
 @SuppressLint("ViewConstructor")
 class WallpaperSwatch(ctx: Context, private val name: String, inner: View) : LinearLayout(ctx) {
 
-    private val palette = Theme.current
     // Outline drawn on the thumbnail itself (same shape and same clipping): it touches
     // the border exactly, with no background left between the outline and the image.
     private val ring = GradientDrawable().apply {
         cornerRadius = dp(14).toFloat()
-        setStroke(dp(1), palette.line)
+        setStroke(dp(1), Theme.current.line)
     }
     // Long names ("Cotton candy") shrink to fit instead of being cut off.
     private val label = Ui.text(ctx, name, 13f, Ui.MUTED).apply {
@@ -57,7 +56,7 @@ class WallpaperSwatch(ctx: Context, private val name: String, inner: View) : Lin
 
     /** Chosen: accent outline over the thumbnail border; otherwise, the thin light border. */
     fun mark(chosen: Boolean) {
-        if (chosen) ring.setStroke(context.dp(3), Ui.ACCENT) else ring.setStroke(context.dp(1), palette.line)
+        if (chosen) ring.setStroke(context.dp(3), Ui.ACCENT) else ring.setStroke(context.dp(1), Theme.current.line)
         label.setTextColor(if (chosen) Ui.TEXT else Ui.MUTED)
         contentDescription = name + if (chosen) ", " + context.getString(R.string.selected) else ""
     }
@@ -71,13 +70,11 @@ class WallpaperSwatch(ctx: Context, private val name: String, inner: View) : Lin
             Look.setThumb(this, choice)
         }
 
-        /** The "+" that picks a new photo. */
-        fun plus(ctx: Context): View = TextView(ctx).apply {
+        /** The "+" that picks a new photo; the caller sets its colors. */
+        fun plus(ctx: Context) = TextView(ctx).apply {
             text = "+"
             gravity = Gravity.CENTER
-            setTextColor(Ui.TEXT)
             textSize = 30f
-            setBackgroundColor(Ui.TILE)
         }
     }
 }

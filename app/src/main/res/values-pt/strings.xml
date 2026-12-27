@@ -2,7 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Modo Simples</string>
     <string name="guard_label">Modo Simples: proteção</string>
-    <string name="guard_description">Com o modo simples ativo, fecha na hora a tela de apps recentes e qualquer app que não esteja na tela simples. Não lê o conteúdo da tela.</string>
 
     <string name="exit_hold_desc">Sair do modo simples. Toque e segure.</string>
     <string name="exit_hold_toast">Toque e segure para sair do modo simples</string>
@@ -148,8 +147,6 @@
     <string name="recents_protection">Proteção dos recentes</string>
     <string name="recents_protection_on">No modo simples, a tela de apps recentes e qualquer app fora da tela simples fecham em menos de meio segundo. Usa o acesso ao uso, então apps de banco continuam funcionando.</string>
     <string name="recents_protection_off">Sem o bloqueio total, a tela de apps recentes (do launcher do sistema, com o papel de parede dele) deixa abrir outros apps. Esta proteção fecha essa tela, e qualquer app fora da tela simples, no modo simples.\n\nNa próxima tela, permita o acesso ao uso para o Modo Simples.</string>
-    <string name="recents_protection_accessibility">Esta proteção está usando a Acessibilidade (\"%1$s\"), e apps de banco podem se recusar a abrir enquanto ela estiver ligada.\n\nPermita o acesso ao uso para o Modo Simples e depois desative \"%1$s\" em Configurações → Acessibilidade. A proteção continua funcionando, sem bloquear os apps de banco.</string>
-    <string name="open_accessibility">Abrir Acessibilidade</string>
     <string name="lock_legend">🔒 pede o PIN</string>
     <string name="status_since">%1$s desde %2$s</string>
     <string name="today">HOJE</string>
@@ -169,6 +166,16 @@
     <string name="stats_desc_no_access">Tempo de uso indisponível: falta permitir o acesso aos dados de uso.</string>
     <string name="stats_desc_times">Tempo de uso no modo simples: %1$s. Tempo de uso no modo normal: %2$s.</string>
     <string name="usage_header">TEMPO DE USO</string>
+    <string name="usage_by_app">Ver por dia e aplicativo</string>
+    <string name="usage_title">Tempo de uso</string>
+    <string name="usage_empty">Nenhum uso neste dia.</string>
+    <string name="usage_hint">Toque em um dia, uma hora ou um aplicativo para ver só ele.</string>
+    <string name="usage_average">Média por dia: %1$s</string>
+    <string name="usage_previous_week">7 dias anteriores</string>
+    <string name="usage_next_week">7 dias seguintes</string>
+    <string name="usage_no_data">sem dados</string>
+    <string name="usage_other">Outros</string>
+    <string name="usage_other_apps">Outros aplicativos</string>
     <string name="choose_one_app">Escolha pelo menos um app primeiro</string>
     <string name="available_in_normal_mode">Disponível no modo normal</string>
     <string name="this_app_list">Launcher completo</string>
@@ -252,6 +259,9 @@
     <string name="focus_blocked_title">%1$s não está nesta lista de foco</string>
     <string name="focus_blocked_body">O modo foco está ativo. Só os apps da lista “%1$s” podem ser abertos.</string>
     <string name="focus_delete_q">Apagar a lista “%1$s”?</string>
+    <string name="focus_dnd">Não perturbe</string>
+    <string name="focus_dnd_access">A lista “%1$s” liga o Não perturbe enquanto o modo foco está ativo. Para permitir, ative %2$s na próxima tela. As exceções que você escolheu no Android, como chamadas e alarmes, continuam valendo.</string>
+    <string name="focus_dnd_without">Começar sem</string>
     <string name="focus_help">Como funciona o modo foco</string>
     <string name="focus_help_list">Toque em uma lista: só os apps dela vão abrir.</string>
     <string name="focus_help_time">Escolha por quanto tempo, ou deixe ativo até você desativar.</string>

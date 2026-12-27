@@ -13,8 +13,8 @@ android {
         targetSdk = 35
         // Version MAJOR.MINOR.PATCH (SemVer); versionCode derived from it:
         // MAJOR*10000 + MINOR*100 + PATCH (MINOR and PATCH up to 99). Release tag: vMAJOR.MINOR.PATCH.
-        versionCode = 10300
-        versionName = "1.3.0"
+        versionCode = 20000
+        versionName = "2.0.0"
     }
 
     // Release signing: only when the SIGNING_* variables exist (in CI they come from the GitHub
@@ -75,6 +75,7 @@ android {
             // Project rules (module lint-checks):
             "DirectIconLoad",        // app icon read without the icon cache; use Icons.get
             "SlowCallOnMainThread",  // @BackgroundThread function called from onCreate/onResume/a click...
+            "BlockedPermission",     // permission that makes Play Protect block the install, or banking apps not open
         )
         abortOnError = true
         checkReleaseBuilds = true
@@ -82,7 +83,7 @@ android {
 }
 
 dependencies {
-    // Project lint rules (DirectIconLoad, SlowCallOnMainThread); not part of the APK.
+    // Project lint rules (DirectIconLoad, SlowCallOnMainThread, BlockedPermission); not part of the APK.
     lintChecks(project(":lint-checks"))
 }
 

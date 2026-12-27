@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">Einfacher Modus</string>
     <string name="guard_label">Einfacher Modus: Schutz</string>
-    <string name="guard_description">Solange der einfache Modus aktiv ist, werden die Übersicht der letzten Apps und jede App, die nicht auf dem einfachen Bildschirm ist, sofort geschlossen. Der Bildschirminhalt wird nicht gelesen.</string>
 
     <!-- Home -->
     <string name="exit_hold_desc">Einfachen Modus verlassen. Gedrückt halten.</string>
@@ -155,8 +154,6 @@
     <string name="recents_protection">Schutz der letzten Apps</string>
     <string name="recents_protection_on">Im einfachen Modus werden die Übersicht der letzten Apps und jede App außerhalb des einfachen Bildschirms in weniger als einer halben Sekunde geschlossen. Es wird der Nutzungsdatenzugriff verwendet, daher funktionieren Banking-Apps weiter.</string>
     <string name="recents_protection_off">Ohne vollständige Sperre lassen sich über die Übersicht der letzten Apps (vom System-Launcher mit dessen Hintergrund gezeichnet) andere Apps öffnen. Dieser Schutz schließt diese Übersicht und jede App außerhalb des einfachen Bildschirms im einfachen Modus.\n\nErlaube auf dem nächsten Bildschirm den Nutzungsdatenzugriff für den einfachen Modus.</string>
-    <string name="recents_protection_accessibility">Dieser Schutz verwendet Bedienungshilfen (\"%1$s\"), und Banking-Apps verweigern möglicherweise den Start, solange sie aktiv sind.\n\nErlaube den Nutzungsdatenzugriff und deaktiviere danach \"%1$s\" unter Einstellungen → Bedienungshilfen. Der Schutz funktioniert weiter, ohne Banking-Apps zu blockieren.</string>
-    <string name="open_accessibility">Bedienungshilfen öffnen</string>
     <string name="lock_legend">🔒 fragt nach der PIN</string>
     <string name="status_since">%1$s seit %2$s</string>
     <string name="today">HEUTE</string>
@@ -174,6 +171,16 @@
     <string name="stats_desc_no_access">Nutzungszeit nicht verfügbar: Der Zugriff auf Nutzungsdaten wurde nicht erlaubt.</string>
     <string name="stats_desc_times">Nutzungszeit im einfachen Modus: %1$s. Nutzungszeit im normalen Modus: %2$s.</string>
     <string name="usage_header">NUTZUNGSZEIT</string>
+    <string name="usage_by_app">Nach Tag und App ansehen</string>
+    <string name="usage_title">Nutzungszeit</string>
+    <string name="usage_empty">Keine Nutzung an diesem Tag.</string>
+    <string name="usage_hint">Tippe auf einen Tag, eine Stunde oder eine App, um nur das zu sehen.</string>
+    <string name="usage_average">Durchschnitt pro Tag: %1$s</string>
+    <string name="usage_previous_week">Vorherige 7 Tage</string>
+    <string name="usage_next_week">Nächste 7 Tage</string>
+    <string name="usage_no_data">keine Daten</string>
+    <string name="usage_other">Andere</string>
+    <string name="usage_other_apps">Andere Apps</string>
     <string name="choose_one_app">Wähle zuerst mindestens eine App aus</string>
     <string name="available_in_normal_mode">Im normalen Modus verfügbar</string>
     <string name="this_app_list">Vollständiger Launcher</string>
@@ -257,6 +264,9 @@
     <string name="focus_blocked_title">%1$s ist nicht in dieser Fokusliste</string>
     <string name="focus_blocked_body">Der Fokusmodus ist aktiv. Nur die Apps der Liste „%1$s“ lassen sich öffnen.</string>
     <string name="focus_delete_q">Liste „%1$s“ löschen?</string>
+    <string name="focus_dnd">Bitte nicht stören</string>
+    <string name="focus_dnd_access">Die Liste „%1$s“ schaltet „Bitte nicht stören“ ein, solange der Fokusmodus an ist. Aktiviere dafür %2$s auf dem nächsten Bildschirm. Deine Ausnahmen in Android, etwa Anrufe und Wecker, gelten weiterhin.</string>
+    <string name="focus_dnd_without">Ohne starten</string>
     <string name="focus_help">So funktioniert der Fokusmodus</string>
     <string name="focus_help_list">Tippe auf eine Liste: Nur ihre Apps lassen sich öffnen.</string>
     <string name="focus_help_time">Wähle, wie lange, oder lass ihn an, bis du ihn ausschaltest.</string>

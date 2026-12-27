@@ -2,7 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Mode Simple</string>
     <string name="guard_label">Mode Simple : protection</string>
-    <string name="guard_description">Tant que le mode simple est actif, ferme instantanément l\'écran des applis récentes et toute appli qui n\'est pas sur l\'écran simple. Le contenu de l\'écran n\'est pas lu.</string>
 
     <!-- Home -->
     <string name="exit_hold_desc">Quitter le mode simple. Appui long.</string>
@@ -156,8 +155,6 @@
     <string name="recents_protection">Protection des récents</string>
     <string name="recents_protection_on">En mode simple, l\'écran des applis récentes et toute appli hors de l\'écran simple se ferment en moins d\'une demi-seconde. La protection utilise l\'accès aux données d\'utilisation, donc les applis bancaires continuent de fonctionner.</string>
     <string name="recents_protection_off">Sans le verrouillage total, l\'écran des applis récentes (dessiné par le lanceur du système, avec son fond d\'écran) permet d\'ouvrir d\'autres applis. Cette protection ferme cet écran, et toute appli hors de l\'écran simple, en mode simple.\n\nSur l\'écran suivant, autorisez l\'accès aux données d\'utilisation pour le mode simple.</string>
-    <string name="recents_protection_accessibility">Cette protection utilise l\'Accessibilité (\"%1$s\"), et les applis bancaires peuvent refuser de s\'ouvrir tant qu\'elle est activée.\n\nAutorisez l\'accès aux données d\'utilisation, puis désactivez \"%1$s\" dans Paramètres → Accessibilité. La protection continue de fonctionner, sans bloquer les applis bancaires.</string>
-    <string name="open_accessibility">Ouvrir Accessibilité</string>
     <string name="lock_legend">🔒 demande le code PIN</string>
     <string name="status_since">%1$s depuis %2$s</string>
     <string name="today">AUJOURD\'HUI</string>
@@ -177,6 +174,16 @@
     <string name="stats_desc_no_access">Temps d\'utilisation indisponible : l\'accès aux données d\'utilisation n\'a pas été autorisé.</string>
     <string name="stats_desc_times">Temps d\'utilisation en mode simple : %1$s. Temps d\'utilisation en mode normal : %2$s.</string>
     <string name="usage_header">TEMPS D\'UTILISATION</string>
+    <string name="usage_by_app">Voir par jour et application</string>
+    <string name="usage_title">Temps d\'utilisation</string>
+    <string name="usage_empty">Aucune utilisation ce jour-là.</string>
+    <string name="usage_hint">Touchez un jour, une heure ou une application pour ne voir que cela.</string>
+    <string name="usage_average">Moyenne par jour : %1$s</string>
+    <string name="usage_previous_week">7 jours précédents</string>
+    <string name="usage_next_week">7 jours suivants</string>
+    <string name="usage_no_data">aucune donnée</string>
+    <string name="usage_other">Autres</string>
+    <string name="usage_other_apps">Autres applications</string>
     <string name="choose_one_app">Choisissez d\'abord au moins une appli</string>
     <string name="available_in_normal_mode">Disponible en mode normal</string>
     <string name="this_app_list">Lanceur complet</string>
@@ -260,6 +267,9 @@
     <string name="focus_blocked_title">%1$s n\'est pas dans cette liste de concentration</string>
     <string name="focus_blocked_body">Le mode concentration est actif. Seules les applis de la liste « %1$s » peuvent être ouvertes.</string>
     <string name="focus_delete_q">Supprimer la liste « %1$s » ?</string>
+    <string name="focus_dnd">Ne pas déranger</string>
+    <string name="focus_dnd_access">La liste « %1$s » active Ne pas déranger pendant le mode concentration. Pour l’autoriser, activez %2$s sur l’écran suivant. Les exceptions choisies dans Android, comme les appels et les alarmes, restent valables.</string>
+    <string name="focus_dnd_without">Démarrer sans</string>
     <string name="focus_help">Comment marche le mode concentration</string>
     <string name="focus_help_list">Touchez une liste : seules ses applis s\'ouvriront.</string>
     <string name="focus_help_time">Choisissez une durée, ou laissez-le actif jusqu\'à ce que vous le désactiviez.</string>

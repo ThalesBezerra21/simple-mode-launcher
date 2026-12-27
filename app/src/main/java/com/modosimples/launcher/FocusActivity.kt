@@ -10,6 +10,7 @@ import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
 import android.os.Bundle
+import android.provider.Settings
 import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.View
@@ -28,7 +29,9 @@ class FocusActivity : ThemedActivity() {
     private lateinit var prefs: Prefs
     private lateinit var content: LinearLayout
 
-    /** Starts focus mode after the PIN. */
+    /** Runs after the PIN. */
+    private var pendingPin: (() -> Unit)? = null
+    /** Starts focus mode after coming back from the Do Not Disturb access screen. */
     private var pendingStart: (() -> Unit)? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -62,7 +65,9 @@ class FocusActivity : ThemedActivity() {
 
     override fun onResume() {
         super.onResume()
+        Kiosk.clearExternal(this, prefs)
         refresh()
+        pendingStart?.let { pendingStart = null; it() }
     }
 
     /** What the screen shows; the screen is only rebuilt when this changes (e.g. back from a dialog). */
@@ -136,7 +141,7 @@ class FocusActivity : ThemedActivity() {
         addView(Ui.text(context, getString(R.string.focus_active, focus.list.name), 20f, bold = true))
         addView(Ui.text(context, Focus.untilText(context, focus), 16f, Ui.MUTED).apply { setPadding(0, dp(2), 0, dp(4)) })
         addView(Ui.button(context, getString(R.string.focus_end), Ui.ACCENT) {
-            Focus.stop(prefs)
+            Focus.stop(this@FocusActivity, prefs)
             goHome()
         }.apply { gravity = Gravity.CENTER })
     }
@@ -255,14 +260,39 @@ class FocusActivity : ThemedActivity() {
 
     /** The PIN comes last, right before starting: simple mode may come back with the dialogs open. */
     private fun start(list: FocusList, until: Long?) {
+        // With full lock on, the system screen can't open: starts without it.
+        if (list.dnd && !Dnd.hasAccess(this) && !Kiosk.isActive(this)) return askDndAccess(list, until)
         val action = {
-            Focus.start(prefs, list, until)
+            Focus.start(this, prefs, list, until)
             goHome()
         }
-        if (!Focus.needsPin(prefs, list.apps)) return action()
-        pendingStart = action
+        if (Focus.needsPin(prefs, list.apps)) withPin(action) else action()
+    }
+
+    private fun withPin(action: () -> Unit) {
+        pendingPin = action
         @Suppress("DEPRECATION")
         startActivityForResult(PinActivity.verify(this), REQ_PIN)
+    }
+
+    /** The list turns on Do Not Disturb, but Android needs the user's permission for that. */
+    private fun askDndAccess(list: FocusList, until: Long?) {
+        val open = {
+            pendingStart = { start(list, until) } // still without access: asks again
+            Kiosk.openOutside(this, prefs, Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+        }
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.focus_dnd))
+            .setMessage(getString(R.string.focus_dnd_access, list.name, getString(R.string.app_name)))
+            // From simple mode, the system settings need the PIN.
+            .setPositiveButton(getString(R.string.allow_usage_access)) { _, _ -> if (prefs.unlocked) open() else withPin(open) }
+            .setNegativeButton(getString(R.string.focus_dnd_without)) { _, _ ->
+                // Turned off in the list too: doesn't ask every time.
+                val without = list.copy(dnd = false)
+                Focus.save(this, prefs, without)
+                start(without, until)
+            }
+            .show()
     }
 
     @Deprecated("Deprecated in Java")
@@ -270,9 +300,10 @@ class FocusActivity : ThemedActivity() {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode != REQ_PIN) return
-        val action = pendingStart
-        pendingStart = null
-        if (resultCode == RESULT_OK) action?.invoke()
+        val action = pendingPin
+        pendingPin = null
+        // After onResume, which comes right after this: it undoes what [Kiosk.openOutside] allows.
+        if (resultCode == RESULT_OK && action != null) content.post(action)
     }
 
     /** The home screen applies the mode (restrictions, notification, protection). */

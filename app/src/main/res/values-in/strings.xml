@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">Mode Sederhana</string>
     <string name="guard_label">Mode Sederhana: perlindungan</string>
-    <string name="guard_description">Selama mode sederhana aktif, layar aplikasi terbaru dan aplikasi apa pun yang tidak ada di layar sederhana akan langsung ditutup. Isi layar tidak dibaca.</string>
 
     <!-- Home -->
     <string name="exit_hold_desc">Keluar dari mode sederhana. Sentuh lama.</string>
@@ -154,8 +153,6 @@
     <string name="recents_protection">Perlindungan aplikasi terbaru</string>
     <string name="recents_protection_on">Di mode sederhana, layar aplikasi terbaru dan aplikasi apa pun di luar layar sederhana ditutup dalam waktu kurang dari setengah detik. Menggunakan akses penggunaan, jadi aplikasi bank tetap berfungsi.</string>
     <string name="recents_protection_off">Tanpa kunci penuh, layar aplikasi terbaru (digambar oleh peluncur sistem, dengan wallpapernya) memungkinkan aplikasi lain dibuka. Perlindungan ini menutup layar tersebut, dan aplikasi apa pun di luar layar sederhana, di mode sederhana.\n\nDi layar berikutnya, izinkan akses penggunaan untuk Mode Sederhana.</string>
-    <string name="recents_protection_accessibility">Perlindungan ini menggunakan Aksesibilitas (\"%1$s\"), dan aplikasi bank mungkin menolak dibuka selama aktif.\n\nIzinkan akses penggunaan, lalu nonaktifkan \"%1$s\" di Setelan → Aksesibilitas. Perlindungan tetap berfungsi tanpa memblokir aplikasi bank.</string>
-    <string name="open_accessibility">Buka Aksesibilitas</string>
     <string name="lock_legend">🔒 meminta PIN</string>
     <string name="status_since">%1$s sejak %2$s</string>
     <string name="today">HARI INI</string>
@@ -171,6 +168,16 @@
     <string name="stats_desc_no_access">Waktu penggunaan tidak tersedia: akses ke data penggunaan belum diizinkan.</string>
     <string name="stats_desc_times">Waktu penggunaan di mode sederhana: %1$s. Waktu penggunaan di mode normal: %2$s.</string>
     <string name="usage_header">WAKTU PENGGUNAAN</string>
+    <string name="usage_by_app">Lihat per hari dan aplikasi</string>
+    <string name="usage_title">Waktu penggunaan</string>
+    <string name="usage_empty">Tidak ada penggunaan pada hari tersebut.</string>
+    <string name="usage_hint">Ketuk hari, jam, atau aplikasi untuk melihat itu saja.</string>
+    <string name="usage_average">Rata-rata per hari: %1$s</string>
+    <string name="usage_previous_week">7 hari sebelumnya</string>
+    <string name="usage_next_week">7 hari berikutnya</string>
+    <string name="usage_no_data">tidak ada data</string>
+    <string name="usage_other">Lainnya</string>
+    <string name="usage_other_apps">Aplikasi lainnya</string>
     <string name="choose_one_app">Pilih minimal satu aplikasi terlebih dahulu</string>
     <string name="available_in_normal_mode">Tersedia di mode normal</string>
     <string name="this_app_list">Peluncur lengkap</string>
@@ -254,6 +261,9 @@
     <string name="focus_blocked_title">%1$s tidak ada di daftar fokus ini</string>
     <string name="focus_blocked_body">Mode fokus aktif. Hanya aplikasi di daftar “%1$s” yang bisa dibuka.</string>
     <string name="focus_delete_q">Hapus daftar “%1$s”?</string>
+    <string name="focus_dnd">Jangan Ganggu</string>
+    <string name="focus_dnd_access">Daftar “%1$s” mengaktifkan Jangan Ganggu selama mode fokus aktif. Untuk mengizinkan, aktifkan %2$s di layar berikutnya. Pengecualian yang Anda pilih di Android, seperti panggilan dan alarm, tetap berlaku.</string>
+    <string name="focus_dnd_without">Mulai tanpa ini</string>
     <string name="focus_help">Cara kerja mode fokus</string>
     <string name="focus_help_list">Ketuk sebuah daftar: hanya aplikasinya yang bisa dibuka.</string>
     <string name="focus_help_time">Pilih berapa lama, atau biarkan aktif sampai Anda mematikannya.</string>

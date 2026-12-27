@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">Simple Mode</string>
     <string name="guard_label">Simple Mode: protection</string>
-    <string name="guard_description">While simple mode is on, instantly closes the recent apps screen and any app that is not on the simple screen. It does not read the screen content.</string>
 
     <!-- Home -->
     <string name="exit_hold_desc">Exit simple mode. Touch and hold.</string>
@@ -155,8 +154,6 @@
     <string name="recents_protection">Recents protection</string>
     <string name="recents_protection_on">In simple mode, the recent apps screen and any app outside the simple screen close within half a second. It uses usage access, so banking apps keep working.</string>
     <string name="recents_protection_off">Without full lock, the recent apps screen (drawn by the system launcher, with its wallpaper) lets other apps be opened. This protection closes that screen, and any app outside the simple screen, in simple mode.\n\nOn the next screen, allow usage access for Simple Mode.</string>
-    <string name="recents_protection_accessibility">This protection is using Accessibility (\"%1$s\"), and banking apps may refuse to open while it is on.\n\nAllow usage access for Simple Mode, then turn off \"%1$s\" in Settings → Accessibility. The protection keeps working, without blocking banking apps.</string>
-    <string name="open_accessibility">Open Accessibility</string>
     <string name="lock_legend">🔒 asks for the PIN</string>
     <string name="status_since">%1$s since %2$s</string>
     <string name="today">TODAY</string>
@@ -174,6 +171,16 @@
     <string name="stats_desc_no_access">Usage time unavailable: access to usage data has not been allowed.</string>
     <string name="stats_desc_times">Usage time in simple mode: %1$s. Usage time in normal mode: %2$s.</string>
     <string name="usage_header">USAGE TIME</string>
+    <string name="usage_by_app">See by day and app</string>
+    <string name="usage_title">Usage time</string>
+    <string name="usage_empty">No usage on this day.</string>
+    <string name="usage_hint">Tap a day, an hour or an app to see only that.</string>
+    <string name="usage_average">Average per day: %1$s</string>
+    <string name="usage_previous_week">Previous 7 days</string>
+    <string name="usage_next_week">Next 7 days</string>
+    <string name="usage_no_data">no data</string>
+    <string name="usage_other">Other</string>
+    <string name="usage_other_apps">Other apps</string>
     <string name="choose_one_app">Choose at least one app first</string>
     <string name="available_in_normal_mode">Available in normal mode</string>
     <string name="this_app_list">Full launcher</string>
@@ -257,6 +264,9 @@
     <string name="focus_blocked_title">%1$s is not in this focus list</string>
     <string name="focus_blocked_body">Focus mode is on. Only the apps in the “%1$s” list can be opened.</string>
     <string name="focus_delete_q">Delete the “%1$s” list?</string>
+    <string name="focus_dnd">Do Not Disturb</string>
+    <string name="focus_dnd_access">The “%1$s” list turns on Do Not Disturb while focus mode is on. To allow it, turn on %2$s on the next screen. The exceptions you chose in Android, such as calls and alarms, still apply.</string>
+    <string name="focus_dnd_without">Start without it</string>
     <string name="focus_help">How focus mode works</string>
     <string name="focus_help_list">Tap a list: only its apps will open.</string>
     <string name="focus_help_time">Choose for how long, or leave it on until you turn it off.</string>
