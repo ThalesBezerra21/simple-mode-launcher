@@ -98,6 +98,7 @@ object Focus {
      * Two lists to start with, from the apps this phone has: "Work and study" and "Essentials".
      * Many system calls (the full app list and one query per kind of app): call it off the main thread.
      */
+    @BackgroundThread
     fun sampleLists(ctx: Context): List<FocusList> {
         val samples = mutableListOf<FocusList>()
         val personal = Apps.launchable(ctx).filterNot { it.isWork }
