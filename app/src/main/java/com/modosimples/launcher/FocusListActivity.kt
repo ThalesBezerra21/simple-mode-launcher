@@ -110,6 +110,8 @@ class FocusListActivity : ThemedActivity() {
             addView(Ui.button(context, getString(R.string.save), Ui.ACCENT) { save() }.apply { gravity = Gravity.CENTER })
         }
         setContentView(root)
+        // The app picker needs the full list: starts reading it once this screen is showing.
+        root.post { Apps.prewarm(this) }
     }
 
     override fun onResume() {

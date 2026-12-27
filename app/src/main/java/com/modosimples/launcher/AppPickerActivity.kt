@@ -140,6 +140,26 @@ class AppPickerActivity : ThemedActivity() {
             notifyDataSetChanged()
         }
 
+        /** The icon, or an empty space until it's read. */
+        private fun showIcon(view: ImageView, app: AppEntry) {
+            view.tag = app.key
+            val icon = icons[app.key] ?: Icons.getOrLater(this@AppPickerActivity, app) { late ->
+                icons[app.key] = late
+                if (view.tag == app.key) view.setImageDrawable(late) // the row may show another app by now
+            }?.also { icons[app.key] = it }
+            view.setImageDrawable(icon)
+        }
+
+        private var lastPosition = 0
+
+        /** Starts reading the icons of the next rows, in the direction of the scroll. */
+        private fun prefetchFrom(position: Int) {
+            val next = if (position >= lastPosition) position + 1..position + ROWS_AHEAD else position - ROWS_AHEAD until position
+            lastPosition = position
+            val missing = next.mapNotNull { apps.getOrNull(it) }.filter { it.key !in icons }
+            if (missing.isNotEmpty()) Icons.prefetch(this@AppPickerActivity, missing)
+        }
+
         override fun getCount() = apps.size
         override fun getItem(position: Int) = apps[position]
         override fun getItemId(position: Int) = position.toLong()
@@ -159,7 +179,8 @@ class AppPickerActivity : ThemedActivity() {
                 })
             }
             val app = apps[position]
-            (row.getChildAt(0) as ImageView).setImageDrawable(icons.getOrPut(app.key) { Icons.get(ctx, listOf(app)).first() })
+            showIcon(row.getChildAt(0) as ImageView, app)
+            prefetchFrom(position)
             (row.getChildAt(1) as TextView).text = if (app.isWork) "${app.label}  ·  ${getString(R.string.work)}" else app.label
             (row.getChildAt(2) as CheckBox).isChecked = app.key in selected
             return row
@@ -169,5 +190,7 @@ class AppPickerActivity : ThemedActivity() {
     companion object {
         /** Keys of the apps to start from, and of the chosen ones in the result. */
         const val EXTRA_APPS = "apps"
+        /** About one screen of rows. */
+        private const val ROWS_AHEAD = 10
     }
 }

@@ -5,6 +5,7 @@ import android.app.Dialog
 import android.app.TimePickerDialog
 import android.content.Context
 import android.graphics.Color
+import android.graphics.Typeface
 import android.text.format.DateFormat
 import android.text.format.DateUtils
 import android.view.Gravity
@@ -12,6 +13,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.Switch
+import android.widget.TextView
 import android.widget.Toast
 import com.modosimples.launcher.Ui.dp
 import java.time.DayOfWeek
@@ -36,6 +38,19 @@ class FocusScheduleDialog(
     private var weekly: Boolean
     private val box = Ui.popupBox(ctx)
 
+    // Created once and updated in place: only what changes is redrawn, and the switch keeps its animation.
+    private val startText = valueText()
+    private val endText = valueText()
+    private val dateText = valueText()
+    private val nextDay = Ui.text(ctx, ctx.getString(R.string.focus_schedule_next_day), 14f, Ui.MUTED)
+    private val dateRow = value(R.string.focus_schedule_day, dateText) { pickDate() }
+    private val dayButtons = FocusSchedule.week().associateWith { dayButton(it) }
+    private val dayRow = LinearLayout(ctx).apply {
+        for (b in dayButtons.values) addView(b, LinearLayout.LayoutParams(0, ctx.dp(48), 1f).apply {
+            marginStart = ctx.dp(2); marginEnd = ctx.dp(2)
+        })
+    }
+
     init {
         // Suggestion: one hour, from the next full hour.
         val hour = LocalTime.now().hour + 1
@@ -55,18 +70,15 @@ class FocusScheduleDialog(
 
     private fun build() {
         val ctx = context
-        box.removeAllViews()
         box.addView(Ui.text(ctx, ctx.getString(R.string.focus_schedule), 23f, bold = true).apply { setPadding(ctx.dp(4), 0, 0, ctx.dp(12)) })
 
         box.addView(LinearLayout(ctx).apply {
-            addView(value(R.string.focus_schedule_start, FocusSchedule.clock(ctx, start)) { pickTime(start) { start = it } },
+            addView(value(R.string.focus_schedule_start, startText) { pickTime(start) { start = it } },
                 LinearLayout.LayoutParams(0, WRAP, 1f).apply { marginEnd = ctx.dp(8) })
-            addView(value(R.string.focus_schedule_end, FocusSchedule.clock(ctx, end)) { pickTime(end) { end = it } },
+            addView(value(R.string.focus_schedule_end, endText) { pickTime(end) { end = it } },
                 LinearLayout.LayoutParams(0, WRAP, 1f))
         })
-        if (end < start) box.addView(Ui.text(ctx, ctx.getString(R.string.focus_schedule_next_day), 14f, Ui.MUTED).apply {
-            setPadding(ctx.dp(4), ctx.dp(6), 0, 0)
-        })
+        box.addView(nextDay.apply { setPadding(ctx.dp(4), ctx.dp(6), 0, 0) })
 
         box.addView(Switch(ctx).apply {
             text = ctx.getString(R.string.focus_schedule_weekly)
@@ -77,13 +89,15 @@ class FocusScheduleDialog(
             isChecked = weekly
             setOnCheckedChangeListener { _, on ->
                 weekly = on
-                if (on && days.size <= 1) days = setOf(date.dayOfWeek.value)
-                build()
+                if (on && days.size <= 1) {
+                    days = setOf(date.dayOfWeek.value)
+                    dayButtons.keys.forEach { showDay(it) }
+                }
+                showRepeat()
             }
         }, LinearLayout.LayoutParams(MATCH, WRAP))
-        box.addView(if (weekly) dayButtons() else value(R.string.focus_schedule_day,
-            DateUtils.formatDateTime(ctx, Stats.startOf(date) + 12 * 3600_000L,
-                DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH)) { pickDate() })
+        box.addView(dateRow, LinearLayout.LayoutParams(MATCH, WRAP))
+        box.addView(dayRow, LinearLayout.LayoutParams(MATCH, WRAP))
 
         box.addView(Ui.button(ctx, ctx.getString(R.string.done), Ui.ACCENT) { save() }.apply {
             gravity = Gravity.CENTER
@@ -93,6 +107,29 @@ class FocusScheduleDialog(
             addView(quiet(R.string.cancel, Ui.TEXT) { dismiss() }, LinearLayout.LayoutParams(0, WRAP, 1f))
             if (onDelete != null) addView(quiet(R.string.delete, Ui.DANGER) { dismiss(); onDelete.invoke() }, LinearLayout.LayoutParams(0, WRAP, 1f))
         })
+        showTimes()
+        showDate()
+        dayButtons.keys.forEach { showDay(it) }
+        showRepeat()
+    }
+
+    private fun visible(on: Boolean) = if (on) View.VISIBLE else View.GONE
+
+    private fun showTimes() {
+        startText.text = FocusSchedule.clock(context, start)
+        endText.text = FocusSchedule.clock(context, end)
+        nextDay.visibility = visible(end < start)
+    }
+
+    private fun showDate() {
+        dateText.text = DateUtils.formatDateTime(context, Stats.startOf(date) + 12 * 3600_000L,
+            DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH)
+    }
+
+    /** One date, or the days of the week. */
+    private fun showRepeat() {
+        dateRow.visibility = visible(!weekly)
+        dayRow.visibility = visible(weekly)
     }
 
     private fun quiet(label: Int, color: Int, onClick: () -> Unit) =
@@ -101,44 +138,45 @@ class FocusScheduleDialog(
             setTextColor(color)
         }
 
+    private fun valueText() = Ui.text(context, "", 20f, bold = true)
+
     /** A label and its value, which opens a picker. */
-    private fun value(label: Int, text: String, onClick: () -> Unit): View = LinearLayout(context).apply {
+    private fun value(label: Int, text: TextView, onClick: () -> Unit): View = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         background = Ui.rounded(context, Palette.blend(Theme.current.surface, Theme.current.text, 0.08f), 16)
         setPadding(context.dp(16), context.dp(10), context.dp(16), context.dp(12))
         addView(Ui.text(context, context.getString(label), 13f, Ui.MUTED))
-        addView(Ui.text(context, text, 20f, bold = true))
+        addView(text)
         setOnClickListener { onClick() }
     }
 
-    private fun dayButtons(): View = LinearLayout(context).apply {
-        for (day in FocusSchedule.week()) {
-            val on = day.value in days
-            addView(Ui.text(context, FocusSchedule.shortName(day).trimEnd('.'), 13f,
-                if (on) Ui.onColor(Ui.ACCENT) else Ui.TEXT, bold = on).apply {
-                gravity = Gravity.CENTER
-                maxLines = 1
-                background = Ui.rounded(context, if (on) Ui.ACCENT else Palette.blend(Theme.current.surface, Theme.current.text, 0.08f), 14)
-                contentDescription = day.getDisplayName(TextStyle.FULL, Locale.getDefault()) +
-                    if (on) ", " + context.getString(R.string.selected) else ""
-                setOnClickListener { toggle(day) }
-            }, LinearLayout.LayoutParams(0, context.dp(48), 1f).apply { marginStart = context.dp(2); marginEnd = context.dp(2) })
+    private fun dayButton(day: DayOfWeek): TextView = Ui.text(context, FocusSchedule.shortName(day).trimEnd('.'), 13f).apply {
+        gravity = Gravity.CENTER
+        maxLines = 1
+        setOnClickListener {
+            days = if (day.value in days) days - day.value else days + day.value
+            showDay(day)
         }
     }
 
-    private fun toggle(day: DayOfWeek) {
-        days = if (day.value in days) days - day.value else days + day.value
-        build()
+    /** Chosen or not. */
+    private fun showDay(day: DayOfWeek) = dayButtons.getValue(day).run {
+        val on = day.value in days
+        setTextColor(if (on) Ui.onColor(Ui.ACCENT) else Ui.TEXT)
+        typeface = if (on) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        background = Ui.rounded(context, if (on) Ui.ACCENT else Palette.blend(Theme.current.surface, Theme.current.text, 0.08f), 14)
+        contentDescription = day.getDisplayName(TextStyle.FULL, Locale.getDefault()) +
+            if (on) ", " + context.getString(R.string.selected) else ""
     }
 
     private fun pickTime(current: Int, set: (Int) -> Unit) = TimePickerDialog(context, { _, hour, minute ->
         set(hour * 60 + minute)
-        build()
+        showTimes()
     }, current / 60, current % 60, DateFormat.is24HourFormat(context)).show()
 
     private fun pickDate() = DatePickerDialog(context, { _, year, month, day ->
         date = LocalDate.of(year, month + 1, day)
-        build()
+        showDate()
     }, date.year, date.monthValue - 1, date.dayOfMonth).apply {
         datePicker.minDate = Stats.startOf(LocalDate.now())
     }.show()
