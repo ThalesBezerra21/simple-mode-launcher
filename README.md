@@ -103,14 +103,18 @@ The "Simple Mode" icon in the app drawer opens the settings.
 
 ## Focus mode
 
-Focus mode allows only the apps of one list, for some time or until you turn it off. Open
-**Settings → Focus lists** to create, edit and delete lists (each one with its own name and apps),
-and tap a list to start it: 15 minutes to 4 hours, until a time you pick, or until you turn it off.
+Focus mode allows only the apps of one list, for some time or until you turn it off. Tap the
+target button on the home screen (or **Settings → Focus lists**) to create, edit and delete lists,
+each one with its own name and apps, and tap a list to start it: 15 minutes to 4 hours, until a time you pick, or until you turn it off.
 
 While it's on, the home screen shows only the apps of that list, and a permanent notification shows
 the time left and an **End focus mode** button. The ✕ on the home screen ends it too, in case
 notifications are turned off for the app.
 
+- The first time the screen opens, a popup explains it with an animation; the ⓘ button opens it again.
+- Two lists come ready, made from the apps the phone has: **Work and study** (email, calendar,
+  browser, calculator, productivity apps) and **Essentials** (phone, messages, contacts, camera, maps,
+  clock). They can be edited or deleted.
 - It works from normal mode and from simple mode, and goes back to the same mode when it ends. If
   "Re-enable simple mode on screen off" is on and the screen turns off meanwhile, it ends in simple mode.
 - From simple mode, starting it and editing the lists ask for the PIN. Ending it doesn't, since
@@ -190,6 +194,7 @@ list of languages shown in Android's app language setting is generated from thes
 | `OrderActivity.kt` | App order |
 | `Focus.kt` | Focus mode: lists and the current session |
 | `FocusActivity.kt` | Focus lists and starting focus mode |
+| `FocusDemoView.kt` | Animation in the popup that explains focus mode |
 | `SimpleScreenView.kt` | The simple screen (used on the home screen and in the preview) |
 | `Pager.kt` | Horizontal home screen pages (swipe sideways) |
 | `Look.kt` | Backgrounds, per-app color and tile drawing |

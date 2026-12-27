@@ -53,6 +53,16 @@ class Prefs(ctx: Context) {
     /** End of the current session (0 = until it's turned off). */
     val focusUntil: Long get() = sp.getLong(KEY_FOCUS_UNTIL, 0)
 
+    /** The popup that explains focus mode was already shown. */
+    var focusHelpSeen: Boolean
+        get() = sp.getBoolean(KEY_FOCUS_HELP, false)
+        set(v) = sp.edit().putBoolean(KEY_FOCUS_HELP, v).apply()
+
+    /** The ready-made lists were already created (once: deleted ones don't come back). */
+    var focusSamplesAdded: Boolean
+        get() = sp.getBoolean(KEY_FOCUS_SAMPLES, false)
+        set(v) = sp.edit().putBoolean(KEY_FOCUS_SAMPLES, v).apply()
+
     fun setFocus(listId: String?, until: Long) =
         sp.edit().putString(KEY_FOCUS_LIST, listId).putLong(KEY_FOCUS_UNTIL, until).apply()
 
@@ -188,6 +198,8 @@ class Prefs(ctx: Context) {
         private const val KEY_NORMAL_LAUNCHER = "normal_launcher"
         private const val KEY_FOCUS_LISTS = "focus_lists"
         private const val KEY_FOCUS_LIST = "focus_list"
+        private const val KEY_FOCUS_HELP = "focus_help_seen"
+        private const val KEY_FOCUS_SAMPLES = "focus_samples_added"
         private const val KEY_FOCUS_UNTIL = "focus_until"
         private const val KEY_WALLPAPER = "wallpaper"
         private const val KEY_THEME = "theme_mode"

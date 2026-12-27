@@ -40,6 +40,7 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
     private var iconGeneration = IconPacks.generation
     val actionButton = ImageView(ctx)
     val settingsButton = ImageView(ctx)
+    val focusButton = ImageView(ctx)
     val emptyText = TextView(ctx)
     /** Focus mode line below the date (hidden outside focus mode). */
     val focusText = TextView(ctx)
@@ -107,7 +108,7 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
         })
         header.addView(clockCol, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
-        for (b in listOf(settingsButton, actionButton)) {
+        for (b in listOf(settingsButton, actionButton, focusButton)) {
             b.background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(Color.argb(55, 255, 255, 255))
@@ -118,10 +119,20 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
         settingsButton.setImageResource(R.drawable.ic_settings)
         settingsButton.contentDescription = context.getString(R.string.settings)
         settingsButton.alpha = 0.75f
-        header.addView(settingsButton, LinearLayout.LayoutParams(dp(50), dp(50)).apply {
-            topMargin = dp(10); marginEnd = dp(12)
-        })
-        header.addView(actionButton, LinearLayout.LayoutParams(dp(50), dp(50)).apply { topMargin = dp(10) })
+        focusButton.setImageResource(R.drawable.ic_focus)
+        focusButton.contentDescription = context.getString(R.string.focus_mode)
+        focusButton.alpha = 0.75f
+        // Focus sits below the lock: three buttons in a row would cut the clock on narrow screens.
+        val topButtons = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+        topButtons.addView(settingsButton, LinearLayout.LayoutParams(dp(50), dp(50)).apply { marginEnd = dp(12) })
+        topButtons.addView(actionButton, LinearLayout.LayoutParams(dp(50), dp(50)))
+        val buttons = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.END }
+        buttons.addView(topButtons, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        buttons.addView(focusButton, LinearLayout.LayoutParams(dp(50), dp(50)).apply { topMargin = dp(10) })
+        header.addView(buttons, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(10) })
         content.addView(header)
 
         emptyText.apply {

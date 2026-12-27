@@ -249,6 +249,13 @@
     <string name="focus_blocked_title">%1$s não está nesta lista de foco</string>
     <string name="focus_blocked_body">O modo foco está ativo. Só os apps da lista “%1$s” podem ser abertos.</string>
     <string name="focus_delete_q">Apagar a lista “%1$s”?</string>
+    <string name="focus_help">Como funciona o modo foco</string>
+    <string name="focus_help_list">Toque em uma lista: só os apps dela vão abrir.</string>
+    <string name="focus_help_time">Escolha por quanto tempo, ou deixe ativo até você desativar.</string>
+    <string name="focus_help_end">Para parar antes, use a notificação ou o ✕ na tela inicial.</string>
+    <string name="focus_help_anim">Animação: um dedo toca no botão de foco, alguns apps ficam bloqueados enquanto o tempo passa e depois todos voltam.</string>
+    <string name="focus_sample_work">Trabalho e estudo</string>
+    <string name="focus_sample_essentials">Essenciais</string>
     <plurals name="focus_apps">
         <item quantity="one">%d app</item>
         <item quantity="many">%d de apps</item>

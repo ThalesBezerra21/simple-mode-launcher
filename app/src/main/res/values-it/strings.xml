@@ -257,6 +257,13 @@
     <string name="focus_blocked_title">%1$s non è in questa lista di concentrazione</string>
     <string name="focus_blocked_body">La modalità concentrazione è attiva. Si possono aprire solo le app della lista “%1$s”.</string>
     <string name="focus_delete_q">Eliminare la lista “%1$s”?</string>
+    <string name="focus_help">Come funziona la modalità concentrazione</string>
+    <string name="focus_help_list">Tocca una lista: si apriranno solo le sue app.</string>
+    <string name="focus_help_time">Scegli per quanto tempo, o lasciala attiva finché non la disattivi.</string>
+    <string name="focus_help_end">Per interrompere prima, usa la notifica o la ✕ nella schermata Home.</string>
+    <string name="focus_help_anim">Animazione: un dito tocca il pulsante di concentrazione, alcune app sono bloccate mentre il tempo scorre e poi tornano tutte.</string>
+    <string name="focus_sample_work">Lavoro e studio</string>
+    <string name="focus_sample_essentials">Essenziali</string>
     <plurals name="focus_apps">
         <item quantity="one">%d app</item>
         <item quantity="many">%d di app</item>

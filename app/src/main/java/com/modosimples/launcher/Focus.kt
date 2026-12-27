@@ -1,6 +1,11 @@
 package com.modosimples.launcher
 
 import android.content.Context
+import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.net.Uri
+import android.provider.AlarmClock
+import android.provider.MediaStore
 import android.text.format.DateFormat
 import android.widget.Toast
 import org.json.JSONArray
@@ -69,6 +74,54 @@ object Focus {
         if (prefs.focusListId == id) stop(prefs)
         write(prefs, lists(prefs).filter { it.id != id })
     }
+
+    // ---------- Ready-made lists ----------
+
+    /**
+     * Creates two lists to start with, from the apps this phone has: "Work and study" and
+     * "Essentials". Only once; they are regular lists, which can be edited and deleted.
+     */
+    fun addSamples(ctx: Context, prefs: Prefs) {
+        if (prefs.focusSamplesAdded) return
+        prefs.focusSamplesAdded = true
+        val personal = Apps.launchable(ctx).filterNot { it.isWork }
+        val installed = personal.map { it.key }.toSet()
+
+        fun category(c: String) = Intent(Intent.ACTION_MAIN).addCategory(c)
+        /** App that opens [intent]: the default one or, without a default, the first installed. */
+        fun appFor(intent: Intent): String? {
+            val pm = ctx.packageManager
+            return (listOfNotNull(pm.resolveActivity(intent, 0)) + pm.queryIntentActivities(intent, 0))
+                .map { it.activityInfo.packageName }.firstOrNull { it in installed }
+        }
+        fun add(name: Int, apps: List<String?>) {
+            val found = apps.filterNotNull().filter { it in installed }.distinct().take(MAX_SAMPLE_APPS)
+            if (found.isNotEmpty()) save(prefs, FocusList(newId(), ctx.getString(name), found))
+        }
+
+        val productivity = personal
+            .filter { it.info.applicationInfo.category == ApplicationInfo.CATEGORY_PRODUCTIVITY }.map { it.key }
+        add(R.string.focus_sample_work, listOf(
+            appFor(category(Intent.CATEGORY_APP_EMAIL)),
+            appFor(category(Intent.CATEGORY_APP_CALENDAR)),
+            appFor(category(Intent.CATEGORY_APP_BROWSER)),
+            appFor(category(Intent.CATEGORY_APP_CALCULATOR)),
+        ) + productivity)
+        add(R.string.focus_sample_essentials, listOf(
+            appFor(Intent(Intent.ACTION_DIAL, Uri.parse("tel:"))),
+            appFor(category(Intent.CATEGORY_APP_MESSAGING)),
+            WHATSAPP, // the main messaging app in many countries, and no intent category finds it
+            appFor(category(Intent.CATEGORY_APP_CONTACTS)),
+            appFor(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)),
+            appFor(category(Intent.CATEGORY_APP_MAPS)),
+            appFor(Intent(AlarmClock.ACTION_SHOW_ALARMS)),
+        ))
+    }
+
+    private const val WHATSAPP = "com.whatsapp"
+    private const val MAX_SAMPLE_APPS = 8
+
+    // ---------- Session ----------
 
     /** The session running now, or null (none, or its time is up). */
     fun session(prefs: Prefs): FocusSession? {

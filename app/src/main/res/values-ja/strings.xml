@@ -251,6 +251,13 @@
     <string name="focus_blocked_title">「%1$s」はこの集中リストにありません</string>
     <string name="focus_blocked_body">集中モードがオンです。リスト「%1$s」のアプリだけを開けます。</string>
     <string name="focus_delete_q">リスト「%1$s」を削除しますか？</string>
+    <string name="focus_help">集中モードの使い方</string>
+    <string name="focus_help_list">リストをタップすると、そのリストのアプリだけを開けます。</string>
+    <string name="focus_help_time">続ける時間を選ぶか、オフにするまで続けます。</string>
+    <string name="focus_help_end">途中で終えるには、通知またはホーム画面の ✕ を使います。</string>
+    <string name="focus_help_anim">アニメーション：指が集中ボタンをタップすると、時間が過ぎるまで一部のアプリがロックされ、その後すべて元に戻ります。</string>
+    <string name="focus_sample_work">仕事と勉強</string>
+    <string name="focus_sample_essentials">必要最小限</string>
     <plurals name="focus_apps">
         <item quantity="other">%d個のアプリ</item>
     </plurals>

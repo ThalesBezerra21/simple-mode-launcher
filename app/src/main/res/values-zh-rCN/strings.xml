@@ -251,6 +251,13 @@
     <string name="focus_blocked_title">“%1$s”不在此专注列表中</string>
     <string name="focus_blocked_body">专注模式已开启。只能打开“%1$s”列表中的应用。</string>
     <string name="focus_delete_q">删除“%1$s”列表？</string>
+    <string name="focus_help">专注模式如何使用</string>
+    <string name="focus_help_list">点按一个列表：只能打开其中的应用。</string>
+    <string name="focus_help_time">选择持续多久，或一直开启直到你关闭。</string>
+    <string name="focus_help_end">想提前结束，请使用通知或主屏幕上的 ✕。</string>
+    <string name="focus_help_anim">动画：手指点按专注按钮，计时期间部分应用被锁定，之后全部恢复。</string>
+    <string name="focus_sample_work">工作和学习</string>
+    <string name="focus_sample_essentials">必备应用</string>
     <plurals name="focus_apps">
         <item quantity="other">%d 个应用</item>
     </plurals>

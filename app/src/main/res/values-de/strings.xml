@@ -254,6 +254,13 @@
     <string name="focus_blocked_title">%1$s ist nicht in dieser Fokusliste</string>
     <string name="focus_blocked_body">Der Fokusmodus ist aktiv. Nur die Apps der Liste „%1$s“ lassen sich öffnen.</string>
     <string name="focus_delete_q">Liste „%1$s“ löschen?</string>
+    <string name="focus_help">So funktioniert der Fokusmodus</string>
+    <string name="focus_help_list">Tippe auf eine Liste: Nur ihre Apps lassen sich öffnen.</string>
+    <string name="focus_help_time">Wähle, wie lange, oder lass ihn an, bis du ihn ausschaltest.</string>
+    <string name="focus_help_end">Zum früheren Beenden nutze die Benachrichtigung oder das ✕ auf dem Startbildschirm.</string>
+    <string name="focus_help_anim">Animation: Ein Finger tippt auf die Fokustaste, einige Apps sind gesperrt, während die Zeit abläuft, danach sind alle wieder da.</string>
+    <string name="focus_sample_work">Arbeit und Lernen</string>
+    <string name="focus_sample_essentials">Das Wichtigste</string>
     <plurals name="focus_apps">
         <item quantity="one">%d App</item>
         <item quantity="other">%d Apps</item>

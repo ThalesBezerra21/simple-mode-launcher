@@ -257,6 +257,13 @@
     <string name="focus_blocked_title">%1$s n\'est pas dans cette liste de concentration</string>
     <string name="focus_blocked_body">Le mode concentration est actif. Seules les applis de la liste « %1$s » peuvent être ouvertes.</string>
     <string name="focus_delete_q">Supprimer la liste « %1$s » ?</string>
+    <string name="focus_help">Comment marche le mode concentration</string>
+    <string name="focus_help_list">Touchez une liste : seules ses applis s\'ouvriront.</string>
+    <string name="focus_help_time">Choisissez une durée, ou laissez-le actif jusqu\'à ce que vous le désactiviez.</string>
+    <string name="focus_help_end">Pour arrêter avant, utilisez la notification ou la ✕ de l\'écran d\'accueil.</string>
+    <string name="focus_help_anim">Animation : un doigt touche le bouton de concentration, certaines applis sont bloquées pendant que le temps passe, puis elles reviennent toutes.</string>
+    <string name="focus_sample_work">Travail et études</string>
+    <string name="focus_sample_essentials">Essentiel</string>
     <plurals name="focus_apps">
         <item quantity="one">%d appli</item>
         <item quantity="many">%d d\'applis</item>

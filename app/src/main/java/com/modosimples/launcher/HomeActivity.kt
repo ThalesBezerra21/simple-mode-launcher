@@ -45,6 +45,10 @@ class HomeActivity : Activity() {
         screen = SimpleScreenView(this)
         setContentView(screen)
         setupSearch()
+        // A focus list may have apps outside simple mode: opening the lists from there asks for the PIN.
+        screen.focusButton.setOnClickListener {
+            withPin(!prefs.unlocked) { startActivity(Intent(this, FocusActivity::class.java)) }
+        }
         handleLockExtra(intent)
         handleBlockedExtra(intent)
     }
@@ -167,7 +171,7 @@ class HomeActivity : Activity() {
         menu?.dismiss()
         val dialog = Dialog(this)
         val ui = popupContext()
-        val box = popupBox()
+        val box = Ui.popupBox(this)
         box.addView(Ui.text(ui, getString(R.string.focus_end_q), 23f, bold = true).apply {
             setPadding(dp(4), 0, dp(4), dp(10))
         })
@@ -180,7 +184,7 @@ class HomeActivity : Activity() {
             .apply { gravity = Gravity.CENTER })
         dialog.setOnDismissListener { if (menu === dialog) menu = null }
         menu = dialog
-        showPopup(dialog, box)
+        Ui.showPopup(dialog, box)
     }
 
     // ---------- Usage access request (simple mode protection) ----------
@@ -220,7 +224,7 @@ class HomeActivity : Activity() {
         menu?.dismiss()
         val dialog = Dialog(this)
         val ui = popupContext()
-        val box = popupBox()
+        val box = Ui.popupBox(this)
         box.addView(Ui.text(ui, getString(R.string.usage_prompt_title), 23f, bold = true).apply {
             setPadding(dp(4), 0, dp(4), dp(14))
         })
@@ -246,7 +250,7 @@ class HomeActivity : Activity() {
         dialog.setOnCancelListener { later() } // back button = "Not now"
         dialog.setOnDismissListener { if (usagePrompt === dialog) usagePrompt = null }
         usagePrompt = dialog
-        showPopup(dialog, box)
+        Ui.showPopup(dialog, box)
     }
 
     // ---------- Blocked app notice ----------
@@ -281,7 +285,7 @@ class HomeActivity : Activity() {
 
         val dialog = Dialog(this)
         val ui = popupContext()
-        val box = popupBox()
+        val box = Ui.popupBox(this)
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -309,7 +313,7 @@ class HomeActivity : Activity() {
             .apply { gravity = Gravity.CENTER })
         dialog.setOnDismissListener { if (blockedPopup === dialog) blockedPopup = null }
         blockedPopup = dialog
-        showPopup(dialog, box)
+        Ui.showPopup(dialog, box)
     }
 
     // ---------- Popups in the simple screen style ----------
@@ -318,24 +322,6 @@ class HomeActivity : Activity() {
     private fun popupContext(): Context {
         Theme.refresh(this, prefs)
         return Fonts.get(prefs.appFont).style?.let { ContextThemeWrapper(this, it) } ?: this
-    }
-
-    /** Rounded card with the theme background (the same as the app menu). */
-    private fun popupBox() = LinearLayout(this).apply {
-        val p = Theme.current
-        orientation = LinearLayout.VERTICAL
-        background = Ui.rounded(this@HomeActivity, if (p.light) p.bg else Palette.blend(p.bg, p.surface, 0.75f), 28)
-        setPadding(dp(20), dp(22), dp(20), dp(16))
-    }
-
-    private fun showPopup(dialog: Dialog, box: View) {
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.setContentView(box)
-        dialog.window?.apply {
-            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            setLayout(resources.displayMetrics.widthPixels - dp(40), ViewGroup.LayoutParams.WRAP_CONTENT)
-        }
-        dialog.show()
     }
 
     private fun showNormalMode() = Perf.section("Home.showNormalMode") { showNormalModeNow() }

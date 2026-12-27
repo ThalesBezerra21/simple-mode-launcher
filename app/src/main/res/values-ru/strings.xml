@@ -260,6 +260,13 @@
     <string name="focus_blocked_title">«%1$s» нет в этом списке фокусировки</string>
     <string name="focus_blocked_body">Режим фокусировки включён. Можно открывать только приложения из списка «%1$s».</string>
     <string name="focus_delete_q">Удалить список «%1$s»?</string>
+    <string name="focus_help">Как работает режим фокусировки</string>
+    <string name="focus_help_list">Нажмите на список: будут открываться только приложения из него.</string>
+    <string name="focus_help_time">Выберите, на какое время, или оставьте режим включённым, пока не отключите его.</string>
+    <string name="focus_help_end">Чтобы завершить раньше, используйте уведомление или ✕ на главном экране.</string>
+    <string name="focus_help_anim">Анимация: палец нажимает кнопку фокусировки, часть приложений заблокирована, пока идёт время, а затем все снова доступны.</string>
+    <string name="focus_sample_work">Работа и учёба</string>
+    <string name="focus_sample_essentials">Самое нужное</string>
     <plurals name="focus_apps">
         <item quantity="one">%d приложение</item>
         <item quantity="few">%d приложения</item>

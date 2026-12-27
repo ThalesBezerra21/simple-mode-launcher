@@ -1,6 +1,7 @@
 package com.modosimples.launcher
 
 import android.app.AlertDialog
+import android.app.Dialog
 import android.app.TimePickerDialog
 import android.content.Intent
 import android.graphics.Color
@@ -37,7 +38,14 @@ class FocusActivity : ThemedActivity() {
             setBackgroundColor(Ui.BG)
             addView(content)
         })
-        askNotificationPermission()
+        Focus.addSamples(this, prefs)
+        // The first time, the explanation comes before the notification permission request.
+        if (prefs.focusHelpSeen) askNotificationPermission() else showHelp()
+    }
+
+    override fun onDestroy() {
+        help?.dismiss()
+        super.onDestroy()
     }
 
     override fun onResume() {
@@ -49,7 +57,20 @@ class FocusActivity : ThemedActivity() {
 
     private fun build() {
         content.removeAllViews()
-        content.addView(Ui.text(this, getString(R.string.focus_mode), 30f, bold = true))
+        content.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(Ui.text(context, getString(R.string.focus_mode), 30f, bold = true),
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(ImageView(context).apply {
+                setImageResource(R.drawable.ic_info)
+                setColorFilter(Ui.ACCENT)
+                contentDescription = getString(R.string.focus_help)
+                background = Ui.rounded(context, Color.TRANSPARENT, 24)
+                setPadding(dp(11), dp(11), dp(11), dp(11))
+                setOnClickListener { showHelp() }
+            }, LinearLayout.LayoutParams(dp(48), dp(48)))
+        })
         content.addView(Ui.text(this, getString(R.string.focus_intro), 16f, Ui.MUTED).apply {
             setPadding(0, dp(6), 0, dp(10))
         })
@@ -124,6 +145,42 @@ class FocusActivity : ThemedActivity() {
 
     private fun edit(id: String) {
         startActivity(Intent(this, AppPickerActivity::class.java).putExtra(AppPickerActivity.EXTRA_FOCUS_LIST, id))
+    }
+
+    // ---------- Explanation ----------
+
+    private var help: Dialog? = null
+
+    /** Popup with the animation: opens by itself the first time, and from the info button. */
+    private fun showHelp() {
+        if (help?.isShowing == true) return
+        val dialog = Dialog(this)
+        fun seen() {
+            if (prefs.focusHelpSeen) return
+            prefs.focusHelpSeen = true
+            askNotificationPermission()
+        }
+        val box = Ui.popupBox(this)
+        box.addView(Ui.text(this, getString(R.string.focus_help), 23f, bold = true).apply {
+            setPadding(dp(4), 0, dp(4), dp(14))
+        })
+        box.addView(FocusDemoView(this))
+        listOf(R.string.focus_help_list, R.string.focus_help_time, R.string.focus_help_end).forEachIndexed { i, step ->
+            box.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                setPadding(dp(4), dp(if (i == 0) 16 else 8), dp(4), 0)
+                addView(Ui.text(context, "${i + 1}", 17f, Ui.ACCENT, bold = true).apply { minWidth = dp(24) })
+                addView(Ui.text(context, getString(step), 17f),
+                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            })
+        }
+        box.addView(Ui.button(this, getString(R.string.blocked_ok), Ui.ACCENT) { dialog.dismiss(); seen() }.apply {
+            gravity = Gravity.CENTER
+            (layoutParams as LinearLayout.LayoutParams).topMargin = dp(18)
+        })
+        dialog.setOnCancelListener { seen() }
+        help = dialog
+        Ui.showPopup(dialog, box)
     }
 
     // ---------- Start ----------

@@ -254,6 +254,13 @@
     <string name="focus_blocked_title">%1$s is not in this focus list</string>
     <string name="focus_blocked_body">Focus mode is on. Only the apps in the “%1$s” list can be opened.</string>
     <string name="focus_delete_q">Delete the “%1$s” list?</string>
+    <string name="focus_help">How focus mode works</string>
+    <string name="focus_help_list">Tap a list: only its apps will open.</string>
+    <string name="focus_help_time">Choose for how long, or leave it on until you turn it off.</string>
+    <string name="focus_help_end">To stop early, use the notification or the ✕ on the home screen.</string>
+    <string name="focus_help_anim">Animation: a finger taps the focus button, some apps are locked while the time runs down, and then all of them come back.</string>
+    <string name="focus_sample_work">Work and study</string>
+    <string name="focus_sample_essentials">Essentials</string>
     <plurals name="focus_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>
