@@ -37,8 +37,7 @@ class AppearanceActivity : ThemedActivity() {
     /** Border of the preview frame (changes color with the theme). */
     private var previewBorder: GradientDrawable? = null
     /** Background thumbnails by saved value ("preset:N", "image"), to mark the chosen one without rebuilding the screen. */
-    private val swatches = LinkedHashMap<String, Swatch>()
-    private class Swatch(val col: View, val ring: GradientDrawable, val label: TextView, val name: String)
+    private val swatches = LinkedHashMap<String, WallpaperSwatch>()
     private var packs: List<IconPacks.Info> = emptyList()
     /** Progress texts of the icon pack downloads, to update them without rebuilding the screen. */
     private val downloadStatus = HashMap<String, TextView>()
@@ -79,7 +78,7 @@ class AppearanceActivity : ThemedActivity() {
     /** Everything the screen shows; if it didn't change, no rebuild is needed. */
     private var builtState: List<Any?>? = null
     private fun screenState(): List<Any?> = listOf(
-        prefs.snapshot(), Look.wallpaperKey(this, prefs), IconPacks.generation, packs, currentDownloadState(),
+        prefs.snapshot(), Look.wallpaperKey(this, prefs.wallpaper), IconPacks.generation, packs, currentDownloadState(),
         Apps.changeCount, palette,
     )
 
@@ -173,7 +172,7 @@ class AppearanceActivity : ThemedActivity() {
 
     /** Position of the background row that keeps the chosen one in view, near the start. */
     private fun selectedSwatchX(): Int {
-        val col = swatches[prefs.wallpaper]?.col ?: return 0
+        val col = swatches[prefs.wallpaper] ?: return 0
         return (col.left - dp(24)).coerceAtLeast(0)
     }
 
@@ -181,7 +180,7 @@ class AppearanceActivity : ThemedActivity() {
     private fun selectWallpaper(value: String) {
         prefs.wallpaper = value
         preview.applyWallpaper(prefs)
-        for ((key, sw) in swatches) markSwatch(sw, key == value)
+        for ((key, sw) in swatches) sw.mark(key == value)
         syncLockScreen()
         // "From background" theme: the app colors follow the new background.
         if (prefs.themeMode == Theme.MODE_WALLPAPER) applyTheme()
@@ -238,13 +237,6 @@ class AppearanceActivity : ThemedActivity() {
             .apply { topMargin = dp(16) }
     }
 
-    private fun markSwatch(sw: Swatch, selected: Boolean) {
-        // Chosen: blue outline over the thumbnail border; otherwise, the thin light border.
-        if (selected) sw.ring.setStroke(dp(3), Ui.ACCENT) else sw.ring.setStroke(dp(1), palette.line)
-        sw.label.setTextColor(if (selected) Ui.TEXT else Ui.MUTED)
-        sw.col.contentDescription = sw.name + if (selected) ", " + getString(R.string.selected) else ""
-    }
-
     /** Updates the preview with the current choices (background, apps, size, style, names). */
     private fun refreshPreview() {
         preview.applyWallpaper(prefs)
@@ -293,26 +285,20 @@ class AppearanceActivity : ThemedActivity() {
         }
         swatches.clear()
 
+        fun add(label: String, choice: String) = row.addView(
+            WallpaperSwatch(this, label, WallpaperSwatch.thumb(this, choice)).apply {
+                swatches[choice] = this
+                mark(prefs.wallpaper == choice)
+                setOnClickListener { selectWallpaper(choice) }
+            })
         // Photo already chosen (if any)
-        Look.wallpaperBitmap(this)?.let { bmp ->
-            row.addView(swatch(getString(R.string.your_photo), "image", ImageView(this).apply {
-                setImageBitmap(bmp); scaleType = ImageView.ScaleType.CENTER_CROP
-            }))
-        }
+        if (Look.wallpaperBitmap(this, Look.PHOTO) != null) add(getString(R.string.your_photo), Look.PHOTO)
         // Choose a new photo
-        row.addView(swatch(getString(R.string.choose_photo), null, TextView(this).apply {
-            text = "+"
-            gravity = Gravity.CENTER
-            setTextColor(Ui.TEXT)
-            textSize = 30f
-            setBackgroundColor(Ui.TILE)
-        }) { pickImage() })
+        row.addView(WallpaperSwatch(this, getString(R.string.choose_photo), WallpaperSwatch.plus(this)).apply {
+            setOnClickListener { pickImage() }
+        })
         // Built-in backgrounds
-        Look.PRESETS.forEachIndexed { i, p ->
-            row.addView(swatch(getString(p.name), "preset:$i", View(this).apply {
-                background = Look.presetDrawable(i)
-            }))
-        }
+        Look.PRESETS.forEachIndexed { i, p -> add(getString(p.name), "preset:$i") }
         return HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
             addView(row)
@@ -522,44 +508,6 @@ class AppearanceActivity : ThemedActivity() {
         }
     }
 
-    /** Thumbnail of a background. [value] is the value saved on tap; null = action ([onClick]). */
-    private fun swatch(label: String, value: String?, inner: View, onClick: (() -> Unit)? = null): View {
-        val col = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(4), 0, dp(4), 0)
-            contentDescription = label
-            setOnClickListener { if (value != null) selectWallpaper(value) else onClick?.invoke() }
-        }
-        // Outline drawn on the thumbnail itself (same shape and same clipping): it touches
-        // the border exactly, with no background left between the outline and the image.
-        val ringShape = GradientDrawable().apply {
-            cornerRadius = dp(14).toFloat()
-            setStroke(dp(1), palette.line)
-        }
-        val ring = FrameLayout(this).apply { setPadding(dp(4), dp(4), dp(4), dp(4)) }
-        val clip = FrameLayout(this).apply {
-            outlineProvider = object : ViewOutlineProvider() {
-                override fun getOutline(view: View, outline: Outline) =
-                    outline.setRoundRect(0, 0, view.width, view.height, dp(14).toFloat())
-            }
-            clipToOutline = true
-            foreground = ringShape
-            addView(inner, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        }
-        ring.addView(clip, FrameLayout.LayoutParams(dp(64), dp(104)))
-        col.addView(ring)
-        // Long names ("Cotton candy") shrink to fit instead of being cut off.
-        val text = oneLine(Ui.text(this, label, 13f, Ui.MUTED), 13, 10).apply { setPadding(0, dp(6), 0, 0) }
-        col.addView(text, LinearLayout.LayoutParams(dp(76), ViewGroup.LayoutParams.WRAP_CONTENT))
-        if (value != null) {
-            val sw = Swatch(col, ringShape, text, label)
-            swatches[value] = sw
-            markSwatch(sw, prefs.wallpaper == value)
-        }
-        return col
-    }
-
     private fun segmented(options: List<Pair<String, String>>, selected: Int, onSelect: (Int) -> Unit): View {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -626,7 +574,7 @@ class AppearanceActivity : ThemedActivity() {
         thread {
             val ok = Look.saveWallpaper(this, uri)
             runOnUiThread {
-                if (ok) { prefs.wallpaper = "image"; syncLockScreen() }
+                if (ok) { prefs.wallpaper = Look.PHOTO; syncLockScreen() }
                 else Toast.makeText(this, getString(R.string.could_not_use_image), Toast.LENGTH_LONG).show()
                 build()
             }

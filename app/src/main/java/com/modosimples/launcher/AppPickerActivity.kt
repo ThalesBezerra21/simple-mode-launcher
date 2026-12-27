@@ -1,8 +1,11 @@
 package com.modosimples.launcher
 
 import android.app.AlertDialog
+import android.app.Dialog
 import android.content.Intent
+import android.graphics.Color
 import android.graphics.drawable.Drawable
+import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -15,6 +18,7 @@ import android.text.TextWatcher
 import android.view.inputmethod.EditorInfo
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
@@ -22,10 +26,12 @@ import android.widget.TextView
 import android.widget.Toast
 import com.modosimples.launcher.Ui.dp
 import com.modosimples.launcher.Ui.padForSystemBars
+import kotlin.concurrent.thread
 
 /**
  * List of all apps with checkboxes. The selection order sets the order on the screen.
- * Chooses the simple mode apps or, with [EXTRA_FOCUS_LIST], the name and apps of a focus list.
+ * Chooses the simple mode apps or, with [EXTRA_FOCUS_LIST], the name, background and
+ * apps of a focus list.
  */
 class AppPickerActivity : ThemedActivity() {
 
@@ -38,6 +44,10 @@ class AppPickerActivity : ThemedActivity() {
     private var focusList: FocusList? = null
     private var nameField: EditText? = null
     private var openedUnlocked = false
+    /** Background of the focus list (null = default). */
+    private var wallpaper: String? = null
+    private var wallpaperRow: LinearLayout? = null
+    private var wallpaperPopup: Dialog? = null
     /** List to save after the PIN. */
     private var pendingList: FocusList? = null
 
@@ -48,6 +58,12 @@ class AppPickerActivity : ThemedActivity() {
         focusId = intent.getStringExtra(EXTRA_FOCUS_LIST)
         focusList = Focus.find(prefs, focusId)
         selected = LinkedHashSet(if (focusId == null) prefs.allowedApps else focusList?.apps.orEmpty())
+        wallpaper = focusList?.wallpaper
+        // Choosing a photo leaves to another app, which may rebuild this screen: keeps what wasn't saved yet.
+        savedInstanceState?.let {
+            selected = LinkedHashSet(it.getStringArrayList(STATE_APPS).orEmpty())
+            wallpaper = it.getString(STATE_WALLPAPER)
+        }
         val apps = Apps.launchable(this)
 
         val root = LinearLayout(this).apply {
@@ -69,9 +85,18 @@ class AppPickerActivity : ThemedActivity() {
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
                 imeOptions = EditorInfo.IME_ACTION_DONE
                 filters = arrayOf(InputFilter.LengthFilter(MAX_NAME))
-                setText(focusList?.name.orEmpty())
+                setText(savedInstanceState?.getString(STATE_NAME) ?: focusList?.name.orEmpty())
             }
             root.addView(nameField, fieldParams())
+            wallpaperRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                background = Ui.rounded(context, Ui.TILE, 14)
+                setPadding(dp(16), dp(8), dp(12), dp(8))
+                setOnClickListener { chooseWallpaper() }
+            }
+            root.addView(wallpaperRow, fieldParams())
+            showWallpaper()
         }
 
         // Search bar
@@ -112,9 +137,103 @@ class AppPickerActivity : ThemedActivity() {
 
     override fun onResume() {
         super.onResume()
+        Kiosk.clearExternal(this, prefs) // back from the photo picker
         // The screen turned off and simple mode came back: from now on choosing its apps needs the PIN.
         // A focus list checks the PIN when saving.
         if (focusId == null && openedUnlocked && !prefs.unlocked) finish()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putStringArrayList(STATE_APPS, ArrayList(selected))
+        outState.putString(STATE_WALLPAPER, wallpaper)
+        outState.putString(STATE_NAME, nameField?.text?.toString())
+    }
+
+    override fun onDestroy() {
+        wallpaperPopup?.dismiss()
+        // Photos replaced, or chosen and not saved.
+        if (isFinishing && focusId != null) Look.cleanFocusPhotos(this, prefs)
+        super.onDestroy()
+    }
+
+    // ---------- Background of the focus list ----------
+
+    private fun wallpaperName(choice: String?): String = when {
+        choice == null -> getString(R.string.wallpaper_default)
+        Look.isPhoto(choice) -> getString(R.string.your_photo)
+        else -> getString(Look.PRESETS[choice.removePrefix("preset:").toInt()].name)
+    }
+
+    /** Row with the current background: title, name and thumbnail. */
+    private fun showWallpaper() {
+        val row = wallpaperRow ?: return
+        row.removeAllViews()
+        row.addView(Ui.text(this, getString(R.string.background), 18f),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(Ui.text(this, wallpaperName(wallpaper), 15f, Ui.MUTED))
+        row.addView(WallpaperSwatch.thumb(this, wallpaper ?: prefs.wallpaper).apply {
+            background = Ui.rounded(context, Ui.BG, 8)
+            clipToOutline = true
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(dp(28), dp(44)).apply { marginStart = dp(12) })
+    }
+
+    private fun chooseWallpaper() {
+        if (wallpaperPopup?.isShowing == true) return
+        val dialog = Dialog(this)
+        val box = Ui.popupBox(this)
+        box.addView(Ui.text(this, getString(R.string.background), 23f, bold = true).apply { setPadding(dp(4), 0, dp(4), dp(12)) })
+        val swatches = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        fun add(choice: String?) = swatches.addView(
+            WallpaperSwatch(this, wallpaperName(choice), WallpaperSwatch.thumb(this, choice ?: prefs.wallpaper)).apply {
+                mark(choice == wallpaper)
+                setOnClickListener {
+                    wallpaper = choice
+                    showWallpaper()
+                    dialog.dismiss()
+                }
+            })
+        add(null)
+        wallpaper?.takeIf { Look.isPhoto(it) }?.let { add(it) }
+        swatches.addView(WallpaperSwatch(this, getString(R.string.choose_photo), WallpaperSwatch.plus(this)).apply {
+            setOnClickListener { dialog.dismiss(); pickPhoto() }
+        })
+        Look.PRESETS.indices.forEach { add("preset:$it") }
+        box.addView(HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(swatches)
+        })
+        box.addView(Ui.button(this, getString(R.string.cancel), Color.TRANSPARENT) { dialog.dismiss() }
+            .apply { gravity = Gravity.CENTER })
+        wallpaperPopup = dialog
+        Ui.showPopup(dialog, box)
+    }
+
+    private fun pickPhoto() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*")
+        // With full lock, allows the image picker only while it's open.
+        Kiosk.allowExternal(this, prefs, intent)
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, REQ_PHOTO)
+        } catch (_: Exception) {
+            Kiosk.clearExternal(this, prefs)
+            Toast.makeText(this, getString(R.string.could_not_open_gallery), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun usePhoto(uri: Uri) {
+        Toast.makeText(this, getString(R.string.applying_photo), Toast.LENGTH_SHORT).show()
+        val app = applicationContext
+        thread {
+            val choice = Look.saveFocusPhoto(app, uri)
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                if (choice != null) { wallpaper = choice; showWallpaper() }
+                else Toast.makeText(this, getString(R.string.could_not_use_image), Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     private fun field(label: Int) = EditText(this).apply {
@@ -148,7 +267,7 @@ class AppPickerActivity : ThemedActivity() {
                 return
             }
             val name = nameField?.text?.toString()?.trim().orEmpty().ifEmpty { getString(R.string.focus_mode) }
-            val list = FocusList(id, name, selected.toList())
+            val list = FocusList(id, name, selected.toList(), wallpaper)
             // Only the apps being added count: renaming or removing apps doesn't open anything new.
             if (Focus.needsPin(prefs, selected - focusList?.apps.orEmpty().toSet())) {
                 pendingList = list
@@ -165,6 +284,10 @@ class AppPickerActivity : ThemedActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_PHOTO) {
+            if (resultCode == RESULT_OK) data?.data?.let { usePhoto(it) }
+            return
+        }
         if (requestCode != REQ_PIN && requestCode != REQ_PIN_LEAVING) return
         val list = pendingList
         pendingList = null
@@ -233,5 +356,9 @@ class AppPickerActivity : ThemedActivity() {
         private const val MAX_NAME = 40
         private const val REQ_PIN = 1
         private const val REQ_PIN_LEAVING = 2
+        private const val REQ_PHOTO = 3
+        private const val STATE_APPS = "apps"
+        private const val STATE_NAME = "name"
+        private const val STATE_WALLPAPER = "wallpaper"
     }
 }

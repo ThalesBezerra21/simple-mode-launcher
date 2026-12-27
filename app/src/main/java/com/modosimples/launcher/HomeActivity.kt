@@ -88,7 +88,6 @@ class HomeActivity : Activity() {
 
         // Surprise of the day: the first launch of the day draws background, fonts and icons.
         if (DailyShuffle.applyIfDue(this, prefs)) Theme.refresh(this, prefs)
-        Perf.section("Home.applyWallpaper") { screen.applyWallpaper(prefs) }
         // Icon pack: read in the background; the icons swap on their own when it's ready.
         IconPacks.sync(this, prefs.iconPack) { if (!isDestroyed) screen.refreshIcons() }
         showCurrentMode()
@@ -97,6 +96,8 @@ class HomeActivity : Activity() {
     private fun showCurrentMode() {
         screen.removeCallbacks(focusTimer)
         Focus.expire(this, prefs)
+        // A focus list may have its own background.
+        Perf.section("Home.applyWallpaper") { screen.applyWallpaper(prefs, prefs.focus?.list?.wallpaper ?: prefs.wallpaper) }
         if (prefs.restricted) showSimpleMode() else showNormalMode()
         prefs.focus?.until?.let {
             screen.postDelayed(focusTimer, (it - System.currentTimeMillis()).coerceAtLeast(0) + 50)

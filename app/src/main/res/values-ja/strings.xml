@@ -55,6 +55,7 @@
     <string name="theme_wallpaper">背景</string>
     <string name="theme_wallpaper_sub">背景の色</string>
     <string name="background">背景</string>
+    <string name="wallpaper_default">デフォルト</string>
     <string name="icon_size">アイコンのサイズ</string>
     <string name="size_small">小</string>
     <string name="size_small_sub">1 行に 3 個</string>

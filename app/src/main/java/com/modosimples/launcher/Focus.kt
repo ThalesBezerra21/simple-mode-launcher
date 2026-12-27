@@ -13,8 +13,11 @@ import org.json.JSONObject
 import java.util.Date
 import java.util.UUID
 
-/** A named set of apps (same keys as [Prefs.allowedApps]) that focus mode allows. */
-data class FocusList(val id: String, val name: String, val apps: List<String>)
+/**
+ * A named set of apps (same keys as [Prefs.allowedApps]) that focus mode allows.
+ * [wallpaper] = background of the home screen while it's on: null for the default one ([Prefs.wallpaper]).
+ */
+data class FocusList(val id: String, val name: String, val apps: List<String>, val wallpaper: String? = null)
 
 /** Focus mode running now. [until] = end time, or null = until the user turns it off. */
 data class FocusSession(val list: FocusList, val until: Long?)
@@ -47,7 +50,8 @@ object Focus {
         List(array.length()) { i ->
             val o = array.getJSONObject(i)
             val apps = o.getJSONArray("apps")
-            FocusList(o.getString("id"), o.getString("name"), List(apps.length()) { apps.getString(it) })
+            FocusList(o.getString("id"), o.getString("name"), List(apps.length()) { apps.getString(it) },
+                o.optString("wallpaper").ifEmpty { null })
         }
     } catch (_: org.json.JSONException) {
         emptyList()
@@ -56,6 +60,7 @@ object Focus {
     private fun write(prefs: Prefs, lists: List<FocusList>) {
         prefs.focusListsJson = JSONArray(lists.map {
             JSONObject().put("id", it.id).put("name", it.name).put("apps", JSONArray(it.apps))
+                .put("wallpaper", it.wallpaper) // null = left out
         }).toString()
     }
 
