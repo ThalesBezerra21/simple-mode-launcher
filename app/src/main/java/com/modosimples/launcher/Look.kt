@@ -92,7 +92,10 @@ object Look {
         return p.art?.let { ArtWallpaper(it) } ?: GradientDrawable(GradientDrawable.Orientation.TL_BR, p.colors)
     }
 
-    /** Palettes of the last photos, by [wallpaperKey]: the default one, the focus list's and the one being edited. */
+    /**
+     * Palettes of the last photos, by [wallpaperKey]: the default one, the focus list's and the one
+     * being edited. Read and written on any thread: lock it.
+     */
     private val photoPalettes = object : LinkedHashMap<String, Palette>(4, 0.75f, true) {
         override fun removeEldestEntry(eldest: Map.Entry<String, Palette>) = size > 3
     }
@@ -101,9 +104,10 @@ object Look {
     fun wallpaperPalette(ctx: Context, choice: String): Palette {
         if (!hasPhoto(ctx, choice)) return PRESETS[presetIndex(choice)].theme
         val key = wallpaperKey(ctx, choice)
-        photoPalettes[key]?.let { return it }
-        val bmp = wallpaperBitmap(ctx, choice) ?: return PRESETS[presetIndex(choice)].theme
-        return Palette.fromBitmap(bmp).also { photoPalettes[key] = it }
+        synchronized(photoPalettes) { photoPalettes[key] }?.let { return it }
+        // The colors come from the thumbnail: no need to read the whole photo.
+        val bmp = wallpaperThumb(ctx, choice) ?: return PRESETS[presetIndex(choice)].theme
+        return Palette.fromBitmap(bmp).also { synchronized(photoPalettes) { photoPalettes[key] = it } }
     }
 
     /** The photo of the default background. */

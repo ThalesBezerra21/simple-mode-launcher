@@ -38,6 +38,8 @@ class AppearanceActivity : ThemedActivity() {
     private var focusLook: FocusLook? = null
     /** "Default" / "Use default" next to the title of each part of a focus list's look. */
     private val defaults = HashMap<LookPart, TextView>()
+    /** Sets the theme colors of each view again: a new theme doesn't need to rebuild the screen (see [themed]). */
+    private val recolors = ArrayList<() -> Unit>()
     private lateinit var scroll: ScrollView
     private lateinit var content: LinearLayout
     private lateinit var preview: SimpleScreenView
@@ -135,13 +137,13 @@ class AppearanceActivity : ThemedActivity() {
         val x = wallpaperRow?.scrollX // null the first time: scrolls to the chosen background
         content.removeAllViews()
         defaults.clear()
+        recolors.clear()
         val list = focusList
 
-        content.addView(Ui.text(this, getString(R.string.appearance), 30f, bold = true))
-        if (list != null) content.addView(Ui.text(this, list.name.ifEmpty { getString(R.string.focus_mode) }, 16f, Ui.MUTED))
+        content.addView(themedText(getString(R.string.appearance), 30f, bold = true) { Ui.TEXT })
+        if (list != null) content.addView(themedText(list.name.ifEmpty { getString(R.string.focus_mode) }, 16f) { Ui.MUTED })
         Perf.section("Appearance.preview") {
             content.addView(previewWrapper ?: previewFrame().also { previewWrapper = it })
-            previewBorder?.setStroke(dp(2), palette.line)
             refreshPreview()
         }
 
@@ -199,7 +201,8 @@ class AppearanceActivity : ThemedActivity() {
             @Suppress("DEPRECATION")
             if (list == null) startActivity(order)
             else startActivityForResult(order.putExtra(OrderActivity.EXTRA_APPS, ArrayList(list.apps)), REQ_ORDER)
-        })
+        }.themed { tile(false); setTextColor(tileText(false)) })
+        frameColors()
 
         // Restores the scroll positions before the first draw (with post, one frame showed at the start).
         val row = wallpaperRow!!
@@ -223,19 +226,48 @@ class AppearanceActivity : ThemedActivity() {
     private fun selectWallpaper(value: String) {
         look.wallpaper = value
         preview.applyLook(look)
+        // "From background" theme: the app colors follow the new background.
+        if (look.themeMode == Theme.MODE_WALLPAPER && reapplyTheme()) recolor()
         for ((key, sw) in swatches) sw.mark(key == value)
         showDefault(LookPart.WALLPAPER)
         if (focusList == null) syncLockScreen() // the lock screen follows the default background
-        // "From background" theme: the app colors follow the new background.
-        if (look.themeMode == Theme.MODE_WALLPAPER) applyTheme()
+        builtState = screenState() // the screen already shows the change
     }
 
-    /** Applies the chosen theme to this screen right away, without closing it. */
+    /** Applies the chosen theme to this screen right away, without closing it, and rebuilds the options. */
     private fun applyTheme() {
         reapplyTheme()
-        scroll.setBackgroundColor(Ui.BG)
         build()
     }
+
+    /** Swaps the theme colors of the screen as it is: much faster than building it again. */
+    private fun recolor() {
+        frameColors()
+        recolors.forEach { it() }
+        defaults.keys.forEach { showDefault(it) }
+    }
+
+    /** Colors of the views that stay when the options are rebuilt. */
+    private fun frameColors() {
+        scroll.setBackgroundColor(Ui.BG)
+        previewBorder?.setStroke(dp(2), palette.line)
+    }
+
+    /** Sets the theme colors of this view with [colors], now and when the theme changes. */
+    private fun <V : View> V.themed(colors: V.() -> Unit): V {
+        colors()
+        recolors += { colors() }
+        return this
+    }
+
+    private fun themedText(s: CharSequence, sp: Float, bold: Boolean = false, color: () -> Int): TextView =
+        Ui.text(this, s, sp, bold = bold).themed { setTextColor(color()) }
+
+    /** Background of an option; the chosen one ([on]) is highlighted. */
+    private fun View.tile(on: Boolean) { background = Ui.rounded(context, if (on) Ui.ACCENT else Ui.TILE, 16) }
+    /** Text on [tile], and the smaller line below it. */
+    private fun tileText(on: Boolean) = Ui.onColor(if (on) Ui.ACCENT else Ui.TILE)
+    private fun tileSubtext(on: Boolean) = if (on) Palette.withAlpha(tileText(true), 220) else Ui.MUTED
 
     /** With the option on, takes the current background to the lock screen. */
     private fun syncLockScreen() {
@@ -246,39 +278,32 @@ class AppearanceActivity : ThemedActivity() {
     }
 
     /** "Also use on the lock screen": applies to the current background and to the next changes. */
-    private fun lockScreenSwitch(): View = Switch(this).apply {
-        text = getString(R.string.lock_screen_too)
-        setTextColor(Ui.TEXT)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
-        background = Ui.rounded(this@AppearanceActivity, Ui.TILE, 16)
-        setPadding(dp(16), dp(14), dp(16), dp(14))
-        Theme.tintSwitch(this, palette)
-        isChecked = prefs.lockScreenWallpaper
-        setOnCheckedChangeListener { _, on ->
-            prefs.lockScreenWallpaper = on
-            syncLockScreen()
-        }
-        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            .apply { topMargin = dp(12) }
+    private fun lockScreenSwitch() = optionSwitch(R.string.lock_screen_too, prefs.lockScreenWallpaper, dp(12)) { on ->
+        prefs.lockScreenWallpaper = on
+        syncLockScreen()
     }
 
     /** "Surprise of the day": background, fonts and icons drawn every day. Turning it on draws right away. */
-    private fun dailyShuffleSwitch(): View = Switch(this).apply {
-        text = getString(R.string.daily_shuffle)
-        setTextColor(Ui.TEXT)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
-        background = Ui.rounded(this@AppearanceActivity, Ui.TILE, 16)
-        setPadding(dp(16), dp(14), dp(16), dp(14))
-        Theme.tintSwitch(this, palette)
-        isChecked = prefs.dailyShuffle
-        setOnCheckedChangeListener { _, on ->
-            prefs.dailyShuffle = on
-            if (!on) return@setOnCheckedChangeListener
-            DailyShuffle.shuffleNow(this@AppearanceActivity, prefs)
+    private fun dailyShuffleSwitch() = optionSwitch(R.string.daily_shuffle, prefs.dailyShuffle, dp(16)) { on ->
+        prefs.dailyShuffle = on
+        if (on) {
+            DailyShuffle.shuffleNow(this, prefs)
             recreate() // the app font may have changed
         }
+    }
+
+    private fun optionSwitch(label: Int, on: Boolean, top: Int, onChange: (Boolean) -> Unit): View = Switch(this).apply {
+        text = getString(label)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+        setPadding(dp(16), dp(14), dp(16), dp(14))
+        isChecked = on
+        setOnCheckedChangeListener { _, checked -> onChange(checked) }
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            .apply { topMargin = dp(16) }
+            .apply { topMargin = top }
+    }.themed {
+        setTextColor(Ui.TEXT)
+        background = Ui.rounded(context, Ui.TILE, 16)
+        Theme.tintSwitch(this, palette)
     }
 
     /** Updates the preview with the current choices (background, apps, size, style, names). */
@@ -339,9 +364,10 @@ class AppearanceActivity : ThemedActivity() {
         val photo = if (focusList == null) Look.PHOTO else look.wallpaper.takeIf { Look.isPhoto(it) }
         if (photo != null && Look.hasPhoto(this, photo)) add(getString(R.string.your_photo), photo)
         // Choose a new photo
-        row.addView(WallpaperSwatch(this, getString(R.string.choose_photo), WallpaperSwatch.plus(this)).apply {
+        row.addView(WallpaperSwatch(this, getString(R.string.choose_photo),
+            WallpaperSwatch.plus(this).themed { setTextColor(Ui.TEXT); setBackgroundColor(Ui.TILE) }).apply {
             setOnClickListener { pickImage() }
-        })
+        }.themed { mark(false) })
         // Built-in backgrounds
         Look.PRESETS.forEachIndexed { i, p -> add(getString(p.name), "preset:$i") }
         return HorizontalScrollView(this).apply {
@@ -431,7 +457,7 @@ class AppearanceActivity : ThemedActivity() {
             val r = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                background = Ui.rounded(this@AppearanceActivity, if (selected) Ui.ACCENT else Ui.TILE, 16)
+                themed { tile(selected) }
                 setPadding(dp(16), dp(12), dp(12), dp(12))
                 contentDescription = listOfNotNull(label, sub, if (selected) getString(R.string.selected) else null).joinToString(", ")
                 setOnClickListener { onClick() }
@@ -439,17 +465,16 @@ class AppearanceActivity : ThemedActivity() {
             r.addView(ImageView(this).apply {
                 if (icon != null) setImageDrawable(icon) else setImageResource(android.R.drawable.sym_def_app_icon)
             }, LinearLayout.LayoutParams(dp(36), dp(36)))
-            val fg = if (selected) Ui.onColor(Ui.ACCENT) else Ui.TEXT
             val texts = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(14), 0, dp(8), 0)
             }
-            texts.addView(Ui.text(this, label, 17f, fg, bold = selected).apply {
+            texts.addView(themedText(label, 17f, bold = selected) { tileText(selected) }.apply {
                 maxLines = 2
                 ellipsize = android.text.TextUtils.TruncateAt.END
             })
             val subView = sub?.let {
-                Ui.text(this, it, 13f, if (selected) Palette.withAlpha(fg, 220) else Ui.MUTED).also { t -> texts.addView(t) }
+                themedText(it, 13f) { tileSubtext(selected) }.also { t -> texts.addView(t) }
             }
             r.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             if (trailing != null) r.addView(trailing)
@@ -472,7 +497,7 @@ class AppearanceActivity : ThemedActivity() {
             val delete = dl?.let { pack ->
                 ImageView(this).apply {
                     setImageResource(android.R.drawable.ic_menu_delete)
-                    setColorFilter(if (selected) Ui.onColor(Ui.ACCENT) else Ui.MUTED)
+                    themed { setColorFilter(if (selected) tileText(true) else Ui.MUTED) }
                     contentDescription = getString(R.string.icon_pack_delete, pack.name)
                     setPadding(dp(8), dp(8), dp(8), dp(8))
                     background = Ui.rounded(this@AppearanceActivity, android.graphics.Color.TRANSPARENT, 20)
@@ -485,14 +510,17 @@ class AppearanceActivity : ThemedActivity() {
 
         val offered = IconPackDownloads.CATALOG.filter { d -> packs.none { it.pkg == d.pkg } }
         if (offered.isNotEmpty()) {
-            list.addView(Ui.text(this, getString(R.string.icon_pack_get_more), 14f, Ui.MUTED).apply {
+            list.addView(themedText(getString(R.string.icon_pack_get_more), 14f) { Ui.MUTED }.apply {
                 setPadding(dp(4), dp(18), dp(4), 0)
             })
             for (d in offered) {
                 val progress = IconPackDownloads.progress(d.pkg)
                 val status = if (progress != null) progressText(d, progress)
                     else getString(R.string.icon_pack_download_size, size(d.bytes))
-                val arrow = getDrawable(android.R.drawable.stat_sys_download)?.mutate()?.apply { setTint(Ui.ACCENT) }
+                val arrow = getDrawable(android.R.drawable.stat_sys_download)?.mutate()?.apply {
+                    setTint(Ui.ACCENT)
+                    recolors += { setTint(Ui.ACCENT) }
+                }
                 val subView = row(d.name, status + "\n" + d.credit, arrow, false, {
                     if (IconPackDownloads.progress(d.pkg) != null) IconPackDownloads.cancel(d.pkg)
                     else confirmDownload(d)
@@ -521,16 +549,15 @@ class AppearanceActivity : ThemedActivity() {
             row.addView(LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                background = Ui.rounded(this@AppearanceActivity, if (on) Ui.ACCENT else Ui.TILE, 16)
+                themed { tile(on) }
                 setPadding(dp(8), dp(12), dp(8), dp(12))
                 contentDescription = name + if (on) ", " + getString(R.string.selected) else ""
                 setOnClickListener { if (!on) onSelect(f.id) }
-                addView(Ui.text(this@AppearanceActivity, "Aa", 30f, Ui.onColor(if (on) Ui.ACCENT else Ui.TILE)).apply {
+                addView(themedText("Aa", 30f) { tileText(on) }.apply {
                     typeface = face
                     gravity = Gravity.CENTER
                 })
-                addView(oneLine(Ui.text(this@AppearanceActivity, name, 13f,
-                    if (on) Ui.onColor(Ui.ACCENT) else Ui.MUTED), 13, 9).apply { typeface = face },
+                addView(oneLine(themedText(name, 13f) { if (on) tileText(true) else Ui.MUTED }, 13, 9).apply { typeface = face },
                     LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             }, LinearLayout.LayoutParams(dp(96), ViewGroup.LayoutParams.MATCH_PARENT).apply {
                 setMargins(dp(4), 0, dp(4), 0)
@@ -563,15 +590,13 @@ class AppearanceActivity : ThemedActivity() {
             row.addView(LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                background = Ui.rounded(this@AppearanceActivity, if (on) Ui.ACCENT else Ui.TILE, 16)
+                themed { tile(on) }
                 setPadding(dp(6), dp(14), dp(6), dp(14))
                 contentDescription = "$title, $subtitle" + if (on) ", " + getString(R.string.selected) else ""
                 setOnClickListener { onSelect(i) }
-                val fg = if (on) Ui.onColor(Ui.ACCENT) else Ui.TEXT
-                addView(oneLine(Ui.text(this@AppearanceActivity, title, 17f, fg, bold = true), 17, 11),
+                addView(oneLine(themedText(title, 17f, bold = true) { tileText(on) }, 17, 11),
                     LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-                addView(oneLine(Ui.text(this@AppearanceActivity, subtitle, 13f,
-                    if (on) Palette.withAlpha(fg, 220) else Ui.MUTED), 13, 9),
+                addView(oneLine(themedText(subtitle, 13f) { tileSubtext(on) }, 13, 9),
                     LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             // MATCH_PARENT for the height: every tile in the row gets the height of the tallest.
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
@@ -591,7 +616,7 @@ class AppearanceActivity : ThemedActivity() {
     /** Title of a section. In a focus list, [part] also shows whether it follows the default look. */
     private fun section(title: String, part: LookPart? = null) {
         val row = LinearLayout(this).apply { setPadding(dp(4), dp(26), dp(4), 0) }
-        row.addView(Ui.text(this, title.uppercase(), 13f, Ui.MUTED, bold = true),
+        row.addView(themedText(title.uppercase(), 13f, bold = true) { Ui.MUTED },
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         if (part != null && focusLook != null) {
             val state = Ui.text(this, "", 14f)
@@ -646,6 +671,7 @@ class AppearanceActivity : ThemedActivity() {
         thread {
             val choice = if (focusList != null) Look.saveFocusPhoto(this, uri)
                 else Look.PHOTO.takeIf { Look.saveWallpaper(this, uri) }
+            choice?.let { Look.wallpaperPalette(this, it) } // ready before the screen asks for it
             runOnUiThread {
                 if (choice != null) { look.wallpaper = choice; if (focusList == null) syncLockScreen() }
                 else Toast.makeText(this, getString(R.string.could_not_use_image), Toast.LENGTH_LONG).show()
