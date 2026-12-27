@@ -5,6 +5,7 @@ import android.app.Dialog
 import android.app.TimePickerDialog
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.drawable.Drawable
 import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
@@ -39,7 +40,17 @@ class FocusActivity : ThemedActivity() {
             setBackgroundColor(Ui.BG)
             addView(content)
         })
-        Focus.addSamples(this, prefs)
+        // Ready-made lists: dozens of system calls, so read in the background; the screen shows up first.
+        if (!prefs.focusSamplesAdded) {
+            val app = applicationContext
+            kotlin.concurrent.thread(name = "focus-samples", isDaemon = true) {
+                val samples = try { Focus.sampleLists(app) } catch (_: Exception) { null }
+                runOnUiThread {
+                    if (samples != null) Focus.addSamples(prefs, samples)
+                    if (!isDestroyed) refresh()
+                }
+            }
+        }
         // The first time, the explanation comes before the notification permission request.
         if (prefs.focusHelpSeen) askNotificationPermission() else showHelp()
     }
@@ -51,7 +62,21 @@ class FocusActivity : ThemedActivity() {
 
     override fun onResume() {
         super.onResume()
+        refresh()
+    }
+
+    /** What the screen shows; the screen is only rebuilt when this changes (e.g. back from a dialog). */
+    private var builtState: List<Any?>? = null
+    private fun screenState(): List<Any?> = listOf(
+        prefs.focusListsJson, prefs.focus, prefs.unlocked, prefs.allowedApps, palette,
+        Apps.isDefaultHome(this), Apps.changeCount, IconPacks.generation,
+    )
+
+    private fun refresh() {
+        val state = screenState()
+        if (state == builtState) return
         build()
+        builtState = state
     }
 
     private fun build() {
@@ -84,7 +109,12 @@ class FocusActivity : ThemedActivity() {
         if (lists.isEmpty()) content.addView(Ui.text(this, getString(R.string.focus_no_lists), 16f).apply {
             setPadding(dp(4), dp(10), dp(4), dp(6))
         })
-        lists.forEach { content.addView(listRow(it)) }
+        // All lists at once: names and icons are read in parallel and come from the process/disk cache.
+        val apps = lists.map { Apps.allowed(this, it.apps) }
+        val icons = Icons.get(this, apps.flatMap { it.take(MAX_ICONS) }).iterator()
+        lists.forEachIndexed { i, list ->
+            content.addView(listRow(list, apps[i].size, List(minOf(apps[i].size, MAX_ICONS)) { icons.next() }))
+        }
         content.addView(Ui.button(this, getString(R.string.focus_new_list), if (lists.isEmpty()) Ui.ACCENT else Ui.TILE) {
             edit(Focus.newId())
         }.apply { gravity = Gravity.CENTER })
@@ -111,11 +141,11 @@ class FocusActivity : ThemedActivity() {
         }.apply { gravity = Gravity.CENTER })
     }
 
-    private fun listRow(list: FocusList): View = card().apply {
+    /** [count]: apps of the list still installed; [icons]: the first ones. */
+    private fun listRow(list: FocusList, count: Int, icons: List<Drawable>): View = card().apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         setOnClickListener { chooseDuration(list) }
-        val apps = Apps.allowed(context, list.apps)
         addView(LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             addView(LinearLayout(context).apply {
@@ -127,13 +157,13 @@ class FocusActivity : ThemedActivity() {
                 }, LinearLayout.LayoutParams(dp(14), dp(14)).apply { marginEnd = dp(8) })
                 addView(Ui.text(context, list.name, 20f, bold = true))
             })
-            addView(Ui.text(context, resources.getQuantityString(R.plurals.focus_apps, apps.size, apps.size), 14f, Ui.MUTED))
+            addView(Ui.text(context, resources.getQuantityString(R.plurals.focus_apps, count, count), 14f, Ui.MUTED))
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 setPadding(0, dp(8), 0, 0)
-                apps.take(MAX_ICONS).forEach { app ->
+                icons.forEach { icon ->
                     addView(ImageView(context).apply {
-                        setImageDrawable(app.icon(context))
+                        setImageDrawable(icon)
                         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                     }, LinearLayout.LayoutParams(dp(28), dp(28)).apply { marginEnd = dp(8) })
                 }

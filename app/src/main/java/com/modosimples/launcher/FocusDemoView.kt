@@ -83,6 +83,13 @@ class FocusDemoView(context: Context) : View(context) {
         if (ValueAnimator.areAnimatorsEnabled()) animator.start() else { t = STILL; invalidate() }
     }
 
+    /** Hidden (screen off, another app in front): stops drawing frames nobody sees. */
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        if (!animator.isStarted) return
+        if (visibility == VISIBLE) animator.resume() else animator.pause()
+    }
+
     override fun onDetachedFromWindow() {
         animator.cancel()
         super.onDetachedFromWindow()

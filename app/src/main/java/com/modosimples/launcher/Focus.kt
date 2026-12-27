@@ -85,12 +85,21 @@ object Focus {
     // ---------- Ready-made lists ----------
 
     /**
-     * Creates two lists to start with, from the apps this phone has: "Work and study" and
-     * "Essentials". Only once; they are regular lists, which can be edited and deleted.
+     * Saves the ready-made lists made by [sampleLists]. Only once (on the main thread, so it can't
+     * race with the user's own changes); they are regular lists, which can be edited and deleted.
      */
-    fun addSamples(ctx: Context, prefs: Prefs) {
+    fun addSamples(prefs: Prefs, samples: List<FocusList>) {
         if (prefs.focusSamplesAdded) return
         prefs.focusSamplesAdded = true
+        if (samples.isNotEmpty()) write(prefs, lists(prefs) + samples)
+    }
+
+    /**
+     * Two lists to start with, from the apps this phone has: "Work and study" and "Essentials".
+     * Many system calls (the full app list and one query per kind of app): call it off the main thread.
+     */
+    fun sampleLists(ctx: Context): List<FocusList> {
+        val samples = mutableListOf<FocusList>()
         val personal = Apps.launchable(ctx).filterNot { it.isWork }
         val installed = personal.map { it.key }.toSet()
 
@@ -103,7 +112,7 @@ object Focus {
         }
         fun add(name: Int, apps: List<String?>) {
             val found = apps.filterNotNull().filter { it in installed }.distinct().take(MAX_SAMPLE_APPS)
-            if (found.isNotEmpty()) save(prefs, FocusList(newId(), ctx.getString(name), found))
+            if (found.isNotEmpty()) samples += FocusList(newId(), ctx.getString(name), found)
         }
 
         val productivity = personal
@@ -123,6 +132,7 @@ object Focus {
             appFor(category(Intent.CATEGORY_APP_MAPS)),
             appFor(Intent(AlarmClock.ACTION_SHOW_ALARMS)),
         ))
+        return samples
     }
 
     private const val WHATSAPP = "com.whatsapp"

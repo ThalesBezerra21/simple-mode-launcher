@@ -55,6 +55,8 @@ class NormalModeService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // The notification was swiped away: it must be posted again even if nothing changed.
+        if (intent?.getBooleanExtra(EXTRA_REPOST, false) == true) shown = null
         refresh()
         return if (prefs.unlocked || prefs.focus != null) START_STICKY else START_NOT_STICKY
     }
@@ -69,12 +71,12 @@ class NormalModeService : Service() {
         val focus = prefs.focus
         when {
             focus != null -> {
-                show(FOCUS_ID, focusNotification(focus))
+                show(FOCUS_ID, focus) { focusNotification(focus) }
                 focus.until?.let {
                     handler.postDelayed(refreshLater, (it - System.currentTimeMillis()).coerceAtLeast(0) + 50)
                 }
             }
-            prefs.unlocked -> show(NORMAL_ID, normalNotification())
+            prefs.unlocked -> show(NORMAL_ID, NORMAL_ID) { normalNotification() }
             else -> stopSelf()
         }
     }
@@ -87,7 +89,18 @@ class NormalModeService : Service() {
         }
     }
 
-    private fun show(id: Int, notification: Notification) {
+    /**
+     * What the notification on screen shows. The home screen starts this service every time it
+     * opens and the screen turns on and off all the time: posting the same notification again
+     * costs several system calls on the main thread (channel, intents, foreground), so it's skipped.
+     */
+    private var shown: Any? = null
+
+    /** Posts the notification [id], built by [build], unless the one on screen already shows [state]. */
+    private fun show(id: Int, state: Any, build: () -> Notification) {
+        val key = listOf(id, state, resources.configuration.locales)
+        if (key == shown) return
+        val notification = build()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(id, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         } else {
@@ -95,6 +108,7 @@ class NormalModeService : Service() {
         }
         // Only one of the two at a time.
         getSystemService(NotificationManager::class.java).cancel(if (id == FOCUS_ID) NORMAL_ID else FOCUS_ID)
+        shown = key
     }
 
     private fun builder(channel: String, name: String): Notification.Builder {
@@ -130,8 +144,9 @@ class NormalModeService : Service() {
                 Icon.createWithResource(this, R.drawable.ic_close), getString(R.string.focus_end),
                 openHome(2, HomeActivity.EXTRA_END_FOCUS)).build())
             // Android 14+ lets the user swipe away even ongoing notifications: puts it back.
-            .setDeleteIntent(PendingIntent.getService(this, 0, Intent(this, NormalModeService::class.java),
-                PendingIntent.FLAG_IMMUTABLE))
+            .setDeleteIntent(PendingIntent.getService(this, 0,
+                Intent(this, NormalModeService::class.java).putExtra(EXTRA_REPOST, true),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
         if (focus.until != null) {
             b.setWhen(focus.until).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
         } else {
@@ -156,6 +171,7 @@ class NormalModeService : Service() {
         private const val FOCUS_CHANNEL = "focus_mode"
         private const val NORMAL_ID = 1 // 2 = UsageGuardService
         private const val FOCUS_ID = 3
+        private const val EXTRA_REPOST = "repost"
 
         private fun homeIntent(ctx: Context) = Intent(ctx, HomeActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
