@@ -254,6 +254,9 @@
     <string name="focus_blocked_title">「%1$s」はこの集中リストにありません</string>
     <string name="focus_blocked_body">集中モードがオンです。リスト「%1$s」のアプリだけを開けます。</string>
     <string name="focus_delete_q">リスト「%1$s」を削除しますか？</string>
+    <string name="focus_dnd">サイレント モード</string>
+    <string name="focus_dnd_access">リスト「%1$s」は集中モード中にサイレント モードをオンにします。許可するには、次の画面で %2$s をオンにしてください。通話やアラームなど、Android で設定した例外はそのまま有効です。</string>
+    <string name="focus_dnd_without">使わずに開始</string>
     <string name="focus_help">集中モードの使い方</string>
     <string name="focus_help_list">リストをタップすると、そのリストのアプリだけを開けます。</string>
     <string name="focus_help_time">続ける時間を選ぶか、オフにするまで続けます。</string>

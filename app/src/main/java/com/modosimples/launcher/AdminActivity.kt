@@ -223,7 +223,7 @@ class AdminActivity : ThemedActivity() {
             row(getString(R.string.default_launcher),
                 getString(if (isDefault) R.string.yes else R.string.no),
                 valueColor = if (isDefault) Ui.MUTED else Ui.DANGER, needsPin = true) {
-                protectedAction { openOutside(Intent(Settings.ACTION_HOME_SETTINGS)) }
+                protectedAction { Kiosk.openOutside(this, prefs, Intent(Settings.ACTION_HOME_SETTINGS)) }
             },
             row(getString(R.string.full_lock), onOff(owner)) { showFullLockInfo(owner) },
         )
@@ -522,7 +522,7 @@ class AdminActivity : ThemedActivity() {
                     .setNegativeButton(getString(R.string.cancel), null)
                 if (usage) {
                     b.setPositiveButton(getString(R.string.open_accessibility)) { _, _ ->
-                        protectedAction { openOutside(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                        protectedAction { Kiosk.openOutside(this, prefs, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
                     }
                 } else {
                     b.setPositiveButton(getString(R.string.allow_usage_access)) { _, _ ->
@@ -549,7 +549,7 @@ class AdminActivity : ThemedActivity() {
             startActivity(Intent(this, AppPickerActivity::class.java))
             return
         }
-        Focus.stop(prefs)
+        Focus.stop(this, prefs)
         prefs.unlocked = false
         startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         finish()
@@ -557,7 +557,7 @@ class AdminActivity : ThemedActivity() {
 
     private fun exitSimpleMode() = protectedAction {
         Stats.countExit(this)
-        Focus.stop(prefs)
+        Focus.stop(this, prefs)
         prefs.unlocked = true
         // HomeActivity ends the full lock and opens normal mode.
         startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -566,30 +566,14 @@ class AdminActivity : ThemedActivity() {
 
     /** Back to the mode underneath; HomeActivity applies it. */
     private fun endFocus() {
-        Focus.stop(prefs)
+        Focus.stop(this, prefs)
         startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         finish()
     }
 
-    /** Opens another app; with full lock on this isn't allowed. */
-    private fun openOutside(intent: Intent) {
-        if (Kiosk.isActive(this)) {
-            Toast.makeText(this, getString(R.string.available_in_normal_mode), Toast.LENGTH_LONG).show()
-        } else {
-            // The protection (GuardService) allows this system screen until coming back here.
-            if (prefs.restricted) Kiosk.allowExternal(this, prefs, intent)
-            try {
-                startActivity(intent)
-            } catch (_: Exception) {
-                Kiosk.clearExternal(this, prefs)
-                Toast.makeText(this, getString(R.string.could_not_open), Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
     /** Opens the system screen where usage data access is granted. */
     private fun openUsageAccessSettings() {
-        openOutside(Stats.usageAccessIntent(this))
+        Kiosk.openOutside(this, prefs, Stats.usageAccessIntent(this))
     }
 
     private fun normalLauncherLabel(): String {

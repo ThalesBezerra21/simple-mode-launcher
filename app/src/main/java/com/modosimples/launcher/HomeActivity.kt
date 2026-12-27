@@ -67,7 +67,7 @@ class HomeActivity : Activity() {
         }
         // "End focus mode" button of the focus notification.
         if (intent?.getBooleanExtra(EXTRA_END_FOCUS, false) == true) {
-            Focus.stop(prefs)
+            Focus.stop(this, prefs)
             intent.removeExtra(EXTRA_END_FOCUS)
         }
     }
@@ -179,7 +179,7 @@ class HomeActivity : Activity() {
         })
         box.addView(Ui.button(ui, getString(R.string.focus_end), Ui.ACCENT) {
             dialog.dismiss()
-            Focus.stop(prefs)
+            Focus.stop(this, prefs)
             showCurrentMode()
         }.apply { gravity = Gravity.CENTER })
         box.addView(Ui.button(ui, getString(R.string.cancel), Color.TRANSPARENT) { dialog.dismiss() }

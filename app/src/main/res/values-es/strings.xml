@@ -252,6 +252,9 @@
     <string name="focus_blocked_title">%1$s no está en esta lista de concentración</string>
     <string name="focus_blocked_body">El modo concentración está activo. Solo se pueden abrir las apps de la lista «%1$s».</string>
     <string name="focus_delete_q">¿Borrar la lista «%1$s»?</string>
+    <string name="focus_dnd">No molestar</string>
+    <string name="focus_dnd_access">La lista “%1$s” activa No molestar mientras el modo concentración está activo. Para permitirlo, activa %2$s en la siguiente pantalla. Las excepciones que elegiste en Android, como llamadas y alarmas, siguen valiendo.</string>
+    <string name="focus_dnd_without">Empezar sin esto</string>
     <string name="focus_help">Cómo funciona el modo concentración</string>
     <string name="focus_help_list">Toca una lista: solo se abrirán sus apps.</string>
     <string name="focus_help_time">Elige por cuánto tiempo, o déjalo activo hasta que lo desactives.</string>

@@ -120,6 +120,10 @@ notifications are turned off for the app.
   a photo), icon size, tile style, icon pack, app names, font and app order. Whatever isn't changed
   follows the app's **Appearance** screen, and **Use default** undoes a change. It shows only while
   focus mode is on; the app theme and the lock screen don't change.
+- Each list turns on Android's **Do Not Disturb** while it's in use, and turns it off at the end (unless
+  it was already on). It's on by default and can be turned off while editing the list. The exceptions
+  chosen in Android (calls, alarms...) still apply. The first time, it asks for Do Not Disturb access;
+  **Start without it** turns the option off for that list.
 - It works from normal mode and from simple mode, and goes back to the same mode when it ends. If
   "Re-enable simple mode on screen off" is on and the screen turns off meanwhile, it ends in simple mode.
 - From simple mode, it asks for the PIN only to start a list with apps outside simple mode (marked
@@ -199,6 +203,7 @@ list of languages shown in Android's app language setting is generated from thes
 | `AppearanceActivity.kt` | Background, size and style, with preview (default look or a focus list) |
 | `OrderActivity.kt` | App order |
 | `Focus.kt` | Focus mode: lists and the current session |
+| `Dnd.kt` | Do Not Disturb during focus mode |
 | `FocusActivity.kt` | Focus lists and starting focus mode |
 | `FocusDemoView.kt` | Animation in the popup that explains focus mode |
 | `SimpleScreenView.kt` | The simple screen (used on the home screen and in the preview) |

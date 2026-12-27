@@ -56,6 +56,11 @@ class Prefs(ctx: Context) : ScreenLook {
     /** End of the current session (0 = until it's turned off). */
     val focusUntil: Long get() = sp.getLong(KEY_FOCUS_UNTIL, 0)
 
+    /** Focus mode turned Do Not Disturb on, and must turn it off (see [Dnd]). */
+    var dndOn: Boolean
+        get() = sp.getBoolean(KEY_DND_ON, false)
+        set(v) = sp.edit().putBoolean(KEY_DND_ON, v).apply()
+
     /** The popup that explains focus mode was already shown. */
     var focusHelpSeen: Boolean
         get() = sp.getBoolean(KEY_FOCUS_HELP, false)
@@ -203,6 +208,7 @@ class Prefs(ctx: Context) : ScreenLook {
         private const val KEY_FOCUS_LIST = "focus_list"
         private const val KEY_FOCUS_HELP = "focus_help_seen"
         private const val KEY_FOCUS_SAMPLES = "focus_samples_added"
+        private const val KEY_DND_ON = "focus_dnd_on"
         private const val KEY_FOCUS_UNTIL = "focus_until"
         private const val KEY_WALLPAPER = "wallpaper"
         private const val KEY_THEME = "theme_mode"

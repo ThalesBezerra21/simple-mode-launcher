@@ -257,6 +257,9 @@
     <string name="focus_blocked_title">%1$s इस फ़ोकस सूची में नहीं है</string>
     <string name="focus_blocked_body">फ़ोकस मोड चालू है। सिर्फ़ “%1$s” सूची के ऐप खोले जा सकते हैं।</string>
     <string name="focus_delete_q">“%1$s” सूची मिटाएँ?</string>
+    <string name="focus_dnd">परेशान न करें</string>
+    <string name="focus_dnd_access">फ़ोकस मोड चालू रहने पर “%1$s” सूची “परेशान न करें” चालू करती है। अनुमति देने के लिए अगली स्क्रीन पर %2$s चालू करें। Android में चुने गए अपवाद, जैसे कॉल और अलार्म, लागू रहेंगे।</string>
+    <string name="focus_dnd_without">इसके बिना शुरू करें</string>
     <string name="focus_help">फ़ोकस मोड कैसे काम करता है</string>
     <string name="focus_help_list">किसी सूची पर टैप करें: सिर्फ़ उसके ऐप खुलेंगे।</string>
     <string name="focus_help_time">समय चुनें, या इसे तब तक चालू रखें जब तक आप बंद न करें।</string>

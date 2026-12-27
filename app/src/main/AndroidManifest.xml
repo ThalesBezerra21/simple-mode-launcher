@@ -13,6 +13,8 @@
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <!-- Update the app from the GitHub releases (Settings > New version; see Updates) -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Do Not Disturb during focus mode (the user grants it in Settings) -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <!-- Usage time: screen on/unlocked events (the user grants it in Settings) -->
     <uses-permission
         android:name="android.permission.PACKAGE_USAGE_STATS"

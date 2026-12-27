@@ -254,6 +254,9 @@
     <string name="focus_blocked_title">“%1$s”不在此专注列表中</string>
     <string name="focus_blocked_body">专注模式已开启。只能打开“%1$s”列表中的应用。</string>
     <string name="focus_delete_q">删除“%1$s”列表？</string>
+    <string name="focus_dnd">勿扰模式</string>
+    <string name="focus_dnd_access">专注模式开启期间，列表“%1$s”会打开勿扰模式。如需允许，请在下一个界面中开启“%2$s”。你在 Android 中设置的例外（如来电和闹钟）仍然有效。</string>
+    <string name="focus_dnd_without">不使用并开始</string>
     <string name="focus_help">专注模式如何使用</string>
     <string name="focus_help_list">点按一个列表：只能打开其中的应用。</string>
     <string name="focus_help_time">选择持续多久，或一直开启直到你关闭。</string>

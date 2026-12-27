@@ -254,6 +254,9 @@
     <string name="focus_blocked_title">%1$s tidak ada di daftar fokus ini</string>
     <string name="focus_blocked_body">Mode fokus aktif. Hanya aplikasi di daftar “%1$s” yang bisa dibuka.</string>
     <string name="focus_delete_q">Hapus daftar “%1$s”?</string>
+    <string name="focus_dnd">Jangan Ganggu</string>
+    <string name="focus_dnd_access">Daftar “%1$s” mengaktifkan Jangan Ganggu selama mode fokus aktif. Untuk mengizinkan, aktifkan %2$s di layar berikutnya. Pengecualian yang Anda pilih di Android, seperti panggilan dan alarm, tetap berlaku.</string>
+    <string name="focus_dnd_without">Mulai tanpa ini</string>
     <string name="focus_help">Cara kerja mode fokus</string>
     <string name="focus_help_list">Ketuk sebuah daftar: hanya aplikasinya yang bisa dibuka.</string>
     <string name="focus_help_time">Pilih berapa lama, atau biarkan aktif sampai Anda mematikannya.</string>

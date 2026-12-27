@@ -252,6 +252,9 @@
     <string name="focus_blocked_title">%1$s não está nesta lista de foco</string>
     <string name="focus_blocked_body">O modo foco está ativo. Só os apps da lista “%1$s” podem ser abertos.</string>
     <string name="focus_delete_q">Apagar a lista “%1$s”?</string>
+    <string name="focus_dnd">Não perturbe</string>
+    <string name="focus_dnd_access">A lista “%1$s” liga o Não perturbe enquanto o modo foco está ativo. Para permitir, ative %2$s na próxima tela. As exceções que você escolheu no Android, como chamadas e alarmes, continuam valendo.</string>
+    <string name="focus_dnd_without">Começar sem</string>
     <string name="focus_help">Como funciona o modo foco</string>
     <string name="focus_help_list">Toque em uma lista: só os apps dela vão abrir.</string>
     <string name="focus_help_time">Escolha por quanto tempo, ou deixe ativo até você desativar.</string>

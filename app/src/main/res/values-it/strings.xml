@@ -260,6 +260,9 @@
     <string name="focus_blocked_title">%1$s non è in questa lista di concentrazione</string>
     <string name="focus_blocked_body">La modalità concentrazione è attiva. Si possono aprire solo le app della lista “%1$s”.</string>
     <string name="focus_delete_q">Eliminare la lista “%1$s”?</string>
+    <string name="focus_dnd">Non disturbare</string>
+    <string name="focus_dnd_access">La lista “%1$s” attiva Non disturbare durante la modalità concentrazione. Per consentirlo, attiva %2$s nella schermata successiva. Le eccezioni scelte in Android, come chiamate e sveglie, restano valide.</string>
+    <string name="focus_dnd_without">Avvia senza</string>
     <string name="focus_help">Come funziona la modalità concentrazione</string>
     <string name="focus_help_list">Tocca una lista: si apriranno solo le sue app.</string>
     <string name="focus_help_time">Scegli per quanto tempo, o lasciala attiva finché non la disattivi.</string>

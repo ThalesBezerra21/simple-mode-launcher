@@ -257,6 +257,9 @@
     <string name="focus_blocked_title">%1$s ist nicht in dieser Fokusliste</string>
     <string name="focus_blocked_body">Der Fokusmodus ist aktiv. Nur die Apps der Liste „%1$s“ lassen sich öffnen.</string>
     <string name="focus_delete_q">Liste „%1$s“ löschen?</string>
+    <string name="focus_dnd">Bitte nicht stören</string>
+    <string name="focus_dnd_access">Die Liste „%1$s“ schaltet „Bitte nicht stören“ ein, solange der Fokusmodus an ist. Aktiviere dafür %2$s auf dem nächsten Bildschirm. Deine Ausnahmen in Android, etwa Anrufe und Wecker, gelten weiterhin.</string>
+    <string name="focus_dnd_without">Ohne starten</string>
     <string name="focus_help">So funktioniert der Fokusmodus</string>
     <string name="focus_help_list">Tippe auf eine Liste: Nur ihre Apps lassen sich öffnen.</string>
     <string name="focus_help_time">Wähle, wie lange, oder lass ihn an, bis du ihn ausschaltest.</string>
