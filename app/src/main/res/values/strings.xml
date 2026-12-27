@@ -174,6 +174,13 @@
     <string name="stats_desc_no_access">Usage time unavailable: access to usage data has not been allowed.</string>
     <string name="stats_desc_times">Usage time in simple mode: %1$s. Usage time in normal mode: %2$s.</string>
     <string name="usage_header">USAGE TIME</string>
+    <string name="usage_by_app">See by app</string>
+    <string name="usage_today">Usage today</string>
+    <string name="usage_whole_day">Whole day</string>
+    <string name="usage_other">Other</string>
+    <string name="usage_other_apps">Other apps</string>
+    <string name="usage_empty">No usage today yet.</string>
+    <string name="usage_hint">Tap an hour to see its apps, or an app to see its hours.</string>
     <string name="choose_one_app">Choose at least one app first</string>
     <string name="available_in_normal_mode">Available in normal mode</string>
     <string name="this_app_list">Full launcher</string>

@@ -387,9 +387,13 @@ class AdminActivity : ThemedActivity() {
             addView(timeColumn(getString(R.string.normal_mode), day.normalMs.takeUnless { day.loading }, NORMAL_COLOR),
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         })
+        card.addView(Ui.text(this, getString(R.string.usage_by_app) + "  ›", 15f, Ui.ACCENT, bold = true)
+            .apply { setPadding(0, dp(14), 0, 0) })
+        card.setOnClickListener { startActivity(Intent(this, UsageActivity::class.java)) }
         card.contentDescription = resources.getQuantityString(R.plurals.stats_desc_exits, day.exits, day.exits) +
             if (day.loading) "" else " " +
-                getString(R.string.stats_desc_times, Stats.formatDuration(day.simpleMs), Stats.formatDuration(day.normalMs))
+                getString(R.string.stats_desc_times, Stats.formatDuration(day.simpleMs), Stats.formatDuration(day.normalMs)) +
+                " " + getString(R.string.usage_by_app)
         return card
     }
 

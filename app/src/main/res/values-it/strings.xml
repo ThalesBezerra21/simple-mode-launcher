@@ -177,6 +177,13 @@
     <string name="stats_desc_no_access">Tempo di utilizzo non disponibile: l\'accesso ai dati di utilizzo non è stato consentito.</string>
     <string name="stats_desc_times">Tempo di utilizzo in modalità semplice: %1$s. Tempo di utilizzo in modalità normale: %2$s.</string>
     <string name="usage_header">TEMPO DI UTILIZZO</string>
+    <string name="usage_by_app">Vedi per app</string>
+    <string name="usage_today">Utilizzo di oggi</string>
+    <string name="usage_whole_day">Tutto il giorno</string>
+    <string name="usage_other">Altro</string>
+    <string name="usage_other_apps">Altre app</string>
+    <string name="usage_empty">Ancora nessun utilizzo oggi.</string>
+    <string name="usage_hint">Tocca un\'ora per vedere le sue app, o un\'app per vedere le sue ore.</string>
     <string name="choose_one_app">Prima scegli almeno un\'app</string>
     <string name="available_in_normal_mode">Disponibile in modalità normale</string>
     <string name="this_app_list">Launcher completo</string>
