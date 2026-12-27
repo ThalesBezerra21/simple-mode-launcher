@@ -161,11 +161,11 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
     private var wallpaperKey: String? = null
     private var fontId: String? = null
 
-    /** Applies background and font; does nothing if nothing changed (called every time it goes back home). */
-    fun applyWallpaper(prefs: Prefs) {
-        val key = Look.wallpaperKey(context, prefs)
+    /** Applies the background [choice] and the font; does nothing if nothing changed (called every time it goes back home). */
+    fun applyWallpaper(prefs: Prefs, choice: String = prefs.wallpaper) {
+        val key = Look.wallpaperKey(context, choice)
         if (key != wallpaperKey) {
-            Look.applyWallpaper(context, prefs, wallpaper, scrim)
+            Look.applyWallpaper(choice, wallpaper, scrim)
             wallpaperKey = key
         }
         val font = prefs.labelFont

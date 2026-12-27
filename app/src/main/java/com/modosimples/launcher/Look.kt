@@ -97,38 +97,72 @@ object Look {
 
     /** Palette of the "From background" theme: the built-in background's, or generated from the photo. */
     fun wallpaperPalette(ctx: Context, prefs: Prefs): Palette {
-        if (prefs.wallpaper == "image") {
-            val bmp = wallpaperBitmap(ctx)
-            if (bmp != null) {
-                if (photoPalette == null || photoPaletteStamp != cachedStamp) {
-                    photoPalette = Palette.fromBitmap(bmp)
-                    photoPaletteStamp = cachedStamp
-                }
-                return photoPalette!!
+        val bmp = wallpaperBitmap(ctx, prefs.wallpaper)
+        if (bmp != null) {
+            val stamp = photoFile(ctx, prefs.wallpaper)!!.lastModified()
+            if (photoPalette == null || photoPaletteStamp != stamp) {
+                photoPalette = Palette.fromBitmap(bmp)
+                photoPaletteStamp = stamp
             }
+            return photoPalette!!
         }
-        val idx = (prefs.wallpaper.removePrefix("preset:").toIntOrNull() ?: 1).coerceIn(PRESETS.indices)
-        return PRESETS[idx].theme
+        return PRESETS[presetIndex(prefs.wallpaper)].theme
     }
 
+    /** The photo of the default background. */
+    const val PHOTO = "image"
+    /** Photo of a focus list: followed by the file name. */
+    private const val FOCUS_PHOTO = "photo:"
+
+    private fun presetIndex(choice: String) =
+        (choice.removePrefix("preset:").toIntOrNull() ?: 1).coerceIn(PRESETS.indices)
+
     private fun wallpaperFile(ctx: Context) = File(ctx.filesDir, "wallpaper.jpg")
+    private fun focusPhotos(ctx: Context) = File(ctx.filesDir, "focus_wallpapers")
 
-    private var cachedBitmap: Bitmap? = null
-    private var cachedStamp = 0L
+    /** File of the photo of [choice], or null for a built-in background. */
+    private fun photoFile(ctx: Context, choice: String): File? = when {
+        choice == PHOTO -> wallpaperFile(ctx)
+        choice.startsWith(FOCUS_PHOTO) -> File(focusPhotos(ctx), choice.removePrefix(FOCUS_PHOTO))
+        else -> null
+    }
 
-    /** Photo chosen by the user (resized), or null. */
-    fun wallpaperBitmap(ctx: Context): Bitmap? {
-        val f = wallpaperFile(ctx)
-        if (!f.exists()) return null
-        if (cachedBitmap == null || cachedStamp != f.lastModified()) {
-            cachedBitmap = Perf.section("Look.decodeWallpaper") { BitmapFactory.decodeFile(f.path) }
-            cachedStamp = f.lastModified()
-        }
-        return cachedBitmap
+    fun isPhoto(choice: String) = choice == PHOTO || choice.startsWith(FOCUS_PHOTO)
+
+    private class Photo(val stamp: Long, val bitmap: Bitmap)
+    /** The last two photos: the default background and the one of the focus list in use. */
+    private val photos = object : LinkedHashMap<String, Photo>(4, 0.75f, true) {
+        override fun removeEldestEntry(eldest: Map.Entry<String, Photo>) = size > 2
+    }
+
+    /** Photo of [choice] (resized), or null if it's a built-in background or the file is gone. */
+    fun wallpaperBitmap(ctx: Context, choice: String): Bitmap? {
+        val f = photoFile(ctx, choice) ?: return null
+        val stamp = f.lastModified() // 0 if it doesn't exist
+        if (stamp == 0L) return null
+        photos[choice]?.takeIf { it.stamp == stamp }?.let { return it.bitmap }
+        val bmp = Perf.section("Look.decodeWallpaper") { BitmapFactory.decodeFile(f.path) } ?: return null
+        photos[choice] = Photo(stamp, bmp)
+        return bmp
+    }
+
+    /** Saves a photo for a focus list and returns its choice value, or null if it didn't work. */
+    @BackgroundThread
+    fun saveFocusPhoto(ctx: Context, uri: Uri): String? {
+        val dir = focusPhotos(ctx).apply { mkdirs() }
+        // A new name each time: the list keeps the old photo until the change is saved.
+        val file = File(dir, java.util.UUID.randomUUID().toString() + ".jpg")
+        return if (saveWallpaper(ctx, uri, file)) FOCUS_PHOTO + file.name else null
+    }
+
+    /** Deletes the photos that no focus list uses anymore. */
+    fun cleanFocusPhotos(ctx: Context, prefs: Prefs) {
+        val used = Focus.lists(prefs).mapNotNull { it.wallpaper?.removePrefix(FOCUS_PHOTO) }
+        focusPhotos(ctx).listFiles()?.forEach { if (it.name !in used) it.delete() }
     }
 
     /** Copies the chosen photo to the app's storage, scaled down to the screen size. */
-    fun saveWallpaper(ctx: Context, uri: Uri): Boolean = try {
+    fun saveWallpaper(ctx: Context, uri: Uri, to: File = wallpaperFile(ctx)): Boolean = try {
         val dm = ctx.resources.displayMetrics
         val target = max(dm.widthPixels, dm.heightPixels)
         val bmp: Bitmap = if (Build.VERSION.SDK_INT >= 28) {
@@ -150,37 +184,31 @@ object Look {
                 BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
             }!!
         }
-        wallpaperFile(ctx).outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+        to.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 90, it) }
         true
     } catch (e: Exception) {
         false
     }
 
-    /** Identifies the current background: changes when the choice or the saved photo changes. */
-    fun wallpaperKey(ctx: Context, prefs: Prefs): String {
-        val choice = prefs.wallpaper
-        return if (choice == "image") choice + "|" + wallpaperFile(ctx).lastModified() else choice
+    /** Identifies the background [choice]: changes when the choice or the saved photo changes. */
+    fun wallpaperKey(ctx: Context, choice: String): String =
+        photoFile(ctx, choice)?.let { choice + "|" + it.lastModified() } ?: choice
+
+    /** Shows the background [choice] in [image]. Returns true if it's a photo. */
+    fun setBackground(image: ImageView, choice: String): Boolean {
+        val bmp = wallpaperBitmap(image.context, choice)
+        if (bmp != null) image.setImageBitmap(bmp) else image.setImageDrawable(presetDrawable(presetIndex(choice)))
+        return bmp != null
     }
 
-    /** Applies the chosen background to an ImageView and adjusts the dark overlay on top. */
-    fun applyWallpaper(ctx: Context, prefs: Prefs, image: ImageView, scrim: View) {
-        val bmp = if (prefs.wallpaper == "image") wallpaperBitmap(ctx) else null
-        if (bmp != null) {
-            image.setImageBitmap(bmp)
+    /** Applies the background [choice] to an ImageView and adjusts the dark overlay on top. */
+    fun applyWallpaper(choice: String, image: ImageView, scrim: View) {
+        scrim.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, when {
             // Darkens more at the top (clock) and at the bottom, so the text stays readable.
-            scrim.background = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.argb(150, 0, 0, 0), Color.argb(60, 0, 0, 0), Color.argb(110, 0, 0, 0))
-            )
-        } else {
-            val idx = (prefs.wallpaper.removePrefix("preset:").toIntOrNull() ?: 1).coerceIn(PRESETS.indices)
-            image.setImageDrawable(presetDrawable(idx))
-            scrim.background = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                if (PRESETS[idx].light) intArrayOf(Color.argb(120, 0, 0, 0), Color.argb(45, 0, 0, 0), Color.argb(80, 0, 0, 0))
-                else intArrayOf(Color.argb(70, 0, 0, 0), Color.TRANSPARENT, Color.argb(40, 0, 0, 0))
-            )
-        }
+            setBackground(image, choice) -> intArrayOf(Color.argb(150, 0, 0, 0), Color.argb(60, 0, 0, 0), Color.argb(110, 0, 0, 0))
+            PRESETS[presetIndex(choice)].light -> intArrayOf(Color.argb(120, 0, 0, 0), Color.argb(45, 0, 0, 0), Color.argb(80, 0, 0, 0))
+            else -> intArrayOf(Color.argb(70, 0, 0, 0), Color.TRANSPARENT, Color.argb(40, 0, 0, 0))
+        })
     }
 
     // ---------- Lock screen ----------
