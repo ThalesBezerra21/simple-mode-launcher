@@ -115,6 +115,7 @@ object IconPackDownloads {
         notifyListeners()
     }
 
+    @BackgroundThread
     private fun download(ctx: Context, pack: Pack): Failure? {
         val dir = dir(ctx)
         if (!dir.isDirectory && !dir.mkdirs()) return Failure.STORAGE

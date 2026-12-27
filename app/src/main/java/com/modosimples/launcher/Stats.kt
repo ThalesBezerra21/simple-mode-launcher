@@ -186,6 +186,7 @@ object Stats {
     }
 
     /** Today's numbers. Slow (~0.1 s): call off the main thread. */
+    @BackgroundThread
     fun today(ctx: Context, prefs: Prefs): Day = Perf.section("Stats.today") { todayNow(ctx, prefs) }
 
     private fun todayNow(ctx: Context, prefs: Prefs): Day {
