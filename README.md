@@ -117,9 +117,10 @@ notifications are turned off for the app.
   browser, calculator, productivity apps) and **Essentials** (phone, messages, contacts, camera, maps,
   clock). They can be edited or deleted.
 - Each list can have its own look, under **Appearance** while editing it: background (a built-in one or
-  a photo), icon size, tile style, icon pack, app names, font and app order. Whatever isn't changed
+  a photo), theme, icon size, tile style, icon pack, app names, font and app order. Whatever isn't changed
   follows the app's **Appearance** screen, and **Use default** undoes a change. It shows only while
-  focus mode is on; the app theme and the lock screen don't change.
+  focus mode is on; the lock screen doesn't change. The theme (popups and settings screens) takes the
+  colors of the list's background by default, whatever the app's theme is.
 - Each list turns on Android's **Do Not Disturb** while it's in use, and turns it off at the end (unless
   it was already on). It's on by default and can be turned off while editing the list. The exceptions
   chosen in Android (calls, alarms...) still apply. The first time, it asks for Do Not Disturb access;

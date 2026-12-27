@@ -92,21 +92,18 @@ object Look {
         return p.art?.let { ArtWallpaper(it) } ?: GradientDrawable(GradientDrawable.Orientation.TL_BR, p.colors)
     }
 
-    private var photoPalette: Palette? = null
-    private var photoPaletteStamp = -1L
+    /** Palettes of the last photos, by [wallpaperKey]: the default one, the focus list's and the one being edited. */
+    private val photoPalettes = object : LinkedHashMap<String, Palette>(4, 0.75f, true) {
+        override fun removeEldestEntry(eldest: Map.Entry<String, Palette>) = size > 3
+    }
 
     /** Palette of the "From background" theme: the built-in background's, or generated from the photo. */
-    fun wallpaperPalette(ctx: Context, prefs: Prefs): Palette {
-        val bmp = wallpaperBitmap(ctx, prefs.wallpaper)
-        if (bmp != null) {
-            val stamp = photoFile(ctx, prefs.wallpaper)!!.lastModified()
-            if (photoPalette == null || photoPaletteStamp != stamp) {
-                photoPalette = Palette.fromBitmap(bmp)
-                photoPaletteStamp = stamp
-            }
-            return photoPalette!!
-        }
-        return PRESETS[presetIndex(prefs.wallpaper)].theme
+    fun wallpaperPalette(ctx: Context, choice: String): Palette {
+        if (!hasPhoto(ctx, choice)) return PRESETS[presetIndex(choice)].theme
+        val key = wallpaperKey(ctx, choice)
+        photoPalettes[key]?.let { return it }
+        val bmp = wallpaperBitmap(ctx, choice) ?: return PRESETS[presetIndex(choice)].theme
+        return Palette.fromBitmap(bmp).also { photoPalettes[key] = it }
     }
 
     /** The photo of the default background. */

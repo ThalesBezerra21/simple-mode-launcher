@@ -42,7 +42,7 @@ class Prefs(ctx: Context) : ScreenLook {
     /** Apps that may open while [restricted]: the focus list, or the simple mode apps. */
     val activeApps: List<String> get() = focus?.list?.apps ?: allowedApps
 
-    /** Look of the simple screen now: the one of the focus list in use, or the default one. */
+    /** Look of the app now: the one of the focus list in use, or the default one. */
     val activeLook: ScreenLook get() = focus?.let { FocusLook(this, it.list.look) } ?: this
 
     /** Focus lists, as JSON (read and written by [Focus]). */
@@ -103,7 +103,7 @@ class Prefs(ctx: Context) : ScreenLook {
         set(v) = sp.edit().putString(KEY_WALLPAPER, v).apply()
 
     /** Theme of the app's screens: [Theme.MODE_DARK], _LIGHT, _SYSTEM or _WALLPAPER (background colors, the default). */
-    var themeMode: Int
+    override var themeMode: Int
         get() = sp.getInt(KEY_THEME, Theme.MODE_WALLPAPER)
         set(v) = sp.edit().putInt(KEY_THEME, v).apply()
 

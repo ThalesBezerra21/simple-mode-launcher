@@ -27,7 +27,7 @@ import kotlin.concurrent.thread
 /**
  * Background, tile size and style, with a live preview of the simple screen. Changes the default
  * look or, with [EXTRA_LIST], the look of a focus list, which goes back in the result without being
- * saved. The options of the whole app (theme, app font...) only show for the default look.
+ * saved. The options of the whole app (app font, lock screen...) only show for the default look.
  */
 class AppearanceActivity : ThemedActivity() {
 
@@ -60,13 +60,14 @@ class AppearanceActivity : ThemedActivity() {
     private val fontRows = HashMap<String, HorizontalScrollView>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+        // Before the base class, which applies the theme of [look].
         prefs = Prefs(this)
         (savedInstanceState?.getString(EXTRA_LIST) ?: intent.getStringExtra(EXTRA_LIST))?.let {
             focusList = Focus.unpack(it)
             focusLook = FocusLook(prefs, focusList!!.look)
         }
         look = focusLook ?: prefs
+        super.onCreate(savedInstanceState)
         restoreScrollY = savedInstanceState?.getInt(STATE_SCROLL)
 
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -77,6 +78,9 @@ class AppearanceActivity : ThemedActivity() {
         }
         setContentView(scroll)
     }
+
+    /** The theme being edited, which may not be the one in use. */
+    override fun themeLook(): ScreenLook = look
 
     override fun onResume() {
         super.onResume()
@@ -141,19 +145,17 @@ class AppearanceActivity : ThemedActivity() {
             refreshPreview()
         }
 
-        if (list == null) {
-            content.addView(dailyShuffleSwitch())
-            section(getString(R.string.theme))
-            content.addView(segmented(
-                listOf(
-                    getString(R.string.theme_dark) to getString(R.string.theme_dark_sub),
-                    getString(R.string.theme_light) to getString(R.string.theme_light_sub),
-                    getString(R.string.theme_system) to getString(R.string.theme_system_sub),
-                    getString(R.string.theme_wallpaper) to getString(R.string.theme_wallpaper_sub),
-                ),
-                prefs.themeMode
-        ) { prefs.themeMode = it; applyTheme() })
-        }
+        if (list == null) content.addView(dailyShuffleSwitch())
+        section(getString(R.string.theme), LookPart.THEME)
+        content.addView(segmented(
+            listOf(
+                getString(R.string.theme_dark) to getString(R.string.theme_dark_sub),
+                getString(R.string.theme_light) to getString(R.string.theme_light_sub),
+                getString(R.string.theme_system) to getString(R.string.theme_system_sub),
+                getString(R.string.theme_wallpaper) to getString(R.string.theme_wallpaper_sub),
+            ),
+            look.themeMode
+        ) { look.themeMode = it; applyTheme() })
 
         section(getString(R.string.background), LookPart.WALLPAPER)
         content.addView(Perf.section("Appearance.wallpapers") { wallpaperPicker() })
@@ -223,10 +225,9 @@ class AppearanceActivity : ThemedActivity() {
         preview.applyLook(look)
         for ((key, sw) in swatches) sw.mark(key == value)
         showDefault(LookPart.WALLPAPER)
-        if (focusList != null) return // the lock screen and the app colors follow the default background
-        syncLockScreen()
+        if (focusList == null) syncLockScreen() // the lock screen follows the default background
         // "From background" theme: the app colors follow the new background.
-        if (prefs.themeMode == Theme.MODE_WALLPAPER) applyTheme()
+        if (look.themeMode == Theme.MODE_WALLPAPER) applyTheme()
     }
 
     /** Applies the chosen theme to this screen right away, without closing it. */
@@ -610,7 +611,7 @@ class AppearanceActivity : ThemedActivity() {
         view.setOnClickListener {
             focusLook!!.reset(part)
             if (part == LookPart.ICON_PACK) syncIconPack()
-            build()
+            applyTheme() // the theme may follow the background
         }
         view.isClickable = changed
     }
@@ -648,7 +649,7 @@ class AppearanceActivity : ThemedActivity() {
             runOnUiThread {
                 if (choice != null) { look.wallpaper = choice; if (focusList == null) syncLockScreen() }
                 else Toast.makeText(this, getString(R.string.could_not_use_image), Toast.LENGTH_LONG).show()
-                build()
+                applyTheme() // the theme may follow the background
             }
         }
     }
