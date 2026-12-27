@@ -143,6 +143,9 @@
     <string name="activate_now">Attiva la modalità semplice</string>
     <string name="simple_screen">Schermata semplice</string>
     <string name="autolock">Riattiva la modalità semplice allo spegnimento dello schermo</string>
+    <string name="hide_notifications">Nascondi le notifiche delle altre app</string>
+    <string name="notification_access">Accesso alle notifiche</string>
+    <string name="notification_access_info">Le notifiche delle app non consentite in questo momento restano in attesa e appaiono quando esci dalla modalità semplice o dalla modalità concentrazione. Per questo, consenti l\'accesso alle notifiche per Modalità Semplice.\n\nSe Android dice che l\'impostazione è limitata, apri le informazioni dell\'app Modalità Semplice, tocca ⋮ e scegli \"Consenti impostazioni limitate\".</string>
     <string name="change_pin">Cambia PIN</string>
     <string name="default_launcher">Launcher predefinito</string>
     <string name="not_default_launcher">Il tasto Home non apre ancora la modalità semplice.</string>

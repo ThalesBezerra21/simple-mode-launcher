@@ -28,8 +28,8 @@ class FocusActivity : ThemedActivity() {
     private lateinit var prefs: Prefs
     private lateinit var content: LinearLayout
 
-    /** Starts focus mode after the PIN. */
-    private var pendingStart: (() -> Unit)? = null
+    /** Runs after the PIN. */
+    private var pendingAction: (() -> Unit)? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,6 +62,7 @@ class FocusActivity : ThemedActivity() {
 
     override fun onResume() {
         super.onResume()
+        Kiosk.clearExternal(this, prefs)
         refresh()
     }
 
@@ -70,6 +71,7 @@ class FocusActivity : ThemedActivity() {
     private fun screenState(): List<Any?> = listOf(
         prefs.focusListsJson, prefs.focus, prefs.unlocked, prefs.allowedApps, palette,
         Apps.isDefaultHome(this), Apps.changeCount, IconPacks.generation,
+        NotificationHider.hasAccess(this),
     )
 
     private fun refresh() {
@@ -118,6 +120,7 @@ class FocusActivity : ThemedActivity() {
         content.addView(Ui.button(this, getString(R.string.focus_new_list), if (lists.isEmpty()) Ui.ACCENT else Ui.TILE) {
             edit(Focus.newId())
         }.apply { gravity = Gravity.CENTER })
+        if (!NotificationHider.hasAccess(this)) content.addView(notificationCard())
         if (!Apps.isDefaultHome(this)) content.addView(
             Ui.text(this, getString(R.string.not_default_launcher), 14f, Ui.DANGER).apply { setPadding(dp(4), dp(12), dp(4), 0) })
     }
@@ -128,6 +131,18 @@ class FocusActivity : ThemedActivity() {
         layoutParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(10) }
+    }
+
+    /** Without notification access, notifications from outside the list still show: asks for it. */
+    private fun notificationCard(): View = card().apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(20), dp(18), dp(20), dp(18))
+        addView(Ui.text(context, getString(R.string.notification_access), 18f, bold = true))
+        addView(Ui.text(context, getString(R.string.notification_access_info), 15f, Ui.MUTED).apply { setPadding(0, dp(4), 0, dp(6)) })
+        addView(Ui.button(context, getString(R.string.allow_usage_access), Ui.BG) {
+            // It leaves to the system settings: from simple mode, that needs the PIN.
+            withPin(!prefs.unlocked) { openOutside(NotificationHider.accessIntent(this@FocusActivity)) }
+        }.apply { gravity = Gravity.CENTER })
     }
 
     private fun activeCard(focus: FocusSession): View = card().apply {
@@ -255,12 +270,15 @@ class FocusActivity : ThemedActivity() {
 
     /** The PIN comes last, right before starting: simple mode may come back with the dialogs open. */
     private fun start(list: FocusList, until: Long?) {
-        val action = {
+        withPin(Focus.needsPin(prefs, list.apps)) {
             Focus.start(prefs, list, until)
             goHome()
         }
-        if (!Focus.needsPin(prefs, list.apps)) return action()
-        pendingStart = action
+    }
+
+    private fun withPin(required: Boolean, action: () -> Unit) {
+        if (!required) return action()
+        pendingAction = action
         @Suppress("DEPRECATION")
         startActivityForResult(PinActivity.verify(this), REQ_PIN)
     }
@@ -270,8 +288,8 @@ class FocusActivity : ThemedActivity() {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode != REQ_PIN) return
-        val action = pendingStart
-        pendingStart = null
+        val action = pendingAction
+        pendingAction = null
         if (resultCode == RESULT_OK) action?.invoke()
     }
 

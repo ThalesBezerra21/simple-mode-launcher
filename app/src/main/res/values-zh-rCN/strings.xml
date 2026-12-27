@@ -141,6 +141,9 @@
     <string name="activate_now">开启简易模式</string>
     <string name="simple_screen">简易屏幕</string>
     <string name="autolock">屏幕关闭时重新开启简易模式</string>
+    <string name="hide_notifications">隐藏其他应用的通知</string>
+    <string name="notification_access">通知使用权</string>
+    <string name="notification_access_info">当前不允许的应用的通知会暂时保留，等你退出简易模式或专注模式后再显示。为此，请允许“简易模式”使用通知。\n\n如果 Android 提示该设置受限，请打开“简易模式”的应用信息，点按 ⋮，然后选择“允许受限制的设置”。</string>
     <string name="change_pin">更改 PIN 码</string>
     <string name="default_launcher">默认启动器</string>
     <string name="not_default_launcher">主屏幕按钮目前还不会打开简易模式。</string>

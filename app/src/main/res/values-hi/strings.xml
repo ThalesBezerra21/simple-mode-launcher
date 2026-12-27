@@ -142,6 +142,9 @@
     <string name="activate_now">सरल मोड चालू करें</string>
     <string name="simple_screen">सरल स्क्रीन</string>
     <string name="autolock">स्क्रीन बंद होने पर सरल मोड फिर से चालू करें</string>
+    <string name="hide_notifications">दूसरे ऐप की सूचनाएं छिपाएं</string>
+    <string name="notification_access">सूचनाओं का ऐक्सेस</string>
+    <string name="notification_access_info">जिन ऐप की अभी अनुमति नहीं है, उनकी सूचनाएं रोककर रखी जाती हैं और सरल मोड या फ़ोकस मोड से बाहर आने पर दिखती हैं। इसके लिए सरल मोड को सूचनाओं का ऐक्सेस दें।\n\nअगर Android बताए कि यह सेटिंग प्रतिबंधित है, तो सरल मोड के ऐप की जानकारी खोलें, ⋮ पर टैप करें और \"प्रतिबंधित सेटिंग की अनुमति दें\" चुनें।</string>
     <string name="change_pin">पिन बदलें</string>
     <string name="default_launcher">डिफ़ॉल्ट लॉन्चर</string>
     <string name="not_default_launcher">होम बटन अभी सरल मोड नहीं खोलता।</string>

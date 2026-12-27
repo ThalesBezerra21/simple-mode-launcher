@@ -141,6 +141,9 @@
     <string name="activate_now">シンプルモードをオンにする</string>
     <string name="simple_screen">シンプル画面</string>
     <string name="autolock">画面オフ時にシンプルモードに戻す</string>
+    <string name="hide_notifications">ほかのアプリの通知を隠す</string>
+    <string name="notification_access">通知へのアクセス</string>
+    <string name="notification_access_info">今許可されていないアプリの通知は保留され、シンプルモードまたは集中モードを終えると表示されます。そのために、シンプルモードに通知へのアクセスを許可してください。\n\nAndroid で設定が制限されていると表示されたら、シンプルモードのアプリ情報を開き、⋮ をタップして「制限付き設定を許可」を選んでください。</string>
     <string name="change_pin">PIN を変更</string>
     <string name="default_launcher">デフォルトのランチャー</string>
     <string name="not_default_launcher">ホームボタンではまだシンプルモードが開きません。</string>

@@ -135,6 +135,9 @@
     <string name="activate_now">Ativar modo simples</string>
     <string name="simple_screen">Tela simples</string>
     <string name="autolock">Reativar modo simples ao apagar a tela</string>
+    <string name="hide_notifications">Esconder notificações de outros apps</string>
+    <string name="notification_access">Acesso às notificações</string>
+    <string name="notification_access_info">As notificações de apps que não estão liberados agora ficam em espera e aparecem quando você sai do modo simples ou do modo foco. Para isso, permita o acesso às notificações para o Modo Simples.\n\nSe o Android disser que a configuração é restrita, abra as informações do app Modo Simples, toque em ⋮ e escolha \"Permitir configurações restritas\".</string>
     <string name="change_pin">Alterar PIN</string>
     <string name="default_launcher">Launcher padrão</string>
     <string name="not_default_launcher">O botão Home ainda não leva ao modo simples.</string>
