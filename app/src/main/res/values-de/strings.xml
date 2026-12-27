@@ -56,7 +56,9 @@
     <string name="theme_wallpaper">Hintergrund</string>
     <string name="theme_wallpaper_sub">seine Farben</string>
     <string name="background">Hintergrund</string>
-    <string name="wallpaper_default">Standard</string>
+    <string name="look_default">Standard</string>
+    <string name="look_custom">Angepasst</string>
+    <string name="look_use_default">Standard verwenden</string>
     <string name="icon_size">Symbolgröße</string>
     <string name="size_small">Klein</string>
     <string name="size_small_sub">3 pro Zeile</string>

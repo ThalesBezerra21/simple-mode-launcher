@@ -1,6 +1,7 @@
 package com.modosimples.launcher
 
 import android.app.Activity
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
@@ -12,7 +13,10 @@ import android.widget.ScrollView
 import com.modosimples.launcher.Ui.dp
 import com.modosimples.launcher.Ui.padForSystemBars
 
-/** Changes the order of the simple screen apps with ▲ / ▼ buttons. */
+/**
+ * Changes the order of the simple screen apps with ▲ / ▼ buttons. With [EXTRA_APPS], orders those
+ * apps instead and returns them in the result, without saving.
+ */
 class OrderActivity : ThemedActivity() {
 
     private lateinit var prefs: Prefs
@@ -23,7 +27,7 @@ class OrderActivity : ThemedActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
-        apps = Apps.allowed(this, prefs.allowedApps).toMutableList()
+        apps = Apps.allowed(this, given ?: prefs.allowedApps).toMutableList()
 
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content.padForSystemBars(dp(20), dp(20), dp(20), dp(32))
@@ -43,12 +47,20 @@ class OrderActivity : ThemedActivity() {
         render()
     }
 
+    private val given: List<String>? get() = intent.getStringArrayListExtra(EXTRA_APPS)
+    private fun keys() = apps.mapTo(ArrayList()) { it.key }
+
+    override fun finish() {
+        given?.let { setResult(RESULT_OK, Intent().putExtra(EXTRA_APPS, ArrayList(it))) }
+        super.finish()
+    }
+
     private fun move(from: Int, to: Int) {
         if (to !in apps.indices) return
         val app = apps.removeAt(from)
         apps.add(to, app)
         lastMoved = app.key
-        prefs.allowedApps = apps.map { it.key }
+        if (given == null) prefs.allowedApps = keys() else intent.putExtra(EXTRA_APPS, keys())
         render()
     }
 
@@ -93,4 +105,8 @@ class OrderActivity : ThemedActivity() {
             setOnClickListener { onClick() }
             layoutParams = LinearLayout.LayoutParams(dp(52), dp(52)).apply { marginStart = dp(8) }
         }
+
+    companion object {
+        const val EXTRA_APPS = "apps"
+    }
 }

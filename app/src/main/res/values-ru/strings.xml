@@ -58,7 +58,9 @@
     <string name="theme_wallpaper">По фону</string>
     <string name="theme_wallpaper_sub">его цвета</string>
     <string name="background">Фон</string>
-    <string name="wallpaper_default">По умолчанию</string>
+    <string name="look_default">По умолчанию</string>
+    <string name="look_custom">Своё</string>
+    <string name="look_use_default">Вернуть по умолчанию</string>
     <string name="icon_size">Размер значков</string>
     <string name="size_small">Маленькие</string>
     <string name="size_small_sub">3 в ряд</string>

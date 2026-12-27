@@ -157,7 +157,7 @@ object Look {
 
     /** Deletes the photos that no focus list uses anymore. */
     fun cleanFocusPhotos(ctx: Context, prefs: Prefs) {
-        val used = Focus.lists(prefs).mapNotNull { it.wallpaper?.removePrefix(FOCUS_PHOTO) }
+        val used = Focus.lists(prefs).mapNotNull { it.look[LookPart.WALLPAPER]?.removePrefix(FOCUS_PHOTO) }
         focusPhotos(ctx).listFiles()?.forEach { if (it.name !in used) it.delete() }
     }
 
@@ -346,15 +346,12 @@ object Look {
         return RippleDrawable(ColorStateList.valueOf(Color.argb(70, 255, 255, 255)), shape, null)
     }
 
-    /** Font chosen for the app names (null = the system one). Read it once per grid. */
-    fun labelTypeface(ctx: Context): Typeface? = Fonts.typeface(ctx, Prefs(ctx).labelFont)
-
     private val defaultBold: Typeface by lazy { Typeface.create("sans-serif-medium", Typeface.BOLD) }
 
-    /** Creates an app tile at the chosen size and style. [font] comes from [labelTypeface]. */
+    /** Creates an app tile at the chosen size and style. [font] = font of the name (null = the system one). */
     fun tile(
         ctx: Context, app: AppEntry, icon: Drawable, size: Int, style: Int, showLabel: Boolean = true,
-        font: Typeface? = labelTypeface(ctx),
+        font: Typeface? = null,
     ): View {
         val horizontal = size == SIZE_LARGE && showLabel
         val layout = LinearLayout(ctx).apply {

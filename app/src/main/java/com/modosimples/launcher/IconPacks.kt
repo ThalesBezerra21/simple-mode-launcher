@@ -89,6 +89,12 @@ object IconPacks {
     }
 
     @Volatile private var pack: Pack? = null
+    /** The last two packs read: starting and ending focus mode with another pack doesn't read them again. */
+    private val recent = object : LinkedHashMap<String, Pack>(4, 0.75f, true) {
+        override fun removeEldestEntry(eldest: Map.Entry<String, Pack>) = size > 2
+    }
+    private class Selection(val pkg: String?)
+    @Volatile private var selection: Selection? = null
     private var loadingPkg: String? = null
     /** Last pack that couldn't be read (doesn't try again until it's updated). */
     private var failed: Pair<String, Long>? = null
@@ -99,6 +105,22 @@ object IconPacks {
     @Volatile var generation = 0
         private set
 
+    /** Pack in use: the one of the last [sync] or, before the first one, the one of the current look. */
+    fun selected(ctx: Context): String? {
+        val s = selection
+        return if (s != null) s.pkg else Prefs(ctx).activeLook.iconPack
+    }
+
+    /** Nothing is being read anymore, and [p] is the pack in use. */
+    private fun use(p: Pack?, onChange: () -> Unit) {
+        loadingPkg = null
+        waiting.clear()
+        if (pack === p) return
+        pack = p
+        generation++
+        onChange()
+    }
+
     /**
      * Keeps the chosen pack loaded ([pkg] null = system icons). If the pack needs to be
      * read, does it in the background and calls [onChange] on the main thread when done.
@@ -106,19 +128,12 @@ object IconPacks {
      */
     fun sync(ctx: Context, pkg: String?, onChange: () -> Unit) {
         val app = ctx.applicationContext
-        if (pkg == null) {
-            if (pack != null) { pack = null; generation++; onChange() }
-            loadingPkg = null
-            waiting.clear()
-            return
-        }
+        selection = Selection(pkg)
+        if (pkg == null) return use(null, onChange)
         val stamp = stampOf(app, pkg)
-        if (stamp == null) { // uninstalled or deleted: falls back to the system icons
-            if (pack != null) { pack = null; generation++; onChange() }
-            return
-        }
-        if (pack?.pkg == pkg && pack?.stamp == stamp) return
-        if (failed == pkg to stamp) return
+            ?: return use(null, onChange) // uninstalled or deleted: falls back to the system icons
+        recent[pkg]?.takeIf { it.stamp == stamp }?.let { return use(it, onChange) }
+        if (failed == pkg to stamp) return use(null, onChange)
         waiting += onChange
         if (loadingPkg == pkg) return
         loadingPkg = pkg
@@ -129,14 +144,14 @@ object IconPacks {
                 // Only the chosen apps (a few): reading the full list competed for the processor
                 // with the home screen launch.
                 runCatching {
-                    Apps.allowed(app, Prefs(app).allowedApps).forEach { packIcon(loaded, it) }
+                    Apps.allowed(app, Prefs(app).activeApps).forEach { packIcon(loaded, it) }
                 }
             }
             main.post {
                 if (loadingPkg != pkg) return@post // the pack changed while reading
                 loadingPkg = null
                 pack = loaded
-                failed = if (loaded == null) pkg to stamp else null
+                if (loaded != null) recent[pkg] = loaded else failed = pkg to stamp
                 generation++
                 val callbacks = waiting.toList()
                 waiting.clear()

@@ -24,10 +24,20 @@ import com.modosimples.launcher.Ui.dp
 import com.modosimples.launcher.Ui.padForSystemBars
 import kotlin.concurrent.thread
 
-/** Background, tile size and style, with a live preview of the simple screen. */
+/**
+ * Background, tile size and style, with a live preview of the simple screen. Changes the default
+ * look or, with [EXTRA_LIST], the look of a focus list, which goes back in the result without being
+ * saved. The options of the whole app (theme, app font...) only show for the default look.
+ */
 class AppearanceActivity : ThemedActivity() {
 
     private lateinit var prefs: Prefs
+    /** What this screen changes: [prefs] or [focusLook]. */
+    private lateinit var look: ScreenLook
+    private var focusList: FocusList? = null
+    private var focusLook: FocusLook? = null
+    /** "Default" / "Use default" next to the title of each part of a focus list's look. */
+    private val defaults = HashMap<LookPart, TextView>()
     private lateinit var scroll: ScrollView
     private lateinit var content: LinearLayout
     private lateinit var preview: SimpleScreenView
@@ -52,6 +62,11 @@ class AppearanceActivity : ThemedActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
+        (savedInstanceState?.getString(EXTRA_LIST) ?: intent.getStringExtra(EXTRA_LIST))?.let {
+            focusList = Focus.unpack(it)
+            focusLook = FocusLook(prefs, focusList!!.look)
+        }
+        look = focusLook ?: prefs
         restoreScrollY = savedInstanceState?.getInt(STATE_SCROLL)
 
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -68,8 +83,7 @@ class AppearanceActivity : ThemedActivity() {
         Kiosk.clearExternal(this, prefs)
         packs = Perf.section("Appearance.iconPacks") { IconPacks.available(this) }
         IconPackDownloads.addListener(downloadListener)
-        // Chosen pack was uninstalled: falls back to the system icons.
-        if (prefs.iconPack != null && packs.none { it.pkg == prefs.iconPack }) prefs.iconPack = null
+        dropMissingPack()
         syncIconPack()
         // Coming back from a sub-screen (order, photo picker...) with nothing changed: the screen stays as it is.
         if (builtState == null || builtState != screenState()) Perf.section("Appearance.build") { build() }
@@ -78,18 +92,36 @@ class AppearanceActivity : ThemedActivity() {
     /** Everything the screen shows; if it didn't change, no rebuild is needed. */
     private var builtState: List<Any?>? = null
     private fun screenState(): List<Any?> = listOf(
-        prefs.snapshot(), Look.wallpaperKey(this, prefs.wallpaper), IconPacks.generation, packs, currentDownloadState(),
-        Apps.changeCount, palette,
+        prefs.snapshot(), Look.wallpaperKey(this, look.wallpaper), IconPacks.generation, packs, currentDownloadState(),
+        Apps.changeCount, palette, currentList(),
     )
 
     override fun onPause() {
         super.onPause()
         IconPackDownloads.removeListener(downloadListener)
+        // The other screens go back to the icons in use.
+        if (isFinishing && focusList != null) IconPacks.sync(this, prefs.activeLook.iconPack) {}
+    }
+
+    /** The focus list with the changes made here, or null for the default look. */
+    private fun currentList(): FocusList? = focusList?.copy(look = focusLook!!.changes)
+
+    override fun finish() {
+        currentList()?.let { setResult(RESULT_OK, Intent().putExtra(EXTRA_LIST, Focus.pack(it))) }
+        super.finish()
+    }
+
+    /** The chosen pack was uninstalled: falls back to the default (focus list) or to the system icons. */
+    private fun dropMissingPack() {
+        if (look.iconPack == null || packs.any { it.pkg == look.iconPack }) return
+        if (focusLook?.changes?.containsKey(LookPart.ICON_PACK) == true) focusLook!!.reset(LookPart.ICON_PACK)
+        else prefs.iconPack = null
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(STATE_SCROLL, scroll.scrollY)
+        currentList()?.let { outState.putString(EXTRA_LIST, Focus.pack(it)) }
     }
 
     private fun build() {
@@ -98,64 +130,73 @@ class AppearanceActivity : ThemedActivity() {
         restoreScrollY = null
         val x = wallpaperRow?.scrollX // null the first time: scrolls to the chosen background
         content.removeAllViews()
+        defaults.clear()
+        val list = focusList
 
         content.addView(Ui.text(this, getString(R.string.appearance), 30f, bold = true))
+        if (list != null) content.addView(Ui.text(this, list.name.ifEmpty { getString(R.string.focus_mode) }, 16f, Ui.MUTED))
         Perf.section("Appearance.preview") {
             content.addView(previewWrapper ?: previewFrame().also { previewWrapper = it })
             previewBorder?.setStroke(dp(2), palette.line)
             refreshPreview()
         }
 
-        content.addView(dailyShuffleSwitch())
-
-        section(getString(R.string.theme))
-        content.addView(segmented(
-            listOf(
-                getString(R.string.theme_dark) to getString(R.string.theme_dark_sub),
-                getString(R.string.theme_light) to getString(R.string.theme_light_sub),
-                getString(R.string.theme_system) to getString(R.string.theme_system_sub),
-                getString(R.string.theme_wallpaper) to getString(R.string.theme_wallpaper_sub),
-            ),
-            prefs.themeMode
+        if (list == null) {
+            content.addView(dailyShuffleSwitch())
+            section(getString(R.string.theme))
+            content.addView(segmented(
+                listOf(
+                    getString(R.string.theme_dark) to getString(R.string.theme_dark_sub),
+                    getString(R.string.theme_light) to getString(R.string.theme_light_sub),
+                    getString(R.string.theme_system) to getString(R.string.theme_system_sub),
+                    getString(R.string.theme_wallpaper) to getString(R.string.theme_wallpaper_sub),
+                ),
+                prefs.themeMode
         ) { prefs.themeMode = it; applyTheme() })
+        }
 
-        section(getString(R.string.background))
+        section(getString(R.string.background), LookPart.WALLPAPER)
         content.addView(Perf.section("Appearance.wallpapers") { wallpaperPicker() })
-        if (Look.lockScreenSupported(this)) content.addView(lockScreenSwitch())
+        if (list == null && Look.lockScreenSupported(this)) content.addView(lockScreenSwitch())
 
-        section(getString(R.string.icon_size))
+        section(getString(R.string.icon_size), LookPart.ICON_SIZE)
         content.addView(segmented(
             listOf(getString(R.string.size_small) to getString(R.string.size_small_sub), getString(R.string.size_medium) to getString(R.string.size_medium_sub), getString(R.string.size_large) to getString(R.string.size_large_sub)),
-            prefs.iconSize
-        ) { prefs.iconSize = it; build() })
+            look.iconSize
+        ) { look.iconSize = it; build() })
 
-        section(getString(R.string.tile_style))
+        section(getString(R.string.tile_style), LookPart.TILE_STYLE)
         content.addView(segmented(
             listOf(getString(R.string.style_colors) to getString(R.string.style_colors_sub), getString(R.string.style_glass) to getString(R.string.style_glass_sub), getString(R.string.style_dark) to getString(R.string.style_dark_sub), getString(R.string.style_none) to getString(R.string.icon_only)),
-            prefs.tileStyle
-        ) { prefs.tileStyle = it; build() })
+            look.tileStyle
+        ) { look.tileStyle = it; build() })
 
-        section(getString(R.string.icon_pack))
+        section(getString(R.string.icon_pack), LookPart.ICON_PACK)
         content.addView(Perf.section("Appearance.iconPackList") { iconPackPicker() })
 
-        section(getString(R.string.app_names))
+        section(getString(R.string.app_names), LookPart.SHOW_LABELS)
         content.addView(segmented(
             listOf(getString(R.string.show) to getString(R.string.with_name), getString(R.string.hide) to getString(R.string.icon_only)),
-            if (prefs.showLabels) 0 else 1
-        ) { prefs.showLabels = it == 0; build() })
+            if (look.showLabels) 0 else 1
+        ) { look.showLabels = it == 0; build() })
 
-        section(getString(R.string.font_labels))
-        content.addView(Perf.section("Appearance.fonts") { fontPicker("labels", prefs.labelFont) { prefs.labelFont = it; build() } })
+        section(getString(R.string.font_labels), LookPart.LABEL_FONT)
+        content.addView(Perf.section("Appearance.fonts") { fontPicker("labels", look.labelFont) { look.labelFont = it; build() } })
 
-        section(getString(R.string.font_app))
-        content.addView(fontPicker("app", prefs.appFont) {
-            prefs.appFont = it
-            recreate() // the app's screens take the font from the theme: rebuilds this one to show it right away
-        })
+        if (list == null) {
+            section(getString(R.string.font_app))
+            content.addView(fontPicker("app", prefs.appFont) {
+                prefs.appFont = it
+                recreate() // the app's screens take the font from the theme: rebuilds this one to show it right away
+            })
+        }
 
         section(getString(R.string.order))
         content.addView(Ui.button(this, getString(R.string.arrange_order)) {
-            startActivity(Intent(this, OrderActivity::class.java))
+            val order = Intent(this, OrderActivity::class.java)
+            @Suppress("DEPRECATION")
+            if (list == null) startActivity(order)
+            else startActivityForResult(order.putExtra(OrderActivity.EXTRA_APPS, ArrayList(list.apps)), REQ_ORDER)
         })
 
         // Restores the scroll positions before the first draw (with post, one frame showed at the start).
@@ -172,15 +213,17 @@ class AppearanceActivity : ThemedActivity() {
 
     /** Position of the background row that keeps the chosen one in view, near the start. */
     private fun selectedSwatchX(): Int {
-        val col = swatches[prefs.wallpaper] ?: return 0
+        val col = swatches[look.wallpaper] ?: return 0
         return (col.left - dp(24)).coerceAtLeast(0)
     }
 
     /** Marks the chosen background and updates only the preview (the screen isn't rebuilt). */
     private fun selectWallpaper(value: String) {
-        prefs.wallpaper = value
-        preview.applyWallpaper(prefs)
+        look.wallpaper = value
+        preview.applyLook(look)
         for ((key, sw) in swatches) sw.mark(key == value)
+        showDefault(LookPart.WALLPAPER)
+        if (focusList != null) return // the lock screen and the app colors follow the default background
         syncLockScreen()
         // "From background" theme: the app colors follow the new background.
         if (prefs.themeMode == Theme.MODE_WALLPAPER) applyTheme()
@@ -239,9 +282,9 @@ class AppearanceActivity : ThemedActivity() {
 
     /** Updates the preview with the current choices (background, apps, size, style, names). */
     private fun refreshPreview() {
-        preview.applyWallpaper(prefs)
-        val apps = Apps.allowed(this, prefs.allowedApps).ifEmpty { Apps.launchable(this).take(4) }
-        preview.showApps(apps, prefs.iconSize, prefs.tileStyle, prefs.showLabels) {}
+        preview.applyLook(look)
+        val apps = Apps.allowed(this, focusList?.apps ?: prefs.allowedApps).ifEmpty { Apps.launchable(this).take(4) }
+        preview.showApps(apps, look) {}
     }
 
     /** Thumbnail of the simple screen, proportional to the device screen size. */
@@ -265,7 +308,7 @@ class AppearanceActivity : ThemedActivity() {
         }
         frame.addView(preview, FrameLayout.LayoutParams(dm.widthPixels, dm.heightPixels))
 
-        preview.actionButton.setImageResource(R.drawable.ic_lock)
+        preview.actionButton.setImageResource(if (focusList == null) R.drawable.ic_lock else R.drawable.ic_close)
         preview.actionButton.alpha = 0.75f
 
         val wrapper = LinearLayout(this).apply {
@@ -288,11 +331,12 @@ class AppearanceActivity : ThemedActivity() {
         fun add(label: String, choice: String) = row.addView(
             WallpaperSwatch(this, label, WallpaperSwatch.thumb(this, choice)).apply {
                 swatches[choice] = this
-                mark(prefs.wallpaper == choice)
+                mark(look.wallpaper == choice)
                 setOnClickListener { selectWallpaper(choice) }
             })
         // Photo already chosen (if any)
-        if (Look.wallpaperBitmap(this, Look.PHOTO) != null) add(getString(R.string.your_photo), Look.PHOTO)
+        val photo = if (focusList == null) Look.PHOTO else look.wallpaper.takeIf { Look.isPhoto(it) }
+        if (photo != null && Look.wallpaperBitmap(this, photo) != null) add(getString(R.string.your_photo), photo)
         // Choose a new photo
         row.addView(WallpaperSwatch(this, getString(R.string.choose_photo), WallpaperSwatch.plus(this)).apply {
             setOnClickListener { pickImage() }
@@ -307,7 +351,7 @@ class AppearanceActivity : ThemedActivity() {
     }
 
     /** Reads the chosen icon pack in the background and updates the preview when it's done. */
-    private fun syncIconPack() = IconPacks.sync(this, prefs.iconPack) { if (!isDestroyed) build() }
+    private fun syncIconPack() = IconPacks.sync(this, look.iconPack) { if (!isDestroyed) build() }
 
     private fun currentDownloadState(): String = IconPackDownloads.CATALOG.joinToString(",") {
         it.pkg + ":" + (IconPackDownloads.progress(it.pkg) != null) + ":" + IconPackDownloads.isDownloaded(this, it.pkg)
@@ -319,7 +363,7 @@ class AppearanceActivity : ThemedActivity() {
         val state = currentDownloadState()
         if (state != downloadState) {
             packs = IconPacks.available(this)
-            if (prefs.iconPack != null && packs.none { it.pkg == prefs.iconPack }) prefs.iconPack = null
+            dropMissingPack()
             syncIconPack()
             build()
             return
@@ -357,8 +401,8 @@ class AppearanceActivity : ThemedActivity() {
             }
             if (msg != null) Toast.makeText(app, app.getString(msg), Toast.LENGTH_LONG).show()
             // It worked and the screen is still open: picks the downloaded pack right away.
-            else if (!isDestroyed && prefs.iconPack == null) {
-                prefs.iconPack = pack.pkg
+            else if (!isDestroyed && look.iconPack == null) {
+                look.iconPack = pack.pkg
                 syncIconPack()
                 build()
             }
@@ -376,7 +420,7 @@ class AppearanceActivity : ThemedActivity() {
         }
         downloadStatus.clear()
         downloadState = currentDownloadState()
-        val current = prefs.iconPack
+        val current = look.iconPack
 
         /** List row: icon, name (and an optional smaller line) and an optional button on the right. */
         fun row(
@@ -414,8 +458,8 @@ class AppearanceActivity : ThemedActivity() {
         }
 
         fun choose(pkg: String?) {
-            if (prefs.iconPack == pkg) return
-            prefs.iconPack = pkg
+            if (look.iconPack == pkg) return
+            look.iconPack = pkg
             syncIconPack()
             build()
         }
@@ -543,10 +587,32 @@ class AppearanceActivity : ThemedActivity() {
         setAutoSizeTextTypeUniformWithConfiguration(minSp, maxSp, 1, TypedValue.COMPLEX_UNIT_SP)
     }
 
-    private fun section(title: String) {
-        content.addView(Ui.text(this, title.uppercase(), 13f, Ui.MUTED, bold = true).apply {
-            setPadding(dp(4), dp(26), 0, 0)
-        })
+    /** Title of a section. In a focus list, [part] also shows whether it follows the default look. */
+    private fun section(title: String, part: LookPart? = null) {
+        val row = LinearLayout(this).apply { setPadding(dp(4), dp(26), dp(4), 0) }
+        row.addView(Ui.text(this, title.uppercase(), 13f, Ui.MUTED, bold = true),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        if (part != null && focusLook != null) {
+            val state = Ui.text(this, "", 14f)
+            row.addView(state)
+            defaults[part] = state
+            showDefault(part)
+        }
+        content.addView(row)
+    }
+
+    /** "Default" while [part] follows the default look; after a change, the button to go back to it. */
+    private fun showDefault(part: LookPart) {
+        val view = defaults[part] ?: return
+        val changed = part in focusLook!!.changes
+        view.text = getString(if (changed) R.string.look_use_default else R.string.look_default)
+        view.setTextColor(if (changed) Ui.ACCENT else Ui.MUTED)
+        view.setOnClickListener {
+            focusLook!!.reset(part)
+            if (part == LookPart.ICON_PACK) syncIconPack()
+            build()
+        }
+        view.isClickable = changed
     }
 
     private fun pickImage() {
@@ -568,13 +634,19 @@ class AppearanceActivity : ThemedActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_ORDER) {
+            // onResume comes next and rebuilds the screen.
+            data?.getStringArrayListExtra(OrderActivity.EXTRA_APPS)?.let { focusList = focusList?.copy(apps = it) }
+            return
+        }
         val uri = data?.data
         if (requestCode != REQ_IMAGE || resultCode != RESULT_OK || uri == null) return
         Toast.makeText(this, getString(R.string.applying_photo), Toast.LENGTH_SHORT).show()
         thread {
-            val ok = Look.saveWallpaper(this, uri)
+            val choice = if (focusList != null) Look.saveFocusPhoto(this, uri)
+                else Look.PHOTO.takeIf { Look.saveWallpaper(this, uri) }
             runOnUiThread {
-                if (ok) { prefs.wallpaper = Look.PHOTO; syncLockScreen() }
+                if (choice != null) { look.wallpaper = choice; if (focusList == null) syncLockScreen() }
                 else Toast.makeText(this, getString(R.string.could_not_use_image), Toast.LENGTH_LONG).show()
                 build()
             }
@@ -582,7 +654,10 @@ class AppearanceActivity : ThemedActivity() {
     }
 
     companion object {
+        /** Focus list to change ([Focus.pack]); also in the result. */
+        const val EXTRA_LIST = "focus_list"
         private const val REQ_IMAGE = 1
+        private const val REQ_ORDER = 2
         private const val STATE_SCROLL = "scroll_y"
     }
 }

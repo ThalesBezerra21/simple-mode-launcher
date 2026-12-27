@@ -19,7 +19,7 @@ import java.io.File
  * Each file carries in its name what makes it valid, so nothing stale is used:
  * - name: app key + APK date (changes on update) + language;
  * - icon: app key + APK date + icon pack (and its version) + size.
- * When a new version is saved, the old ones of the same app are deleted.
+ * When a new version is saved, the old ones of the same app are deleted (except icons of a few other packs).
  *
  * Lives in cacheDir: the system may delete it when space runs low, and then everything is redone.
  */
@@ -68,6 +68,9 @@ object AppCache {
 
     // ---------- Icons ----------
 
+    /** Icon packs kept for each app, besides the last one used. */
+    private const val OTHER_PACKS = 3
+
     private fun iconFile(ctx: Context, key: String, stamp: Long, variant: String) =
         File(dir(ctx, "icons"), "${safe(key)}_${stamp}_${safe(variant)}_${iconPx(ctx)}.png")
 
@@ -105,16 +108,22 @@ object AppCache {
             val bmp = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
             d.setBounds(0, 0, px, px)
             d.draw(Canvas(bmp))
-            deleteOthers(f)
+            deleteOthers(f, keep = OTHER_PACKS)
             write(f) { out -> out.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) } }
             bmp.recycle()
         }
     }
 
-    /** Deletes the other saved versions of the same app (old APK, another language, another icon pack). */
-    private fun deleteOthers(f: File) {
-        val prefix = f.name.substringBefore('_') + "_"
-        f.parentFile?.listFiles { other -> other.name.startsWith(prefix) && other.name != f.name }?.forEach { it.delete() }
+    /**
+     * Deletes the other saved versions of the same app (old APK, another language). The [keep] newest
+     * ones of the same APK stay: icons of other packs, which the focus lists may use.
+     */
+    private fun deleteOthers(f: File, keep: Int = 0) {
+        val key = f.name.substringBefore('_') + "_"
+        val sameApk = key + f.name.removePrefix(key).substringBefore('_') + "_"
+        val others = f.parentFile?.listFiles { other -> other.name.startsWith(key) && other.name != f.name } ?: return
+        val kept = others.filter { it.name.startsWith(sameApk) }.sortedByDescending { it.lastModified() }.take(keep)
+        (others.toList() - kept.toSet()).forEach { it.delete() }
     }
 
     /** Writes to a temporary file and renames it: readers never see a half-written file. */

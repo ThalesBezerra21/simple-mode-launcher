@@ -15,9 +15,9 @@ import java.util.UUID
 
 /**
  * A named set of apps (same keys as [Prefs.allowedApps]) that focus mode allows.
- * [wallpaper] = background of the home screen while it's on: null for the default one ([Prefs.wallpaper]).
+ * [look] = what it changes in the look of the simple screen while it's on (see [FocusLook]).
  */
-data class FocusList(val id: String, val name: String, val apps: List<String>, val wallpaper: String? = null)
+data class FocusList(val id: String, val name: String, val apps: List<String>, val look: Map<LookPart, String> = emptyMap())
 
 /** Focus mode running now. [until] = end time, or null = until the user turns it off. */
 data class FocusSession(val list: FocusList, val until: Long?)
@@ -47,21 +47,27 @@ object Focus {
 
     private fun parse(json: String): List<FocusList> = try {
         val array = JSONArray(json)
-        List(array.length()) { i ->
-            val o = array.getJSONObject(i)
-            val apps = o.getJSONArray("apps")
-            FocusList(o.getString("id"), o.getString("name"), List(apps.length()) { apps.getString(it) },
-                o.optString("wallpaper").ifEmpty { null })
-        }
+        List(array.length()) { fromJson(array.getJSONObject(it)) }
     } catch (_: org.json.JSONException) {
         emptyList()
     }
 
+    private fun fromJson(o: JSONObject): FocusList {
+        val apps = o.getJSONArray("apps")
+        return FocusList(o.getString("id"), o.getString("name"), List(apps.length()) { apps.getString(it) },
+            LookPart.values().filter { o.has(it.key) }.associateWith { o.getString(it.key) })
+    }
+
+    private fun toJson(list: FocusList) = JSONObject()
+        .put("id", list.id).put("name", list.name).put("apps", JSONArray(list.apps))
+        .apply { list.look.forEach { (part, value) -> put(part.key, value) } }
+
+    /** A list as text, to hand it from one screen to another before it's saved. */
+    fun pack(list: FocusList): String = toJson(list).toString()
+    fun unpack(text: String): FocusList = fromJson(JSONObject(text))
+
     private fun write(prefs: Prefs, lists: List<FocusList>) {
-        prefs.focusListsJson = JSONArray(lists.map {
-            JSONObject().put("id", it.id).put("name", it.name).put("apps", JSONArray(it.apps))
-                .put("wallpaper", it.wallpaper) // null = left out
-        }).toString()
+        prefs.focusListsJson = JSONArray(lists.map { toJson(it) }).toString()
     }
 
     fun find(prefs: Prefs, id: String?): FocusList? = lists(prefs).firstOrNull { it.id == id }
