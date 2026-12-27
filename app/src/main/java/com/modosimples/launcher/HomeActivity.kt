@@ -25,6 +25,7 @@ import com.modosimples.launcher.Ui.dp
 /**
  * Home screen. In simple mode it shows only the chosen apps, in large tiles.
  * To leave: touch and hold the lock and enter the PIN.
+ * In focus mode it shows the apps of the focus list, whatever the mode underneath.
  * In normal mode, forwards to the chosen launcher (or shows all apps).
  */
 class HomeActivity : Activity() {
@@ -44,6 +45,7 @@ class HomeActivity : Activity() {
         screen = SimpleScreenView(this)
         setContentView(screen)
         setupSearch()
+        screen.focusButton.setOnClickListener { startActivity(Intent(this, FocusActivity::class.java)) }
         handleLockExtra(intent)
         handleBlockedExtra(intent)
     }
@@ -57,11 +59,16 @@ class HomeActivity : Activity() {
         handleBlockedExtra(intent)
     }
 
-    /** Tap on the "Back to simple mode" notification. */
+    /** Taps on the notifications: "Back to simple mode" and "End focus mode". */
     private fun handleLockExtra(intent: Intent?) {
         if (intent?.getBooleanExtra(EXTRA_LOCK, false) == true) {
             prefs.unlocked = false
             intent.removeExtra(EXTRA_LOCK)
+        }
+        // "End focus mode" button of the focus notification.
+        if (intent?.getBooleanExtra(EXTRA_END_FOCUS, false) == true) {
+            Focus.stop(prefs)
+            intent.removeExtra(EXTRA_END_FOCUS)
         }
     }
 
@@ -84,18 +91,38 @@ class HomeActivity : Activity() {
         Perf.section("Home.applyWallpaper") { screen.applyWallpaper(prefs) }
         // Icon pack: read in the background; the icons swap on their own when it's ready.
         IconPacks.sync(this, prefs.iconPack) { if (!isDestroyed) screen.refreshIcons() }
-        if (prefs.unlocked) showNormalMode() else showSimpleMode()
+        showCurrentMode()
     }
+
+    private fun showCurrentMode() {
+        screen.removeCallbacks(focusTimer)
+        Focus.expire(this, prefs)
+        if (prefs.restricted) showSimpleMode() else showNormalMode()
+        prefs.focus?.until?.let {
+            screen.postDelayed(focusTimer, (it - System.currentTimeMillis()).coerceAtLeast(0) + 50)
+        }
+    }
+
+    /** The focus time ran out with the home screen open. */
+    private val focusTimer = Runnable { if (resumed) showCurrentMode() }
 
     private fun showSimpleMode() = Perf.section("Home.showSimpleMode") { showSimpleModeNow() }
 
     private fun showSimpleModeNow() {
-        NormalModeService.stop(this)
+        val focus = prefs.focus
+        if (focus != null) NormalModeService.start(this) else NormalModeService.stop(this)
         Perf.section("Kiosk.enter") { Kiosk.enter(this, prefs) }
         UsageGuardService.start(this)
-        val apps = Apps.allowed(this, prefs.allowedApps)
+        val apps = Apps.allowed(this, prefs.activeApps)
 
-        screen.actionButton.apply {
+        showFocusText(focus)
+        if (focus != null) screen.actionButton.apply {
+            setImageResource(R.drawable.ic_close)
+            alpha = 0.75f
+            contentDescription = getString(R.string.focus_end)
+            setOnLongClickListener(null)
+            setOnClickListener { confirmEndFocus() }
+        } else screen.actionButton.apply {
             setImageResource(R.drawable.ic_lock)
             alpha = 0.75f
             contentDescription = getString(R.string.exit_hold_desc)
@@ -116,12 +143,45 @@ class HomeActivity : Activity() {
 
         screen.emptyText.visibility = if (apps.isEmpty()) View.VISIBLE else View.GONE
         screen.emptyText.text = getString(R.string.home_empty)
-        screen.showApps(apps, prefs.iconSize, prefs.tileStyle, prefs.showLabels, onLongClick = { showAppMenu(it) }) {
+        screen.showApps(apps, prefs.iconSize, prefs.tileStyle, prefs.showLabels,
+            // The app menu changes the simple mode apps and leads to system screens: not in focus mode.
+            onLongClick = if (focus == null) { app -> showAppMenu(app) } else null) {
             Apps.launch(this, it)
         }
         // After the screen has shown up: full list in the background (normal mode and search).
         screen.postDelayed({ if (!isDestroyed) Apps.prewarm(this) }, 3000)
         if (blockedPackage != null) showBlockedPopup() else checkUsageAccess()
+    }
+
+    // ---------- Focus mode ----------
+
+    private fun showFocusText(focus: FocusSession?) {
+        screen.focusText.visibility = if (focus != null) View.VISIBLE else View.GONE
+        if (focus == null) return
+        val until = Focus.untilText(this, focus)
+        screen.focusText.text = if (focus.until == null) getString(R.string.focus_active, focus.list.name)
+        else getString(R.string.focus_active, focus.list.name) + "\n" + until
+    }
+
+    /** Same as the button in the notification (which may be turned off for this app). */
+    private fun confirmEndFocus() {
+        menu?.dismiss()
+        val dialog = Dialog(this)
+        val ui = popupContext()
+        val box = Ui.popupBox(this)
+        box.addView(Ui.text(ui, getString(R.string.focus_end_q), 23f, bold = true).apply {
+            setPadding(dp(4), 0, dp(4), dp(10))
+        })
+        box.addView(Ui.button(ui, getString(R.string.focus_end), Ui.ACCENT) {
+            dialog.dismiss()
+            Focus.stop(prefs)
+            showCurrentMode()
+        }.apply { gravity = Gravity.CENTER })
+        box.addView(Ui.button(ui, getString(R.string.cancel), Color.TRANSPARENT) { dialog.dismiss() }
+            .apply { gravity = Gravity.CENTER })
+        dialog.setOnDismissListener { if (menu === dialog) menu = null }
+        menu = dialog
+        Ui.showPopup(dialog, box)
     }
 
     // ---------- Usage access request (simple mode protection) ----------
@@ -150,7 +210,7 @@ class HomeActivity : Activity() {
         if (usagePrompt?.isShowing == true) return
         // A moment later: the simple screen shows up first.
         screen.postDelayed({
-            if (resumed && !prefs.unlocked && usagePrompt?.isShowing != true && blockedPopup?.isShowing != true &&
+            if (resumed && prefs.restricted && usagePrompt?.isShowing != true && blockedPopup?.isShowing != true &&
                 !Stats.hasUsageAccess(this)) {
                 showUsagePrompt()
             }
@@ -161,7 +221,7 @@ class HomeActivity : Activity() {
         menu?.dismiss()
         val dialog = Dialog(this)
         val ui = popupContext()
-        val box = popupBox()
+        val box = Ui.popupBox(this)
         box.addView(Ui.text(ui, getString(R.string.usage_prompt_title), 23f, bold = true).apply {
             setPadding(dp(4), 0, dp(4), dp(14))
         })
@@ -187,7 +247,7 @@ class HomeActivity : Activity() {
         dialog.setOnCancelListener { later() } // back button = "Not now"
         dialog.setOnDismissListener { if (usagePrompt === dialog) usagePrompt = null }
         usagePrompt = dialog
-        showPopup(dialog, box)
+        Ui.showPopup(dialog, box)
     }
 
     // ---------- Blocked app notice ----------
@@ -207,7 +267,8 @@ class HomeActivity : Activity() {
     private fun showBlockedPopup() {
         val pkg = blockedPackage ?: return
         blockedPackage = null
-        if (prefs.unlocked) return
+        if (!prefs.restricted) return
+        val focus = prefs.focus
         menu?.dismiss()
         usagePrompt?.dismiss()
         blockedPopup?.dismiss()
@@ -221,7 +282,7 @@ class HomeActivity : Activity() {
 
         val dialog = Dialog(this)
         val ui = popupContext()
-        val box = popupBox()
+        val box = Ui.popupBox(this)
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -234,17 +295,22 @@ class HomeActivity : Activity() {
             }, LinearLayout.LayoutParams(dp(52), dp(52)).apply { marginEnd = dp(16) })
         }
         header.addView(Ui.text(ui,
-            if (label != null) getString(R.string.blocked_title, label) else getString(R.string.blocked_title_generic),
+            when {
+                label == null -> getString(R.string.blocked_title_generic)
+                focus != null -> getString(R.string.focus_blocked_title, label)
+                else -> getString(R.string.blocked_title, label)
+            },
             21f, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         box.addView(header)
-        box.addView(Ui.text(ui, getString(R.string.blocked_body), 17f, Ui.MUTED).apply {
+        box.addView(Ui.text(ui,
+            if (focus != null) getString(R.string.focus_blocked_body, focus.list.name) else getString(R.string.blocked_body), 17f, Ui.MUTED).apply {
             setPadding(dp(4), 0, dp(4), dp(6))
         })
         box.addView(Ui.button(ui, getString(R.string.blocked_ok), Ui.ACCENT) { dialog.dismiss() }
             .apply { gravity = Gravity.CENTER })
         dialog.setOnDismissListener { if (blockedPopup === dialog) blockedPopup = null }
         blockedPopup = dialog
-        showPopup(dialog, box)
+        Ui.showPopup(dialog, box)
     }
 
     // ---------- Popups in the simple screen style ----------
@@ -255,27 +321,10 @@ class HomeActivity : Activity() {
         return Fonts.get(prefs.appFont).style?.let { ContextThemeWrapper(this, it) } ?: this
     }
 
-    /** Rounded card with the theme background (the same as the app menu). */
-    private fun popupBox() = LinearLayout(this).apply {
-        val p = Theme.current
-        orientation = LinearLayout.VERTICAL
-        background = Ui.rounded(this@HomeActivity, if (p.light) p.bg else Palette.blend(p.bg, p.surface, 0.75f), 28)
-        setPadding(dp(20), dp(22), dp(20), dp(16))
-    }
-
-    private fun showPopup(dialog: Dialog, box: View) {
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.setContentView(box)
-        dialog.window?.apply {
-            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            setLayout(resources.displayMetrics.widthPixels - dp(40), ViewGroup.LayoutParams.WRAP_CONTENT)
-        }
-        dialog.show()
-    }
-
     private fun showNormalMode() = Perf.section("Home.showNormalMode") { showNormalModeNow() }
 
     private fun showNormalModeNow() {
+        showFocusText(null)
         Kiosk.exit(this)
         UsageGuardService.stop(this)
         NormalModeService.start(this)
@@ -319,7 +368,7 @@ class HomeActivity : Activity() {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun afterTextChanged(s: Editable?) {
-                if (prefs.unlocked) { showFiltered(); screen.firstPage() }
+                if (!prefs.restricted) { showFiltered(); screen.firstPage() }
             }
         })
         // "Go" on the keyboard opens the first result.
@@ -473,6 +522,7 @@ class HomeActivity : Activity() {
 
     override fun onPause() {
         resumed = false
+        screen.removeCallbacks(focusTimer)
         menu?.dismiss()
         usagePrompt?.dismiss()
         blockedPopup?.dismiss()
@@ -486,6 +536,7 @@ class HomeActivity : Activity() {
 
     companion object {
         const val EXTRA_LOCK = "lock"
+        const val EXTRA_END_FOCUS = "end_focus"
         /** Package the protection closed (for the notice on the simple screen). */
         const val EXTRA_BLOCKED = "blocked"
         private const val REQ_SETUP = 1

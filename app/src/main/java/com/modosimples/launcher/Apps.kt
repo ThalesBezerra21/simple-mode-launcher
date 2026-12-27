@@ -90,7 +90,7 @@ object Apps {
         val app = ctx.applicationContext
         val task = java.util.concurrent.FutureTask<Unit> {
             val prefs = Prefs(app)
-            if (!prefs.unlocked) Icons.prefetch(app, allowed(app, prefs.allowedApps))
+            if (prefs.restricted) Icons.prefetch(app, allowed(app, prefs.activeApps))
         }
         simplePrefetch = task
         Thread(task, "apps-prefetch").apply { isDaemon = true }.start()

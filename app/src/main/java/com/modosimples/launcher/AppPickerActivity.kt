@@ -1,6 +1,7 @@
 package com.modosimples.launcher
 
-import android.app.Activity
+import android.app.AlertDialog
+import android.content.Intent
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.view.Gravity
@@ -8,6 +9,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
 import android.text.Editable
+import android.text.InputFilter
+import android.text.InputType
 import android.text.TextWatcher
 import android.view.inputmethod.EditorInfo
 import android.widget.CheckBox
@@ -16,20 +19,35 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
+import android.widget.Toast
 import com.modosimples.launcher.Ui.dp
 import com.modosimples.launcher.Ui.padForSystemBars
 
-/** List of all apps with checkboxes. The selection order sets the order on the screen. */
+/**
+ * List of all apps with checkboxes. The selection order sets the order on the screen.
+ * Chooses the simple mode apps or, with [EXTRA_FOCUS_LIST], the name and apps of a focus list.
+ */
 class AppPickerActivity : ThemedActivity() {
 
     private lateinit var prefs: Prefs
     private lateinit var selected: LinkedHashSet<String>
     private lateinit var counter: TextView
 
+    /** Id of the focus list being edited (a new one if it doesn't exist yet); null = simple mode apps. */
+    private var focusId: String? = null
+    private var focusList: FocusList? = null
+    private var nameField: EditText? = null
+    private var openedUnlocked = false
+    /** List to save after the PIN. */
+    private var pendingList: FocusList? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
-        selected = LinkedHashSet(prefs.allowedApps)
+        openedUnlocked = prefs.unlocked
+        focusId = intent.getStringExtra(EXTRA_FOCUS_LIST)
+        focusList = Focus.find(prefs, focusId)
+        selected = LinkedHashSet(if (focusId == null) prefs.allowedApps else focusList?.apps.orEmpty())
         val apps = Apps.launchable(this)
 
         val root = LinearLayout(this).apply {
@@ -37,28 +55,32 @@ class AppPickerActivity : ThemedActivity() {
             setBackgroundColor(Ui.BG)
         }
         root.padForSystemBars(dp(16), dp(16), dp(16), dp(16))
-        root.addView(Ui.text(this, getString(R.string.picker_title), 26f, bold = true))
+        root.addView(Ui.text(this, getString(when {
+            focusId == null -> R.string.picker_title
+            focusList == null -> R.string.focus_new_list
+            else -> R.string.focus_edit_list
+        }), 26f, bold = true))
         counter = Ui.text(this, "", 15f, Ui.MUTED).apply { setPadding(0, dp(4), 0, dp(8)) }
         root.addView(counter)
         updateCounter()
 
+        if (focusId != null) {
+            nameField = field(R.string.focus_list_name).apply {
+                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                imeOptions = EditorInfo.IME_ACTION_DONE
+                filters = arrayOf(InputFilter.LengthFilter(MAX_NAME))
+                setText(focusList?.name.orEmpty())
+            }
+            root.addView(nameField, fieldParams())
+        }
+
         // Search bar
-        val search = EditText(this).apply {
-            hint = getString(R.string.search_app)
-            setHintTextColor(Ui.MUTED)
-            setTextColor(Ui.TEXT)
-            textSize = 18f
-            isSingleLine = true
+        val search = field(R.string.search_app).apply {
             imeOptions = EditorInfo.IME_ACTION_SEARCH
-            background = Ui.rounded(this@AppPickerActivity, Ui.TILE, 14)
-            setPadding(dp(16), dp(14), dp(16), dp(14))
             setCompoundDrawablesRelativeWithIntrinsicBounds(android.R.drawable.ic_menu_search, 0, 0, 0)
             compoundDrawablePadding = dp(10)
-            contentDescription = getString(R.string.search_app)
         }
-        root.addView(search, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { bottomMargin = dp(8) })
+        root.addView(search, fieldParams())
 
         val adapter = Adapter(apps)
         val list = ListView(this).apply {
@@ -82,20 +104,91 @@ class AppPickerActivity : ThemedActivity() {
         })
         root.addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         root.addView(Ui.button(this, getString(R.string.save), Ui.ACCENT) { save() }.apply { gravity = Gravity.CENTER })
+        if (focusList != null) root.addView(
+            Ui.button(this, getString(R.string.delete), Theme.current.dangerSurface) { confirmDelete() }
+                .apply { gravity = Gravity.CENTER })
         setContentView(root)
     }
 
-    private fun updateCounter() {
-        counter.text = resources.getQuantityString(R.plurals.picker_counter, selected.size, selected.size)
+    override fun onResume() {
+        super.onResume()
+        // The screen turned off and simple mode came back: from now on choosing its apps needs the PIN.
+        // A focus list checks the PIN when saving.
+        if (focusId == null && openedUnlocked && !prefs.unlocked) finish()
     }
 
-    private fun save() {
-        prefs.allowedApps = selected.toList()
+    private fun field(label: Int) = EditText(this).apply {
+        hint = getString(label)
+        contentDescription = getString(label)
+        setHintTextColor(Ui.MUTED)
+        setTextColor(Ui.TEXT)
+        textSize = 18f
+        isSingleLine = true
+        background = Ui.rounded(this@AppPickerActivity, Ui.TILE, 14)
+        setPadding(dp(16), dp(14), dp(16), dp(14))
+    }
+
+    private fun fieldParams() = LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+    ).apply { bottomMargin = dp(8) }
+
+    private fun updateCounter() {
+        counter.text = resources.getQuantityString(
+            if (focusId == null) R.plurals.picker_counter else R.plurals.focus_apps, selected.size, selected.size)
+    }
+
+    /** [leaving]: called by Back, which closes the screen without saving if the PIN isn't entered. */
+    private fun save(leaving: Boolean = false) {
+        val id = focusId
+        if (id == null) {
+            prefs.allowedApps = selected.toList()
+        } else {
+            if (selected.isEmpty()) {
+                Toast.makeText(this, getString(R.string.choose_one_app), Toast.LENGTH_SHORT).show()
+                return
+            }
+            val name = nameField?.text?.toString()?.trim().orEmpty().ifEmpty { getString(R.string.focus_mode) }
+            val list = FocusList(id, name, selected.toList())
+            // Only the apps being added count: renaming or removing apps doesn't open anything new.
+            if (Focus.needsPin(prefs, selected - focusList?.apps.orEmpty().toSet())) {
+                pendingList = list
+                @Suppress("DEPRECATION")
+                startActivityForResult(PinActivity.verify(this), if (leaving) REQ_PIN_LEAVING else REQ_PIN)
+                return
+            }
+            Focus.save(prefs, list)
+        }
         finish()
     }
 
     @Deprecated("Deprecated in Java")
-    override fun onBackPressed() = save()
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_PIN && requestCode != REQ_PIN_LEAVING) return
+        val list = pendingList
+        pendingList = null
+        if (resultCode == RESULT_OK && list != null) {
+            Focus.save(prefs, list)
+            finish()
+        } else if (requestCode == REQ_PIN_LEAVING) finish()
+    }
+
+    private fun confirmDelete() {
+        val list = focusList ?: return
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.focus_delete_q, list.name))
+            .setPositiveButton(getString(R.string.delete)) { _, _ ->
+                Focus.delete(prefs, list.id)
+                finish()
+            }
+            .setNegativeButton(getString(R.string.cancel), null)
+            .show()
+    }
+
+    /** Back saves, except a focus list without apps, which is left as it was. */
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() = if (focusId != null && selected.isEmpty()) finish() else save(leaving = true)
 
     private inner class Adapter(private val all: List<AppEntry>) : BaseAdapter() {
         private val icons = HashMap<String, Drawable>()
@@ -132,5 +225,13 @@ class AppPickerActivity : ThemedActivity() {
             (row.getChildAt(2) as CheckBox).isChecked = app.key in selected
             return row
         }
+    }
+
+    companion object {
+        /** Id of the focus list to edit; with an id that doesn't exist, creates that list. */
+        const val EXTRA_FOCUS_LIST = "focus_list"
+        private const val MAX_NAME = 40
+        private const val REQ_PIN = 1
+        private const val REQ_PIN_LEAVING = 2
     }
 }

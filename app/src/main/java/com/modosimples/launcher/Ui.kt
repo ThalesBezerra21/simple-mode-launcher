@@ -1,15 +1,21 @@
 package com.modosimples.launcher
 
+import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.content.res.ColorStateList
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.Window
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 
 /**
@@ -87,6 +93,29 @@ object Ui {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { with(ctx) { topMargin = dp(10) } }
         }
+
+    /** Rounded card with the theme background, for [showPopup]. */
+    fun popupBox(ctx: Context) = LinearLayout(ctx).apply {
+        val p = Theme.current
+        orientation = LinearLayout.VERTICAL
+        background = rounded(ctx, if (p.light) p.bg else Palette.blend(p.bg, p.surface, 0.75f), 28)
+        with(ctx) { setPadding(dp(20), dp(22), dp(20), dp(16)) }
+    }
+
+    /** Shows [box] as a popup almost as wide as the screen; it scrolls if it doesn't fit. */
+    fun showPopup(dialog: Dialog, box: View) {
+        val ctx = dialog.context
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.setContentView(ScrollView(ctx).apply {
+            isVerticalScrollBarEnabled = false
+            addView(box)
+        })
+        dialog.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setLayout(ctx.resources.displayMetrics.widthPixels - with(ctx) { dp(40) }, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        dialog.show()
+    }
 
     /** Small lock icon, in the subtle color (the text color, half transparent). */
     fun lockIcon(ctx: Context, sizeDp: Int = 14, color: Int = Theme.current.text): android.graphics.drawable.Drawable =

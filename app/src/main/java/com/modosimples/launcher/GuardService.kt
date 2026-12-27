@@ -27,7 +27,7 @@ class GuardService : AccessibilityService() {
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val pkg = event.packageName?.toString() ?: return
         val prefs = Prefs(this)
-        if (prefs.unlocked || !prefs.hasPin() || Kiosk.isActive(this)) return
+        if (!prefs.restricted || !prefs.hasPin() || Kiosk.isActive(this)) return
         if (Guard.isAllowed(this, pkg, prefs, event.className?.toString())) return
 
         val now = SystemClock.elapsedRealtime()

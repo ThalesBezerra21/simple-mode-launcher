@@ -31,6 +31,41 @@ class Prefs(ctx: Context) {
             sp.edit().putBoolean(KEY_UNLOCKED, v).putLong(KEY_MODE_SINCE, now).commit()
         }
 
+    // ---------- Focus mode (see [Focus]) ----------
+
+    /** Focus mode running now, or null. */
+    val focus: FocusSession? get() = Focus.session(this)
+
+    /** Only some apps may open now: simple mode or focus mode. */
+    val restricted: Boolean get() = !unlocked || focus != null
+
+    /** Apps that may open while [restricted]: the focus list, or the simple mode apps. */
+    val activeApps: List<String> get() = focus?.list?.apps ?: allowedApps
+
+    /** Focus lists, as JSON (read and written by [Focus]). */
+    var focusListsJson: String
+        get() = sp.getString(KEY_FOCUS_LISTS, "[]")!!
+        set(v) = sp.edit().putString(KEY_FOCUS_LISTS, v).apply()
+
+    /** List of the current session, even if its time is already up; null = focus mode off. */
+    val focusListId: String? get() = sp.getString(KEY_FOCUS_LIST, null)
+
+    /** End of the current session (0 = until it's turned off). */
+    val focusUntil: Long get() = sp.getLong(KEY_FOCUS_UNTIL, 0)
+
+    /** The popup that explains focus mode was already shown. */
+    var focusHelpSeen: Boolean
+        get() = sp.getBoolean(KEY_FOCUS_HELP, false)
+        set(v) = sp.edit().putBoolean(KEY_FOCUS_HELP, v).apply()
+
+    /** The ready-made lists were already created (once: deleted ones don't come back). */
+    var focusSamplesAdded: Boolean
+        get() = sp.getBoolean(KEY_FOCUS_SAMPLES, false)
+        set(v) = sp.edit().putBoolean(KEY_FOCUS_SAMPLES, v).apply()
+
+    fun setFocus(listId: String?, until: Long) =
+        sp.edit().putString(KEY_FOCUS_LIST, listId).putLong(KEY_FOCUS_UNTIL, until).apply()
+
     /** Since when the current mode has been on. */
     val modeSince: Long
         get() {
@@ -161,6 +196,11 @@ class Prefs(ctx: Context) {
         private const val KEY_UNLOCKED = "unlocked"
         private const val KEY_MODE_SINCE = "mode_since"
         private const val KEY_NORMAL_LAUNCHER = "normal_launcher"
+        private const val KEY_FOCUS_LISTS = "focus_lists"
+        private const val KEY_FOCUS_LIST = "focus_list"
+        private const val KEY_FOCUS_HELP = "focus_help_seen"
+        private const val KEY_FOCUS_SAMPLES = "focus_samples_added"
+        private const val KEY_FOCUS_UNTIL = "focus_until"
         private const val KEY_WALLPAPER = "wallpaper"
         private const val KEY_THEME = "theme_mode"
         private const val KEY_LOCK_WALLPAPER = "lock_screen_wallpaper"

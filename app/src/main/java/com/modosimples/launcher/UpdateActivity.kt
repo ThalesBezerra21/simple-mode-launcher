@@ -144,7 +144,7 @@ class UpdateActivity : ThemedActivity() {
     private fun openInstallPermission() {
         val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
         // The protection (GuardService) allows this system screen until coming back here.
-        if (locked) Kiosk.allowExternal(this, prefs, intent)
+        if (prefs.restricted) Kiosk.allowExternal(this, prefs, intent)
         try {
             startActivity(intent)
         } catch (_: Exception) {

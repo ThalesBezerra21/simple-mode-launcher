@@ -1,7 +1,10 @@
 package com.modosimples.launcher
 
+import android.Manifest
 import android.app.Activity
+import android.app.admin.DevicePolicyManager
 import android.content.Context
+import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -229,5 +232,20 @@ abstract class ThemedActivity : Activity() {
         palette = p
         Theme.applyWindow(this, p)
         return true
+    }
+
+    /** The "Back to simple mode" and focus mode notifications need this permission on Android 13+. */
+    protected fun askNotificationPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val perm = Manifest.permission.POST_NOTIFICATIONS
+        if (checkSelfPermission(perm) == PackageManager.PERMISSION_GRANTED) return
+        if (Kiosk.isOwner(this)) {
+            getSystemService(DevicePolicyManager::class.java).setPermissionGrantState(
+                AdminReceiver.component(this), packageName, perm,
+                DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED
+            )
+        } else {
+            requestPermissions(arrayOf(perm), 0)
+        }
     }
 }

@@ -233,4 +233,36 @@
     <string name="update_checking">नया वर्ज़न खोजा जा रहा है…</string>
     <string name="update_up_to_date">आपके पास सबसे नया वर्ज़न है।</string>
     <string name="update_check_failed">नया वर्ज़न नहीं खोजा जा सका। इंटरनेट कनेक्शन जांचें।</string>
+
+    <!-- Focus mode -->
+    <string name="focus_mode">फ़ोकस मोड</string>
+    <string name="focus_intro">सिर्फ़ आपकी चुनी हुई सूची के ऐप खुलेंगे, तय समय तक या जब तक आप इसे बंद न करें। शुरू करने के लिए किसी सूची पर टैप करें।</string>
+    <string name="focus_lists">फ़ोकस सूचियाँ</string>
+    <string name="focus_no_lists">अभी कोई सूची नहीं है। अपने ज़रूरी ऐप के साथ एक सूची बनाएँ।</string>
+    <string name="focus_new_list">नई सूची</string>
+    <string name="focus_edit_list">सूची बदलें</string>
+    <string name="focus_edit">बदलें</string>
+    <string name="focus_list_name">सूची का नाम</string>
+    <string name="focus_how_long">%1$s: कितने समय के लिए?</string>
+    <string name="focus_choose_time">तय समय तक…</string>
+    <string name="focus_until_off">जब तक मैं बंद न करूँ</string>
+    <string name="focus_until">%1$s तक</string>
+    <string name="focus_active">फ़ोकस: %1$s</string>
+    <string name="focus_end">फ़ोकस मोड बंद करें</string>
+    <string name="focus_end_q">फ़ोकस मोड बंद करें?</string>
+    <string name="focus_ended">फ़ोकस मोड खत्म हुआ</string>
+    <string name="focus_blocked_title">%1$s इस फ़ोकस सूची में नहीं है</string>
+    <string name="focus_blocked_body">फ़ोकस मोड चालू है। सिर्फ़ “%1$s” सूची के ऐप खोले जा सकते हैं।</string>
+    <string name="focus_delete_q">“%1$s” सूची मिटाएँ?</string>
+    <string name="focus_help">फ़ोकस मोड कैसे काम करता है</string>
+    <string name="focus_help_list">किसी सूची पर टैप करें: सिर्फ़ उसके ऐप खुलेंगे।</string>
+    <string name="focus_help_time">समय चुनें, या इसे तब तक चालू रखें जब तक आप बंद न करें।</string>
+    <string name="focus_help_end">पहले रोकने के लिए सूचना या होम स्क्रीन पर ✕ का इस्तेमाल करें।</string>
+    <string name="focus_help_anim">ऐनिमेशन: उंगली फ़ोकस बटन पर टैप करती है, समय बीतने तक कुछ ऐप लॉक रहते हैं और फिर सभी वापस आ जाते हैं।</string>
+    <string name="focus_sample_work">काम और पढ़ाई</string>
+    <string name="focus_sample_essentials">ज़रूरी ऐप</string>
+    <plurals name="focus_apps">
+        <item quantity="one">%d ऐप</item>
+        <item quantity="other">%d ऐप</item>
+    </plurals>
 </resources>
