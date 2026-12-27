@@ -97,38 +97,132 @@ object Look {
 
     /** Palette of the "From background" theme: the built-in background's, or generated from the photo. */
     fun wallpaperPalette(ctx: Context, prefs: Prefs): Palette {
-        if (prefs.wallpaper == "image") {
-            val bmp = wallpaperBitmap(ctx)
-            if (bmp != null) {
-                if (photoPalette == null || photoPaletteStamp != cachedStamp) {
-                    photoPalette = Palette.fromBitmap(bmp)
-                    photoPaletteStamp = cachedStamp
-                }
-                return photoPalette!!
+        val bmp = wallpaperBitmap(ctx, prefs.wallpaper)
+        if (bmp != null) {
+            val stamp = photoFile(ctx, prefs.wallpaper)!!.lastModified()
+            if (photoPalette == null || photoPaletteStamp != stamp) {
+                photoPalette = Palette.fromBitmap(bmp)
+                photoPaletteStamp = stamp
             }
+            return photoPalette!!
         }
-        val idx = (prefs.wallpaper.removePrefix("preset:").toIntOrNull() ?: 1).coerceIn(PRESETS.indices)
-        return PRESETS[idx].theme
+        return PRESETS[presetIndex(prefs.wallpaper)].theme
     }
 
+    /** The photo of the default background. */
+    const val PHOTO = "image"
+    /** Photo of a focus list: followed by the file name. */
+    private const val FOCUS_PHOTO = "photo:"
+
+    private fun presetIndex(choice: String) =
+        (choice.removePrefix("preset:").toIntOrNull() ?: 1).coerceIn(PRESETS.indices)
+
     private fun wallpaperFile(ctx: Context) = File(ctx.filesDir, "wallpaper.jpg")
+    private fun focusPhotos(ctx: Context) = File(ctx.filesDir, "focus_wallpapers")
 
-    private var cachedBitmap: Bitmap? = null
-    private var cachedStamp = 0L
+    /** File of the photo of [choice], or null for a built-in background. */
+    private fun photoFile(ctx: Context, choice: String): File? = when {
+        choice == PHOTO -> wallpaperFile(ctx)
+        choice.startsWith(FOCUS_PHOTO) -> File(focusPhotos(ctx), choice.removePrefix(FOCUS_PHOTO))
+        else -> null
+    }
 
-    /** Photo chosen by the user (resized), or null. */
-    fun wallpaperBitmap(ctx: Context): Bitmap? {
-        val f = wallpaperFile(ctx)
-        if (!f.exists()) return null
-        if (cachedBitmap == null || cachedStamp != f.lastModified()) {
-            cachedBitmap = Perf.section("Look.decodeWallpaper") { BitmapFactory.decodeFile(f.path) }
-            cachedStamp = f.lastModified()
+    fun isPhoto(choice: String) = choice == PHOTO || choice.startsWith(FOCUS_PHOTO)
+
+    private class Photo(val stamp: Long, val bitmap: Bitmap)
+    /**
+     * Full-size photos kept in memory: only the ones the home screen may show (the default
+     * background and the one of the focus list in use). Other photos (a list being edited) are
+     * decoded when asked and not kept, so they never push out the ones of the home screen.
+     */
+    private val photos = HashMap<String, Photo>()
+    /** Thumbnails of the pickers (about 150 KB each), by choice. */
+    private val thumbs = object : LinkedHashMap<String, Photo>(8, 0.75f, true) {
+        override fun removeEldestEntry(eldest: Map.Entry<String, Photo>) = size > 6
+    }
+
+    /** Photo of [choice] (resized), or null if it's a built-in background or the file is gone. */
+    fun wallpaperBitmap(ctx: Context, choice: String): Bitmap? {
+        val f = photoFile(ctx, choice) ?: return null
+        val stamp = f.lastModified() // 0 if it doesn't exist
+        if (stamp == 0L) return null
+        photos[choice]?.takeIf { it.stamp == stamp }?.let { return it.bitmap }
+        val bmp = Perf.section("Look.decodeWallpaper") { BitmapFactory.decodeFile(f.path) } ?: return null
+        val prefs = Prefs(ctx)
+        val homeChoices = setOf(prefs.wallpaper, prefs.activeLook.wallpaper)
+        photos.keys.retainAll(homeChoices)
+        if (choice in homeChoices) photos[choice] = Photo(stamp, bmp)
+        return bmp
+    }
+
+    /** Decodes the thumbnails, one at a time, off the main thread. */
+    private val thumbLoader = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+        Thread(r, "thumbs").apply { isDaemon = true }
+    }
+
+    /** There's a saved photo for [choice] (false for a built-in background). */
+    fun hasPhoto(ctx: Context, choice: String) = photoFile(ctx, choice)?.exists() == true
+
+    /** Thumbnail of [choice] already in memory, or null. */
+    private fun cachedThumb(choice: String, stamp: Long): Bitmap? =
+        synchronized(thumbs) { thumbs[choice]?.takeIf { it.stamp == stamp }?.bitmap }
+
+    /** Small version of the photo of [choice] for a thumbnail, or null if it's a built-in background or the file is gone. */
+    @BackgroundThread
+    private fun wallpaperThumb(ctx: Context, choice: String): Bitmap? {
+        val f = photoFile(ctx, choice) ?: return null
+        val stamp = f.lastModified()
+        if (stamp == 0L) return null
+        cachedThumb(choice, stamp)?.let { return it }
+        val bmp = Perf.section("Look.decodeThumb") {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(f.path, bounds)
+            val target = ctx.dp(THUMB_HEIGHT_DP)
+            var sample = 1
+            while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= target) sample *= 2
+            BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = sample })
+        } ?: return null
+        synchronized(thumbs) { thumbs[choice] = Photo(stamp, bmp) }
+        return bmp
+    }
+
+    /**
+     * Shows a thumbnail of the background [choice] in [image]. A photo already in memory shows
+     * right away; otherwise it's decoded in the background and shows when ready (the tile color until then).
+     */
+    fun setThumb(image: ImageView, choice: String) {
+        val ctx = image.context.applicationContext
+        val f = photoFile(ctx, choice)
+        if (f == null) { image.setImageDrawable(presetDrawable(presetIndex(choice))); return }
+        image.tag = choice
+        cachedThumb(choice, f.lastModified())?.let { image.setImageBitmap(it); return }
+        image.setImageDrawable(android.graphics.drawable.ColorDrawable(Ui.TILE))
+        thumbLoader.execute {
+            val bmp = wallpaperThumb(ctx, choice) ?: return@execute
+            image.post { if (image.tag == choice) image.setImageBitmap(bmp) }
         }
-        return cachedBitmap
+    }
+
+    /** Height of the largest background thumbnail ([WallpaperSwatch]). */
+    const val THUMB_HEIGHT_DP = 104
+
+    /** Saves a photo for a focus list and returns its choice value, or null if it didn't work. */
+    @BackgroundThread
+    fun saveFocusPhoto(ctx: Context, uri: Uri): String? {
+        val dir = focusPhotos(ctx).apply { mkdirs() }
+        // A new name each time: the list keeps the old photo until the change is saved.
+        val file = File(dir, java.util.UUID.randomUUID().toString() + ".jpg")
+        return if (saveWallpaper(ctx, uri, file)) FOCUS_PHOTO + file.name else null
+    }
+
+    /** Deletes the photos that no focus list uses anymore. */
+    fun cleanFocusPhotos(ctx: Context, prefs: Prefs) {
+        val used = Focus.lists(prefs).mapNotNull { it.look[LookPart.WALLPAPER]?.removePrefix(FOCUS_PHOTO) }
+        focusPhotos(ctx).listFiles()?.forEach { if (it.name !in used) it.delete() }
     }
 
     /** Copies the chosen photo to the app's storage, scaled down to the screen size. */
-    fun saveWallpaper(ctx: Context, uri: Uri): Boolean = try {
+    fun saveWallpaper(ctx: Context, uri: Uri, to: File = wallpaperFile(ctx)): Boolean = try {
         val dm = ctx.resources.displayMetrics
         val target = max(dm.widthPixels, dm.heightPixels)
         val bmp: Bitmap = if (Build.VERSION.SDK_INT >= 28) {
@@ -150,37 +244,31 @@ object Look {
                 BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
             }!!
         }
-        wallpaperFile(ctx).outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+        to.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 90, it) }
         true
     } catch (e: Exception) {
         false
     }
 
-    /** Identifies the current background: changes when the choice or the saved photo changes. */
-    fun wallpaperKey(ctx: Context, prefs: Prefs): String {
-        val choice = prefs.wallpaper
-        return if (choice == "image") choice + "|" + wallpaperFile(ctx).lastModified() else choice
+    /** Identifies the background [choice]: changes when the choice or the saved photo changes. */
+    fun wallpaperKey(ctx: Context, choice: String): String =
+        photoFile(ctx, choice)?.let { choice + "|" + it.lastModified() } ?: choice
+
+    /** Shows the background [choice] in [image]. Returns true if it's a photo. */
+    fun setBackground(image: ImageView, choice: String): Boolean {
+        val bmp = wallpaperBitmap(image.context, choice)
+        if (bmp != null) image.setImageBitmap(bmp) else image.setImageDrawable(presetDrawable(presetIndex(choice)))
+        return bmp != null
     }
 
-    /** Applies the chosen background to an ImageView and adjusts the dark overlay on top. */
-    fun applyWallpaper(ctx: Context, prefs: Prefs, image: ImageView, scrim: View) {
-        val bmp = if (prefs.wallpaper == "image") wallpaperBitmap(ctx) else null
-        if (bmp != null) {
-            image.setImageBitmap(bmp)
+    /** Applies the background [choice] to an ImageView and adjusts the dark overlay on top. */
+    fun applyWallpaper(choice: String, image: ImageView, scrim: View) {
+        scrim.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, when {
             // Darkens more at the top (clock) and at the bottom, so the text stays readable.
-            scrim.background = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.argb(150, 0, 0, 0), Color.argb(60, 0, 0, 0), Color.argb(110, 0, 0, 0))
-            )
-        } else {
-            val idx = (prefs.wallpaper.removePrefix("preset:").toIntOrNull() ?: 1).coerceIn(PRESETS.indices)
-            image.setImageDrawable(presetDrawable(idx))
-            scrim.background = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                if (PRESETS[idx].light) intArrayOf(Color.argb(120, 0, 0, 0), Color.argb(45, 0, 0, 0), Color.argb(80, 0, 0, 0))
-                else intArrayOf(Color.argb(70, 0, 0, 0), Color.TRANSPARENT, Color.argb(40, 0, 0, 0))
-            )
-        }
+            setBackground(image, choice) -> intArrayOf(Color.argb(150, 0, 0, 0), Color.argb(60, 0, 0, 0), Color.argb(110, 0, 0, 0))
+            PRESETS[presetIndex(choice)].light -> intArrayOf(Color.argb(120, 0, 0, 0), Color.argb(45, 0, 0, 0), Color.argb(80, 0, 0, 0))
+            else -> intArrayOf(Color.argb(70, 0, 0, 0), Color.TRANSPARENT, Color.argb(40, 0, 0, 0))
+        })
     }
 
     // ---------- Lock screen ----------
@@ -318,15 +406,12 @@ object Look {
         return RippleDrawable(ColorStateList.valueOf(Color.argb(70, 255, 255, 255)), shape, null)
     }
 
-    /** Font chosen for the app names (null = the system one). Read it once per grid. */
-    fun labelTypeface(ctx: Context): Typeface? = Fonts.typeface(ctx, Prefs(ctx).labelFont)
-
     private val defaultBold: Typeface by lazy { Typeface.create("sans-serif-medium", Typeface.BOLD) }
 
-    /** Creates an app tile at the chosen size and style. [font] comes from [labelTypeface]. */
+    /** Creates an app tile at the chosen size and style. [font] = font of the name (null = the system one). */
     fun tile(
         ctx: Context, app: AppEntry, icon: Drawable, size: Int, style: Int, showLabel: Boolean = true,
-        font: Typeface? = labelTypeface(ctx),
+        font: Typeface? = null,
     ): View {
         val horizontal = size == SIZE_LARGE && showLabel
         val layout = LinearLayout(ctx).apply {
