@@ -168,6 +168,13 @@
     <string name="stats_desc_no_access">使用時間を表示できません：使用状況データへのアクセスが許可されていません。</string>
     <string name="stats_desc_times">シンプルモードの使用時間：%1$s。通常モードの使用時間：%2$s。</string>
     <string name="usage_header">使用時間</string>
+    <string name="usage_by_app">アプリ別に見る</string>
+    <string name="usage_today">今日の使用状況</string>
+    <string name="usage_whole_day">1日全体</string>
+    <string name="usage_other">その他</string>
+    <string name="usage_other_apps">その他のアプリ</string>
+    <string name="usage_empty">今日はまだ使用されていません。</string>
+    <string name="usage_hint">時間帯をタップするとその時間のアプリ、アプリをタップするとそのアプリを使った時間帯が表示されます。</string>
     <string name="choose_one_app">先にアプリを 1 つ以上選んでください</string>
     <string name="available_in_normal_mode">通常モードで利用可能</string>
     <string name="this_app_list">フルランチャー</string>

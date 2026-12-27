@@ -171,6 +171,13 @@
     <string name="stats_desc_no_access">Nutzungszeit nicht verfügbar: Der Zugriff auf Nutzungsdaten wurde nicht erlaubt.</string>
     <string name="stats_desc_times">Nutzungszeit im einfachen Modus: %1$s. Nutzungszeit im normalen Modus: %2$s.</string>
     <string name="usage_header">NUTZUNGSZEIT</string>
+    <string name="usage_by_app">Nach App ansehen</string>
+    <string name="usage_today">Nutzung heute</string>
+    <string name="usage_whole_day">Ganzer Tag</string>
+    <string name="usage_other">Andere</string>
+    <string name="usage_other_apps">Andere Apps</string>
+    <string name="usage_empty">Heute noch keine Nutzung.</string>
+    <string name="usage_hint">Tippe auf eine Stunde, um ihre Apps zu sehen, oder auf eine App, um ihre Stunden zu sehen.</string>
     <string name="choose_one_app">Wähle zuerst mindestens eine App aus</string>
     <string name="available_in_normal_mode">Im normalen Modus verfügbar</string>
     <string name="this_app_list">Vollständiger Launcher</string>

@@ -89,7 +89,9 @@ leaving simple mode) ask for the PIN and are marked with 🔒.
 At the top of the settings is today's summary: how many times simple mode was turned off and
 the usage time in each mode, counting only while the screen is on and unlocked. This time comes
 from Android's usage events (the same ones Digital Wellbeing uses), so you need to allow
-"usage access" once through the button shown in the summary (Android 9 or newer).
+"usage access" once through the button shown in the summary (Android 9 or newer). Tapping the
+summary shows how that time was spread over the day and across the apps: tap an hour to see only
+its apps, or an app to see only its hours.
 
 In normal mode there is a "Tap to return to simple mode" notification, and the app also returns
 to simple mode on its own when the screen turns off (this can be turned off in the settings).
@@ -222,7 +224,9 @@ list of languages shown in Android's app language setting is generated from thes
 | `UsageGuardService.kt` | Protection through usage access: closes apps that aren't on the simple screen |
 | `UsageAccessDemoView.kt` | Animation in the popup that asks for usage access |
 | `NormalModeService.kt` | Normal mode notification and automatic return to simple mode when the screen turns off; focus mode notification and timer |
-| `Stats.kt` | Daily stats (exits and time in each mode) |
+| `Stats.kt` | Daily stats (exits, time in each mode and time in each app) |
+| `UsageActivity.kt` | Today's usage by hour and by app, opened from the summary in the settings |
+| `HourColumn.kt` | One hour of the chart in that screen |
 | `UpdateReceiver.kt` | After an app update, restores the home screen (with full lock) |
 | `Updates.kt` | Checks the latest GitHub release, downloads the APK and installs it (PackageInstaller) |
 | `UpdateActivity.kt` | New version screen: summary from the release notes and the download button |

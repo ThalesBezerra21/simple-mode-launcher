@@ -168,6 +168,13 @@
     <string name="stats_desc_no_access">Waktu penggunaan tidak tersedia: akses ke data penggunaan belum diizinkan.</string>
     <string name="stats_desc_times">Waktu penggunaan di mode sederhana: %1$s. Waktu penggunaan di mode normal: %2$s.</string>
     <string name="usage_header">WAKTU PENGGUNAAN</string>
+    <string name="usage_by_app">Lihat per aplikasi</string>
+    <string name="usage_today">Penggunaan hari ini</string>
+    <string name="usage_whole_day">Sepanjang hari</string>
+    <string name="usage_other">Lainnya</string>
+    <string name="usage_other_apps">Aplikasi lainnya</string>
+    <string name="usage_empty">Belum ada penggunaan hari ini.</string>
+    <string name="usage_hint">Ketuk satu jam untuk melihat aplikasinya, atau satu aplikasi untuk melihat jamnya.</string>
     <string name="choose_one_app">Pilih minimal satu aplikasi terlebih dahulu</string>
     <string name="available_in_normal_mode">Tersedia di mode normal</string>
     <string name="this_app_list">Peluncur lengkap</string>

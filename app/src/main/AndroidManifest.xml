@@ -139,6 +139,10 @@
             android:name=".UpdateActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".UsageActivity"
+            android:exported="false" />
+
         <!-- Result of installing an update (PackageInstaller) -->
         <receiver
             android:name=".Updates$InstallReceiver"
