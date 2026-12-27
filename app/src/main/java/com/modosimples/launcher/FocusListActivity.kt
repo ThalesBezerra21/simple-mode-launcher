@@ -300,6 +300,8 @@ class FocusListActivity : ThemedActivity() {
             Toast.makeText(this, getString(R.string.choose_one_app), Toast.LENGTH_SHORT).show()
             return
         }
+        val old = saved
+        if (current() == old) { finish(); return }
         // A scheduled start can't ask for the access, so it's asked now. (With full lock the system screen can't open.)
         if (schedules.isNotEmpty() && dndSwitch.isChecked && !Dnd.hasAccess(this) && !Kiosk.isActive(this)) {
             dialog = Dnd.askAccess(this, nameOrDefault(), onOpen = {
@@ -307,15 +309,14 @@ class FocusListActivity : ThemedActivity() {
                     pendingSave = { save(leaving) } // still without access: asks again
                     Dnd.openAccessScreen(this, prefs)
                 }
-                if (prefs.unlocked) open() else withPin(false, open) // from simple mode, the system settings need it
+                if (prefs.pinLocked) withPin(false, open) else open()
             }, onWithout = {
                 dndSwitch.isChecked = false
                 save(leaving)
             })
             return
         }
-        val old = saved
-        // Only what may open something new counts: apps being added, or a time added or changed (it
+        // During a scheduled session, any change. Otherwise only what may open something new counts: apps being added, or a time added or changed (it
         // starts without asking) in a list with apps from outside simple mode.
         val opensMore = Focus.needsPin(prefs, apps - old?.apps.orEmpty().toSet()) ||
             (schedules - old?.schedules.orEmpty().toSet()).isNotEmpty() && Focus.needsPin(prefs, apps)
@@ -363,8 +364,11 @@ class FocusListActivity : ThemedActivity() {
         dialog = AlertDialog.Builder(this)
             .setTitle(getString(R.string.focus_delete_q, list.name))
             .setPositiveButton(getString(R.string.delete)) { _, _ ->
-                finish()
-                Focus.delete(this, prefs, list.id)
+                val action = {
+                    finish()
+                    Focus.delete(this, prefs, list.id)
+                }
+                if (Focus.scheduled(prefs)) withPin(false, action) else action()
             }
             .setNegativeButton(getString(R.string.cancel), null)
             .show()

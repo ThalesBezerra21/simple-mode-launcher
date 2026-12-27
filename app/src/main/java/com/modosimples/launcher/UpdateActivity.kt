@@ -83,7 +83,7 @@ class UpdateActivity : ThemedActivity() {
         super.onPause()
     }
 
-    private val locked get() = !prefs.unlocked
+    private val locked get() = prefs.pinLocked
 
     private fun render() {
         val rel = release ?: return

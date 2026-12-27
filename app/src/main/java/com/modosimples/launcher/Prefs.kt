@@ -39,6 +39,9 @@ class Prefs(ctx: Context) : ScreenLook {
     /** Only some apps may open now: simple mode or focus mode. */
     val restricted: Boolean get() = !unlocked || focus != null
 
+    /** Settings and changes need the PIN now: simple mode or a scheduled focus session. */
+    val pinLocked: Boolean get() = !unlocked || Focus.scheduled(this)
+
     /** Apps that may open while [restricted]: the focus list, or the simple mode apps. */
     val activeApps: List<String> get() = focus?.list?.apps ?: allowedApps
 

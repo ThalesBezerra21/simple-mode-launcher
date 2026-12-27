@@ -140,9 +140,15 @@ class FocusActivity : ThemedActivity() {
         addView(Ui.text(context, getString(R.string.focus_active, focus.list.name), 20f, bold = true))
         addView(Ui.text(context, Focus.untilText(context, focus), 16f, Ui.MUTED).apply { setPadding(0, dp(2), 0, dp(4)) })
         addView(Ui.button(context, getString(R.string.focus_end), Ui.ACCENT) {
-            Focus.stop(this@FocusActivity, prefs)
-            goHome()
-        }.apply { gravity = Gravity.CENTER })
+            val action = {
+                Focus.stop(this@FocusActivity, prefs)
+                goHome()
+            }
+            if (Focus.scheduled(prefs)) withPin(action) else action()
+        }.apply {
+            gravity = Gravity.CENTER
+            if (Focus.scheduled(prefs)) Ui.markLocked(this)
+        })
     }
 
     /** [count]: apps of the list still installed; [icons]: the first ones. */
@@ -175,15 +181,14 @@ class FocusActivity : ThemedActivity() {
                 }
             })
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        addView(Ui.button(context, getString(R.string.focus_edit), Color.TRANSPARENT) { edit(list.id) }.apply {
-            setTextColor(Ui.ACCENT)
-            textSize = 16f
-            minWidth = 0
-            minimumWidth = 0
-            setPadding(dp(12), dp(12), dp(12), dp(12))
+        addView(ImageView(context).apply {
+            setImageResource(R.drawable.ic_edit)
+            setColorFilter(Ui.ACCENT)
             contentDescription = getString(R.string.focus_edit) + " " + list.name
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        })
+            background = Ui.rounded(context, Color.TRANSPARENT, 24)
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            setOnClickListener { edit(list.id) }
+        }, LinearLayout.LayoutParams(dp(48), dp(48)))
     }
 
     private fun edit(id: String) {
@@ -281,8 +286,8 @@ class FocusActivity : ThemedActivity() {
             pendingStart = { start(list, until) } // still without access: asks again
             Dnd.openAccessScreen(this, prefs)
         }
-        // From simple mode, the system settings need the PIN.
-        Dnd.askAccess(this, list.name, onOpen = { if (prefs.unlocked) open() else withPin(open) }, onWithout = {
+        // While locked, the system settings need the PIN.
+        Dnd.askAccess(this, list.name, onOpen = { if (prefs.pinLocked) withPin(open) else open() }, onWithout = {
             val without = list.copy(dnd = false)
             Focus.save(this, prefs, without)
             start(without, until)

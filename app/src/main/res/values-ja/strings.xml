@@ -267,7 +267,7 @@
     <string name="focus_schedules">スケジュール</string>
     <string name="focus_schedule">予定の時間</string>
     <string name="focus_schedule_add">時間を追加</string>
-    <string name="focus_schedule_hint">追加した時間に、集中モードが自動で始まり、自動で終わります。</string>
+    <string name="focus_schedule_hint">追加した時間に、集中モードが自動で始まり、自動で終わります。途中で終了するにはPINが必要です。</string>
     <string name="focus_schedule_start">開始</string>
     <string name="focus_schedule_end">終了</string>
     <string name="focus_schedule_next_day">翌日に終了</string>

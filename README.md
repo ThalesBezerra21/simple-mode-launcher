@@ -135,15 +135,19 @@ notifications are turned off for the app.
 - When the times of two lists overlap, the app warns while the time is being added, and the schedule
   created last is the one used; the other one takes over again if it lasts longer. A session started
   by hand comes first: scheduled ones wait for it to end.
-- Ending focus mode during a scheduled time skips it until the next one. Times that go past midnight
-  end on the next day, and a time with a date is removed from the list after it's over.
+- Ending a scheduled session early needs the PIN, and skips it until its next time. While it's running,
+  the PIN is also needed for what would get around it: starting another list, changing or deleting
+  lists, and the protected options in Settings. Ending a session started by hand doesn't need it, but a
+  list scheduled for that time takes over.
+- Times that go past midnight end on the next day, and a time with a date is removed from the list after
+  it's over.
 - The start uses an exact alarm, a permission Android grants by itself. After the phone restarts, the
   schedules work again once the home screen shows up.
 - It works from normal mode and from simple mode, and goes back to the same mode when it ends. If
   "Re-enable simple mode on screen off" is on and the screen turns off meanwhile, it ends in simple mode.
 - From simple mode, it asks for the PIN only to start a list with apps outside simple mode (marked
   with 🔒), to add such apps to a list or to schedule a list that has them. Opening the screen, using the apps already allowed and
-  ending focus mode don't ask.
+  ending a session started by hand don't ask.
 - Other apps are blocked the same way as in simple mode, so it needs full lock or
   [usage access](#protection-without-full-lock), and Simple Mode as the default launcher. With full
   lock, the notification shade can be opened during focus mode, to reach the button.

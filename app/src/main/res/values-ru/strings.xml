@@ -276,7 +276,7 @@
     <string name="focus_schedules">Расписание</string>
     <string name="focus_schedule">Время по расписанию</string>
     <string name="focus_schedule_add">Добавить время</string>
-    <string name="focus_schedule_hint">Режим фокусировки сам начинается и заканчивается в добавленное время.</string>
+    <string name="focus_schedule_hint">Режим фокусировки сам начинается и заканчивается в добавленное время. Чтобы закончить раньше, нужен PIN-код.</string>
     <string name="focus_schedule_start">Начало</string>
     <string name="focus_schedule_end">Конец</string>
     <string name="focus_schedule_next_day">Закончится на следующий день</string>

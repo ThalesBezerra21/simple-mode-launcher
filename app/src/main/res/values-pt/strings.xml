@@ -265,7 +265,7 @@
     <string name="focus_schedules">Horários</string>
     <string name="focus_schedule">Horário</string>
     <string name="focus_schedule_add">Adicionar horário</string>
-    <string name="focus_schedule_hint">O modo foco começa e termina sozinho nos horários que você adicionar.</string>
+    <string name="focus_schedule_hint">O modo foco começa e termina sozinho nos horários que você adicionar. Para encerrar antes, é preciso o PIN.</string>
     <string name="focus_schedule_start">Início</string>
     <string name="focus_schedule_end">Término</string>
     <string name="focus_schedule_next_day">Termina no dia seguinte</string>

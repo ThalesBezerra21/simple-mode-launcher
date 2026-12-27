@@ -36,12 +36,13 @@ data class FocusSession(val list: FocusList, val until: Long?)
  * Focus mode: for some time (or until it's turned off) only the apps of one list open.
  *
  * It starts by hand ([start]) or by itself at the times of a list ([FocusSchedule]). A session started
- * by hand comes first: the scheduled ones wait for it to end. Ending focus mode by hand also skips the
- * scheduled times running at that moment, until their next start.
+ * by hand comes first: the scheduled ones wait for it to end. Ending a scheduled session early skips the
+ * times running at that moment, until their next start.
  *
  * It sits on top of the current mode and doesn't change it: when it ends, the phone goes back to
- * normal mode or to simple mode, whichever it was in. That's why ending it never needs the PIN,
- * while starting it or editing the lists from simple mode does (a list may have other apps).
+ * normal mode or to simple mode, whichever it was in. That's why ending a session started by hand never
+ * needs the PIN, while starting it or editing the lists from simple mode does (a list may have other
+ * apps). Getting out of a scheduled session always needs it (see [scheduled]).
  */
 object Focus {
 
@@ -106,11 +107,17 @@ object Focus {
     }
 
     /**
-     * In simple mode, whether using [apps] in a focus list needs the PIN: only when one of them
-     * is outside simple mode, since focus mode would open it.
+     * Whether using [apps] in a focus list needs the PIN. In simple mode, only when one of them is
+     * outside it, since focus mode would open it; during a scheduled session, always.
      */
     fun needsPin(prefs: Prefs, apps: Collection<String>) =
-        !prefs.unlocked && !prefs.allowedApps.containsAll(apps)
+        scheduled(prefs) || !prefs.unlocked && !prefs.allowedApps.containsAll(apps)
+
+    /**
+     * A scheduled session is running: until it ends, the PIN is needed to end it and for whatever
+     * would get around it (another list, changes to the lists, settings...).
+     */
+    fun scheduled(prefs: Prefs) = manual(prefs) == null && plan(prefs).current != null && prefs.hasPin()
 
     // ---------- Ready-made lists ----------
 
@@ -190,12 +197,15 @@ object Focus {
         setAlarm(ctx, prefs)
     }
 
-    fun stop(ctx: Context, prefs: Prefs) {
+    /**
+     * Ends the current session (ask for the PIN first if [scheduled]). After one started by hand, a list
+     * scheduled for this time takes over, unless [all]: it would be a way around the PIN.
+     */
+    fun stop(ctx: Context, prefs: Prefs, all: Boolean = false) {
+        if (all || manual(prefs) == null) prefs.focusSkippedAt = System.currentTimeMillis()
         prefs.setFocus(null, 0)
-        prefs.focusSkippedAt = System.currentTimeMillis()
         prefs.focusApplied = null
-        Dnd.sync(ctx, prefs)
-        setAlarm(ctx, prefs)
+        sync(ctx, prefs)
     }
 
     /**

@@ -270,7 +270,7 @@
     <string name="focus_schedules">समय-सारणी</string>
     <string name="focus_schedule">तय समय</string>
     <string name="focus_schedule_add">समय जोड़ें</string>
-    <string name="focus_schedule_hint">फ़ोकस मोड आपके जोड़े गए समय पर अपने-आप शुरू और खत्म होता है।</string>
+    <string name="focus_schedule_hint">फ़ोकस मोड आपके जोड़े गए समय पर अपने-आप शुरू और खत्म होता है। समय से पहले बंद करने के लिए पिन चाहिए।</string>
     <string name="focus_schedule_start">शुरू</string>
     <string name="focus_schedule_end">खत्म</string>
     <string name="focus_schedule_next_day">अगले दिन खत्म होगा</string>

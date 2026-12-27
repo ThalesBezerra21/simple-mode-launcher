@@ -270,7 +270,7 @@
     <string name="focus_schedules">Schedule</string>
     <string name="focus_schedule">Scheduled time</string>
     <string name="focus_schedule_add">Add time</string>
-    <string name="focus_schedule_hint">Focus mode starts and ends by itself at the times you add.</string>
+    <string name="focus_schedule_hint">Focus mode starts and ends by itself at the times you add. Ending it early needs the PIN.</string>
     <string name="focus_schedule_start">Start</string>
     <string name="focus_schedule_end">End</string>
     <string name="focus_schedule_next_day">Ends the next day</string>

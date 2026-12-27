@@ -267,7 +267,7 @@
     <string name="focus_schedules">Jadwal</string>
     <string name="focus_schedule">Waktu terjadwal</string>
     <string name="focus_schedule_add">Tambah waktu</string>
-    <string name="focus_schedule_hint">Mode fokus mulai dan berakhir sendiri pada waktu yang Anda tambahkan.</string>
+    <string name="focus_schedule_hint">Mode fokus mulai dan berakhir sendiri pada waktu yang Anda tambahkan. Mengakhirinya lebih awal memerlukan PIN.</string>
     <string name="focus_schedule_start">Mulai</string>
     <string name="focus_schedule_end">Selesai</string>
     <string name="focus_schedule_next_day">Berakhir keesokan harinya</string>

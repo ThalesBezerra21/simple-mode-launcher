@@ -267,7 +267,7 @@
     <string name="focus_schedules">定时</string>
     <string name="focus_schedule">定时时间</string>
     <string name="focus_schedule_add">添加时间</string>
-    <string name="focus_schedule_hint">专注模式会在你添加的时间自动开始和结束。</string>
+    <string name="focus_schedule_hint">专注模式会在你添加的时间自动开始和结束。提前结束需要输入 PIN 码。</string>
     <string name="focus_schedule_start">开始</string>
     <string name="focus_schedule_end">结束</string>
     <string name="focus_schedule_next_day">次日结束</string>

@@ -270,7 +270,7 @@
     <string name="focus_schedules">Zeitplan</string>
     <string name="focus_schedule">Geplante Zeit</string>
     <string name="focus_schedule_add">Zeit hinzufügen</string>
-    <string name="focus_schedule_hint">Der Fokusmodus startet und endet von selbst zu den Zeiten, die du hinzufügst.</string>
+    <string name="focus_schedule_hint">Der Fokusmodus startet und endet von selbst zu den Zeiten, die du hinzufügst. Vorzeitig beenden geht nur mit der PIN.</string>
     <string name="focus_schedule_start">Beginn</string>
     <string name="focus_schedule_end">Ende</string>
     <string name="focus_schedule_next_day">Endet am nächsten Tag</string>

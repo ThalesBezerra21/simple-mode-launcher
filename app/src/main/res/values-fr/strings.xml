@@ -273,7 +273,7 @@
     <string name="focus_schedules">Horaires</string>
     <string name="focus_schedule">Horaire</string>
     <string name="focus_schedule_add">Ajouter un horaire</string>
-    <string name="focus_schedule_hint">Le mode concentration démarre et se termine tout seul aux horaires ajoutés.</string>
+    <string name="focus_schedule_hint">Le mode concentration démarre et se termine tout seul aux horaires ajoutés. Pour l’arrêter avant, il faut le code PIN.</string>
     <string name="focus_schedule_start">Début</string>
     <string name="focus_schedule_end">Fin</string>
     <string name="focus_schedule_next_day">Se termine le lendemain</string>
