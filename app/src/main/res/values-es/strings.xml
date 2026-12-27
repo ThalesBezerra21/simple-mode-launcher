@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">Modo Sencillo</string>
     <string name="guard_label">Modo Sencillo: protección</string>
-    <string name="guard_description">Con el modo sencillo activo, cierra al instante la pantalla de apps recientes y cualquier app que no esté en la pantalla sencilla. No lee el contenido de la pantalla.</string>
 
     <string name="exit_hold_desc">Salir del modo sencillo. Mantén pulsado.</string>
     <string name="exit_hold_toast">Mantén pulsado para salir del modo sencillo</string>
@@ -148,8 +147,6 @@
     <string name="recents_protection">Protección de recientes</string>
     <string name="recents_protection_on">En el modo sencillo, la pantalla de apps recientes y cualquier app fuera de la pantalla sencilla se cierran en menos de medio segundo. Usa el acceso de uso, así que las apps de bancos siguen funcionando.</string>
     <string name="recents_protection_off">Sin el bloqueo total, la pantalla de apps recientes (del launcher del sistema, con su fondo de pantalla) permite abrir otras apps. Esta protección cierra esa pantalla, y cualquier app fuera de la pantalla sencilla, en el modo sencillo.\n\nEn la siguiente pantalla, permite el acceso de uso para Modo Sencillo.</string>
-    <string name="recents_protection_accessibility">Esta protección está usando Accesibilidad (\"%1$s\"), y las apps de bancos pueden negarse a abrir mientras esté activada.\n\nPermite el acceso de uso para Modo Sencillo y luego desactiva \"%1$s\" en Ajustes → Accesibilidad. La protección sigue funcionando, sin bloquear las apps de bancos.</string>
-    <string name="open_accessibility">Abrir Accesibilidad</string>
     <string name="lock_legend">🔒 pide el PIN</string>
     <string name="status_since">%1$s desde las %2$s</string>
     <string name="today">HOY</string>
@@ -252,6 +249,9 @@
     <string name="focus_blocked_title">%1$s no está en esta lista de concentración</string>
     <string name="focus_blocked_body">El modo concentración está activo. Solo se pueden abrir las apps de la lista «%1$s».</string>
     <string name="focus_delete_q">¿Borrar la lista «%1$s»?</string>
+    <string name="focus_dnd">No molestar</string>
+    <string name="focus_dnd_access">La lista “%1$s” activa No molestar mientras el modo concentración está activo. Para permitirlo, activa %2$s en la siguiente pantalla. Las excepciones que elegiste en Android, como llamadas y alarmas, siguen valiendo.</string>
+    <string name="focus_dnd_without">Empezar sin esto</string>
     <string name="focus_help">Cómo funciona el modo concentración</string>
     <string name="focus_help_list">Toca una lista: solo se abrirán sus apps.</string>
     <string name="focus_help_time">Elige por cuánto tiempo, o déjalo activo hasta que lo desactives.</string>

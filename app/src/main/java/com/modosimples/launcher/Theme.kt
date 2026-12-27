@@ -130,12 +130,12 @@ object Theme {
     var current: Palette = Palette.DARK
         private set
 
-    /** Recomputes [current] from the preferences and returns the palette. */
-    fun refresh(ctx: Context, prefs: Prefs = Prefs(ctx)): Palette {
-        current = when (prefs.themeMode) {
+    /** Recomputes [current] from [look] (the one in use, by default) and returns the palette. */
+    fun refresh(ctx: Context, look: ScreenLook = Prefs(ctx).activeLook): Palette {
+        current = when (look.themeMode) {
             MODE_LIGHT -> Palette.LIGHT
             MODE_SYSTEM -> if (systemIsDark(ctx)) Palette.DARK else Palette.LIGHT
-            MODE_WALLPAPER -> Look.wallpaperPalette(ctx, prefs)
+            MODE_WALLPAPER -> Look.wallpaperPalette(ctx, look.wallpaper)
             else -> Palette.DARK
         }
         return current
@@ -205,9 +205,12 @@ abstract class ThemedActivity : Activity() {
     /** Font the screen was built with; if it changes, the screen is rebuilt. */
     private var font: String = Fonts.DEFAULT
 
+    /** Look whose theme this screen uses. Called before onCreate builds anything. */
+    protected open fun themeLook(): ScreenLook = Prefs(this).activeLook
+
     override fun onCreate(savedInstanceState: Bundle?) {
         DailyShuffle.applyIfDue(this)
-        palette = Theme.refresh(this)
+        palette = Theme.refresh(this, themeLook())
         // Android base theme (text fields, checkboxes, dialogs), light or dark.
         setTheme(if (palette.light) R.style.AppTheme_Light else R.style.AppTheme)
         font = Prefs(this).appFont
@@ -219,7 +222,7 @@ abstract class ThemedActivity : Activity() {
     override fun onResume() {
         super.onResume()
         DailyShuffle.applyIfDue(this)
-        if (Theme.refresh(this) != palette || Prefs(this).appFont != font) recreate()
+        if (Theme.refresh(this, themeLook()) != palette || Prefs(this).appFont != font) recreate()
     }
 
     /**
@@ -227,7 +230,7 @@ abstract class ThemedActivity : Activity() {
      * Returns true if the theme changed.
      */
     protected fun reapplyTheme(): Boolean {
-        val p = Theme.refresh(this)
+        val p = Theme.refresh(this, themeLook())
         if (p == palette) return false
         palette = p
         Theme.applyWindow(this, p)

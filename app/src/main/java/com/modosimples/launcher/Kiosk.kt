@@ -10,6 +10,7 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
 import android.telecom.TelecomManager
+import android.widget.Toast
 
 /**
  * "Full lock": when the app is Device Owner, simple mode uses Android's Lock Task Mode.
@@ -42,7 +43,7 @@ object Kiosk {
     /** System screens allowed for a moment (photo picker, uninstall, info). */
     private val extraPackages = linkedSetOf<String>()
 
-    /** Packages allowed for a moment (also used by [GuardService]). */
+    /** Packages allowed for a moment (also used by [Guard]). */
     val externalPackages: Set<String> get() = extraPackages
 
     private fun applyPackages(ctx: Context, prefs: Prefs) {
@@ -74,6 +75,21 @@ object Kiosk {
         if (found.isEmpty()) pm.resolveActivity(intent, 0)?.activityInfo?.packageName?.let { extraPackages += it }
         extraPackages += found
         if (isOwner(ctx)) applyPackages(ctx, prefs)
+    }
+
+    /** Opens a screen of another app from [a], allowed until coming back; with full lock on it doesn't open. */
+    fun openOutside(a: Activity, prefs: Prefs, intent: Intent) {
+        if (isActive(a)) {
+            Toast.makeText(a, a.getString(R.string.available_in_normal_mode), Toast.LENGTH_LONG).show()
+            return
+        }
+        if (prefs.restricted) allowExternal(a, prefs, intent)
+        try {
+            a.startActivity(intent)
+        } catch (_: Exception) {
+            clearExternal(a, prefs)
+            Toast.makeText(a, a.getString(R.string.could_not_open), Toast.LENGTH_SHORT).show()
+        }
     }
 
     /** Goes back to allowing only the chosen apps. */

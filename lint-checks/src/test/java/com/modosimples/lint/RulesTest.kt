@@ -133,6 +133,49 @@ class BackgroundThreadTest : LintDetectorTest() {
     }
 }
 
+class BlockedPermissionTest : LintDetectorTest() {
+    override fun getDetector(): Detector = BlockedPermissionDetector()
+    override fun getIssues(): List<Issue> = listOf(BlockedPermissionDetector.ISSUE)
+
+    private fun check(content: String) = lint().files(manifest(
+        """
+        <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.modosimples.launcher">
+            $content
+        </manifest>
+        """
+    ).indented()).run()
+
+    fun testUsesPermissionIsReported() {
+        check("""<uses-permission android:name="android.permission.READ_SMS" />""")
+            .expectErrorCount(1).expectContains("Play Protect")
+        check("""<uses-permission-sdk-23 android:name="android.permission.SYSTEM_ALERT_WINDOW" />""")
+            .expectErrorCount(1).expectContains("banking apps")
+    }
+
+    fun testProtectedServicesAreReported() {
+        check(
+            """
+            <application>
+                <service android:name=".A" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" />
+                <service android:name=".N" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" />
+            </application>
+            """
+        ).expectErrorCount(2)
+    }
+
+    fun testOtherPermissionsAreClean() {
+        check(
+            """
+            <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+            <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+            <application>
+                <receiver android:name=".R" android:permission="android.permission.BIND_DEVICE_ADMIN" />
+            </application>
+            """
+        ).expectClean()
+    }
+}
+
 private val APP_ENTRY: TestFile = LintDetectorTest.kotlin(
     """
     package com.modosimples.launcher

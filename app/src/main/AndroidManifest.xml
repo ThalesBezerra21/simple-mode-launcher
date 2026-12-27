@@ -13,6 +13,8 @@
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <!-- Update the app from the GitHub releases (Settings > New version; see Updates) -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Do Not Disturb during focus mode (the user grants it in Settings) -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <!-- Usage time: screen on/unlocked events (the user grants it in Settings) -->
     <uses-permission
         android:name="android.permission.PACKAGE_USAGE_STATS"
@@ -152,7 +154,7 @@
                 android:value="Detects the screen turning off to turn the launcher simple mode back on, and keeps the focus mode notification and timer" />
         </service>
 
-        <!-- Protection without accessibility (usage access): banking apps don't refuse to open -->
+        <!-- Protection without full lock (usage access): closes recents and apps that aren't allowed in simple mode -->
         <service
             android:name=".UsageGuardService"
             android:exported="false"
@@ -160,20 +162,6 @@
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Keeps the launcher simple mode on screen by returning to it when a non-allowed app opens" />
-        </service>
-
-        <!-- Protection without full lock: closes recents and apps that aren't allowed in simple mode -->
-        <service
-            android:name=".GuardService"
-            android:exported="true"
-            android:label="@string/guard_label"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/guard_service" />
         </service>
 
         <!-- After an app update, restores the app as the home screen (with full lock) -->

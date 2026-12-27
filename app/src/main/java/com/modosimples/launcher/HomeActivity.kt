@@ -67,7 +67,7 @@ class HomeActivity : Activity() {
         }
         // "End focus mode" button of the focus notification.
         if (intent?.getBooleanExtra(EXTRA_END_FOCUS, false) == true) {
-            Focus.stop(prefs)
+            Focus.stop(this, prefs)
             intent.removeExtra(EXTRA_END_FOCUS)
         }
     }
@@ -87,7 +87,7 @@ class HomeActivity : Activity() {
         if (openingExternal) openingExternal = false else Kiosk.clearExternal(this, prefs)
 
         // Surprise of the day: the first launch of the day draws background, fonts and icons.
-        if (DailyShuffle.applyIfDue(this, prefs)) Theme.refresh(this, prefs)
+        if (DailyShuffle.applyIfDue(this, prefs)) Theme.refresh(this)
         showCurrentMode()
     }
 
@@ -179,7 +179,7 @@ class HomeActivity : Activity() {
         })
         box.addView(Ui.button(ui, getString(R.string.focus_end), Ui.ACCENT) {
             dialog.dismiss()
-            Focus.stop(prefs)
+            Focus.stop(this, prefs)
             showCurrentMode()
         }.apply { gravity = Gravity.CENTER })
         box.addView(Ui.button(ui, getString(R.string.cancel), Color.TRANSPARENT) { dialog.dismiss() }
@@ -322,7 +322,7 @@ class HomeActivity : Activity() {
 
     /** Context with the font chosen for the app (and the theme colors up to date). */
     private fun popupContext(): Context {
-        Theme.refresh(this, prefs)
+        Theme.refresh(this)
         return Fonts.get(prefs.appFont).style?.let { ContextThemeWrapper(this, it) } ?: this
     }
 
@@ -436,7 +436,7 @@ class HomeActivity : Activity() {
         menu?.dismiss()
         val simple = !prefs.unlocked
         val dialog = Dialog(this)
-        Theme.refresh(this, prefs) // the menu uses the app theme colors
+        Theme.refresh(this) // the menu uses the app theme colors
         // ... and the font chosen for the app
         val ui: Context = Fonts.get(prefs.appFont).style?.let { ContextThemeWrapper(this, it) } ?: this
 
