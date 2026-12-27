@@ -1,6 +1,7 @@
 package com.modosimples.launcher
 
 import android.app.AlertDialog
+import android.content.Intent
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.view.Gravity
@@ -37,6 +38,8 @@ class AppPickerActivity : ThemedActivity() {
     private var focusList: FocusList? = null
     private var nameField: EditText? = null
     private var openedUnlocked = false
+    /** List to save after the PIN. */
+    private var pendingList: FocusList? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -109,8 +112,9 @@ class AppPickerActivity : ThemedActivity() {
 
     override fun onResume() {
         super.onResume()
-        // The screen turned off and simple mode came back: from now on this screen needs the PIN.
-        if (openedUnlocked && !prefs.unlocked) finish()
+        // The screen turned off and simple mode came back: from now on choosing its apps needs the PIN.
+        // A focus list checks the PIN when saving.
+        if (focusId == null && openedUnlocked && !prefs.unlocked) finish()
     }
 
     private fun field(label: Int) = EditText(this).apply {
@@ -133,7 +137,8 @@ class AppPickerActivity : ThemedActivity() {
             if (focusId == null) R.plurals.picker_counter else R.plurals.focus_apps, selected.size, selected.size)
     }
 
-    private fun save() {
+    /** [leaving]: called by Back, which closes the screen without saving if the PIN isn't entered. */
+    private fun save(leaving: Boolean = false) {
         val id = focusId
         if (id == null) {
             prefs.allowedApps = selected.toList()
@@ -143,9 +148,30 @@ class AppPickerActivity : ThemedActivity() {
                 return
             }
             val name = nameField?.text?.toString()?.trim().orEmpty().ifEmpty { getString(R.string.focus_mode) }
-            Focus.save(prefs, FocusList(id, name, selected.toList()))
+            val list = FocusList(id, name, selected.toList())
+            // Only the apps being added count: renaming or removing apps doesn't open anything new.
+            if (Focus.needsPin(prefs, selected - focusList?.apps.orEmpty().toSet())) {
+                pendingList = list
+                @Suppress("DEPRECATION")
+                startActivityForResult(PinActivity.verify(this), if (leaving) REQ_PIN_LEAVING else REQ_PIN)
+                return
+            }
+            Focus.save(prefs, list)
         }
         finish()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_PIN && requestCode != REQ_PIN_LEAVING) return
+        val list = pendingList
+        pendingList = null
+        if (resultCode == RESULT_OK && list != null) {
+            Focus.save(prefs, list)
+            finish()
+        } else if (requestCode == REQ_PIN_LEAVING) finish()
     }
 
     private fun confirmDelete() {
@@ -162,7 +188,7 @@ class AppPickerActivity : ThemedActivity() {
 
     /** Back saves, except a focus list without apps, which is left as it was. */
     @Deprecated("Deprecated in Java")
-    override fun onBackPressed() = if (focusId != null && selected.isEmpty()) finish() else save()
+    override fun onBackPressed() = if (focusId != null && selected.isEmpty()) finish() else save(leaving = true)
 
     private inner class Adapter(private val all: List<AppEntry>) : BaseAdapter() {
         private val icons = HashMap<String, Drawable>()
@@ -205,5 +231,7 @@ class AppPickerActivity : ThemedActivity() {
         /** Id of the focus list to edit; with an id that doesn't exist, creates that list. */
         const val EXTRA_FOCUS_LIST = "focus_list"
         private const val MAX_NAME = 40
+        private const val REQ_PIN = 1
+        private const val REQ_PIN_LEAVING = 2
     }
 }

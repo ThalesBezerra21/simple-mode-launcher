@@ -26,12 +26,13 @@ class FocusActivity : ThemedActivity() {
 
     private lateinit var prefs: Prefs
     private lateinit var content: LinearLayout
-    private var openedUnlocked = false
+
+    /** Starts focus mode after the PIN. */
+    private var pendingStart: (() -> Unit)? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
-        openedUnlocked = prefs.unlocked
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content.padForSystemBars(dp(20), dp(20), dp(20), dp(32))
         setContentView(ScrollView(this).apply {
@@ -50,8 +51,6 @@ class FocusActivity : ThemedActivity() {
 
     override fun onResume() {
         super.onResume()
-        // The screen turned off and simple mode came back: from now on this screen needs the PIN.
-        if (openedUnlocked && !prefs.unlocked) return finish()
         build()
     }
 
@@ -119,7 +118,15 @@ class FocusActivity : ThemedActivity() {
         val apps = Apps.allowed(context, list.apps)
         addView(LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            addView(Ui.text(context, list.name, 20f, bold = true))
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                if (Focus.needsPin(prefs, list.apps)) addView(ImageView(context).apply {
+                    setImageDrawable(Ui.lockIcon(context, 14, Ui.MUTED))
+                    contentDescription = getString(R.string.lock_legend)
+                }, LinearLayout.LayoutParams(dp(14), dp(14)).apply { marginEnd = dp(8) })
+                addView(Ui.text(context, list.name, 20f, bold = true))
+            })
             addView(Ui.text(context, resources.getQuantityString(R.plurals.focus_apps, apps.size, apps.size), 14f, Ui.MUTED))
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -216,9 +223,26 @@ class FocusActivity : ThemedActivity() {
         }, suggestion.get(Calendar.HOUR_OF_DAY), suggestion.get(Calendar.MINUTE), DateFormat.is24HourFormat(this)).show()
     }
 
+    /** The PIN comes last, right before starting: simple mode may come back with the dialogs open. */
     private fun start(list: FocusList, until: Long?) {
-        Focus.start(prefs, list, until)
-        goHome()
+        val action = {
+            Focus.start(prefs, list, until)
+            goHome()
+        }
+        if (!Focus.needsPin(prefs, list.apps)) return action()
+        pendingStart = action
+        @Suppress("DEPRECATION")
+        startActivityForResult(PinActivity.verify(this), REQ_PIN)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_PIN) return
+        val action = pendingStart
+        pendingStart = null
+        if (resultCode == RESULT_OK) action?.invoke()
     }
 
     /** The home screen applies the mode (restrictions, notification, protection). */
@@ -230,5 +254,6 @@ class FocusActivity : ThemedActivity() {
     companion object {
         private val MINUTES = listOf(15, 30, 60, 120, 240)
         private const val MAX_ICONS = 6
+        private const val REQ_PIN = 1
     }
 }

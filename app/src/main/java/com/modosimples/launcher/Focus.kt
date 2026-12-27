@@ -75,6 +75,13 @@ object Focus {
         write(prefs, lists(prefs).filter { it.id != id })
     }
 
+    /**
+     * In simple mode, whether using [apps] in a focus list needs the PIN: only when one of them
+     * is outside simple mode, since focus mode would open it.
+     */
+    fun needsPin(prefs: Prefs, apps: Collection<String>) =
+        !prefs.unlocked && !prefs.allowedApps.containsAll(apps)
+
     // ---------- Ready-made lists ----------
 
     /**

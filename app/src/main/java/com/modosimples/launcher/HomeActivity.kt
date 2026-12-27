@@ -45,10 +45,7 @@ class HomeActivity : Activity() {
         screen = SimpleScreenView(this)
         setContentView(screen)
         setupSearch()
-        // A focus list may have apps outside simple mode: opening the lists from there asks for the PIN.
-        screen.focusButton.setOnClickListener {
-            withPin(!prefs.unlocked) { startActivity(Intent(this, FocusActivity::class.java)) }
-        }
+        screen.focusButton.setOnClickListener { startActivity(Intent(this, FocusActivity::class.java)) }
         handleLockExtra(intent)
         handleBlockedExtra(intent)
     }

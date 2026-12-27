@@ -184,8 +184,8 @@ class AdminActivity : ThemedActivity() {
 
         val focus = prefs.focus
         section(getString(R.string.focus_mode))
-        val focusRow = row(getString(R.string.focus_lists), focus?.list?.name ?: "${Focus.lists(prefs).size}", needsPin = true) {
-            protectedAction { startActivity(Intent(this, FocusActivity::class.java)) }
+        val focusRow = row(getString(R.string.focus_lists), focus?.list?.name ?: "${Focus.lists(prefs).size}") {
+            startActivity(Intent(this, FocusActivity::class.java))
         }
         if (focus == null) group(focusRow)
         else group(focusRow, row(getString(R.string.focus_end)) { endFocus() })
