@@ -75,6 +75,7 @@ android {
             // Project rules (module lint-checks):
             "DirectIconLoad",        // app icon read without the icon cache; use Icons.get
             "SlowCallOnMainThread",  // @BackgroundThread function called from onCreate/onResume/a click...
+            "BlockedPermission",     // permission that makes Play Protect block the install, or banking apps not open
         )
         abortOnError = true
         checkReleaseBuilds = true
@@ -82,7 +83,7 @@ android {
 }
 
 dependencies {
-    // Project lint rules (DirectIconLoad, SlowCallOnMainThread); not part of the APK.
+    // Project lint rules (DirectIconLoad, SlowCallOnMainThread, BlockedPermission); not part of the APK.
     lintChecks(project(":lint-checks"))
 }
 

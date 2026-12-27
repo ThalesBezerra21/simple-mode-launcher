@@ -210,12 +210,13 @@ The [CI workflow](.github/workflows/ci.yml) runs on every PR and on every push t
 
 ### Project lint rules
 
-The [`lint-checks`](lint-checks) module adds two rules, fatal like the others:
+The [`lint-checks`](lint-checks) module adds three rules, fatal like the others:
 
 | Rule | Fails when | Fix |
 |---|---|---|
 | `DirectIconLoad` | An app icon is read with `AppEntry.icon()` or `LauncherActivityInfo.getIcon/getBadgedIcon` outside `Icons`, `AppCache` and `IconPacks` | `Icons.get(ctx, apps)`: parallel, kept in memory and on disk |
 | `SlowCallOnMainThread` | A function marked `@BackgroundThread` is called straight from a main-thread callback (`onCreate`, `onResume`, `onDraw`, `getView`, `onReceive`, a click, `post`...) | Call it from a background thread and bring the result back with `runOnUiThread` |
+| `BlockedPermission` | The manifest declares a permission that makes Play Protect block the install outside the Play Store (accessibility service, notification listener, `READ_SMS`, `RECEIVE_SMS`) or banking apps refuse to open (accessibility, `SYSTEM_ALERT_WINDOW`, screen recording) | Find another way, such as usage access; if there is none, leave the feature out |
 
 Mark with `@BackgroundThread` any new function that makes system calls, reads files or uses the
 network without a cache. The rule only sees direct calls: a helper called from `onResume` that
