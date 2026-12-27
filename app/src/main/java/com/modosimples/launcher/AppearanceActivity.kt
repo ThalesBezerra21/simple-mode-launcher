@@ -336,7 +336,7 @@ class AppearanceActivity : ThemedActivity() {
             })
         // Photo already chosen (if any)
         val photo = if (focusList == null) Look.PHOTO else look.wallpaper.takeIf { Look.isPhoto(it) }
-        if (photo != null && Look.wallpaperThumb(this, photo) != null) add(getString(R.string.your_photo), photo)
+        if (photo != null && Look.hasPhoto(this, photo)) add(getString(R.string.your_photo), photo)
         // Choose a new photo
         row.addView(WallpaperSwatch(this, getString(R.string.choose_photo), WallpaperSwatch.plus(this)).apply {
             setOnClickListener { pickImage() }

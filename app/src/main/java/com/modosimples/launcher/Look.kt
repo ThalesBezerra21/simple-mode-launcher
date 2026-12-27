@@ -155,12 +155,25 @@ object Look {
         return bmp
     }
 
+    /** Decodes the thumbnails, one at a time, off the main thread. */
+    private val thumbLoader = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+        Thread(r, "thumbs").apply { isDaemon = true }
+    }
+
+    /** There's a saved photo for [choice] (false for a built-in background). */
+    fun hasPhoto(ctx: Context, choice: String) = photoFile(ctx, choice)?.exists() == true
+
+    /** Thumbnail of [choice] already in memory, or null. */
+    private fun cachedThumb(choice: String, stamp: Long): Bitmap? =
+        synchronized(thumbs) { thumbs[choice]?.takeIf { it.stamp == stamp }?.bitmap }
+
     /** Small version of the photo of [choice] for a thumbnail, or null if it's a built-in background or the file is gone. */
-    fun wallpaperThumb(ctx: Context, choice: String): Bitmap? {
+    @BackgroundThread
+    private fun wallpaperThumb(ctx: Context, choice: String): Bitmap? {
         val f = photoFile(ctx, choice) ?: return null
         val stamp = f.lastModified()
         if (stamp == 0L) return null
-        thumbs[choice]?.takeIf { it.stamp == stamp }?.let { return it.bitmap }
+        cachedThumb(choice, stamp)?.let { return it }
         val bmp = Perf.section("Look.decodeThumb") {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(f.path, bounds)
@@ -169,8 +182,25 @@ object Look {
             while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= target) sample *= 2
             BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = sample })
         } ?: return null
-        thumbs[choice] = Photo(stamp, bmp)
+        synchronized(thumbs) { thumbs[choice] = Photo(stamp, bmp) }
         return bmp
+    }
+
+    /**
+     * Shows a thumbnail of the background [choice] in [image]. A photo already in memory shows
+     * right away; otherwise it's decoded in the background and shows when ready (the tile color until then).
+     */
+    fun setThumb(image: ImageView, choice: String) {
+        val ctx = image.context.applicationContext
+        val f = photoFile(ctx, choice)
+        if (f == null) { image.setImageDrawable(presetDrawable(presetIndex(choice))); return }
+        image.tag = choice
+        cachedThumb(choice, f.lastModified())?.let { image.setImageBitmap(it); return }
+        image.setImageDrawable(android.graphics.drawable.ColorDrawable(Ui.TILE))
+        thumbLoader.execute {
+            val bmp = wallpaperThumb(ctx, choice) ?: return@execute
+            image.post { if (image.tag == choice) image.setImageBitmap(bmp) }
+        }
     }
 
     /** Height of the largest background thumbnail ([WallpaperSwatch]). */
@@ -224,9 +254,9 @@ object Look {
     fun wallpaperKey(ctx: Context, choice: String): String =
         photoFile(ctx, choice)?.let { choice + "|" + it.lastModified() } ?: choice
 
-    /** Shows the background [choice] in [image] ([thumb]: a small version). Returns true if it's a photo. */
-    fun setBackground(image: ImageView, choice: String, thumb: Boolean = false): Boolean {
-        val bmp = if (thumb) wallpaperThumb(image.context, choice) else wallpaperBitmap(image.context, choice)
+    /** Shows the background [choice] in [image]. Returns true if it's a photo. */
+    fun setBackground(image: ImageView, choice: String): Boolean {
+        val bmp = wallpaperBitmap(image.context, choice)
         if (bmp != null) image.setImageBitmap(bmp) else image.setImageDrawable(presetDrawable(presetIndex(choice)))
         return bmp != null
     }
