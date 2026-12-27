@@ -89,10 +89,11 @@ object IconPacks {
     }
 
     @Volatile private var pack: Pack? = null
-    /** The last two packs read: starting and ending focus mode with another pack doesn't read them again. */
-    private val recent = object : LinkedHashMap<String, Pack>(4, 0.75f, true) {
-        override fun removeEldestEntry(eldest: Map.Entry<String, Pack>) = size > 2
-    }
+    /**
+     * Packs read and kept: the ones of the default look and of the focus list in use (so starting
+     * and ending focus mode doesn't read them again) and the last one chosen (a list being edited).
+     */
+    private val recent = HashMap<String, Pack>()
     private class Selection(val pkg: String?)
     @Volatile private var selection: Selection? = null
     private var loadingPkg: String? = null
@@ -111,6 +112,12 @@ object IconPacks {
         return if (s != null) s.pkg else Prefs(ctx).activeLook.iconPack
     }
 
+    private fun keep(ctx: Context, pkg: String, loaded: Pack) {
+        val prefs = Prefs(ctx)
+        recent.keys.retainAll(setOf(prefs.iconPack, prefs.activeLook.iconPack))
+        recent[pkg] = loaded
+    }
+
     /** Nothing is being read anymore, and [p] is the pack in use. */
     private fun use(p: Pack?, onChange: () -> Unit) {
         loadingPkg = null
@@ -124,9 +131,10 @@ object IconPacks {
     /**
      * Keeps the chosen pack loaded ([pkg] null = system icons). If the pack needs to be
      * read, does it in the background and calls [onChange] on the main thread when done.
+     * [apps] = apps whose icons are prepared right away (null = the ones of the home screen now).
      * Call on the main thread.
      */
-    fun sync(ctx: Context, pkg: String?, onChange: () -> Unit) {
+    fun sync(ctx: Context, pkg: String?, apps: List<String>? = null, onChange: () -> Unit) {
         val app = ctx.applicationContext
         selection = Selection(pkg)
         if (pkg == null) return use(null, onChange)
@@ -144,14 +152,14 @@ object IconPacks {
                 // Only the chosen apps (a few): reading the full list competed for the processor
                 // with the home screen launch.
                 runCatching {
-                    Apps.allowed(app, Prefs(app).activeApps).forEach { packIcon(loaded, it) }
+                    Apps.allowed(app, apps ?: Prefs(app).activeApps).forEach { packIcon(loaded, it) }
                 }
             }
             main.post {
                 if (loadingPkg != pkg) return@post // the pack changed while reading
                 loadingPkg = null
                 pack = loaded
-                if (loaded != null) recent[pkg] = loaded else failed = pkg to stamp
+                if (loaded != null) keep(app, pkg, loaded) else failed = pkg to stamp
                 generation++
                 val callbacks = waiting.toList()
                 waiting.clear()

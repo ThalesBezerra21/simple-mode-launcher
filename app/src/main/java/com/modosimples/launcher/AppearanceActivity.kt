@@ -336,7 +336,7 @@ class AppearanceActivity : ThemedActivity() {
             })
         // Photo already chosen (if any)
         val photo = if (focusList == null) Look.PHOTO else look.wallpaper.takeIf { Look.isPhoto(it) }
-        if (photo != null && Look.wallpaperBitmap(this, photo) != null) add(getString(R.string.your_photo), photo)
+        if (photo != null && Look.wallpaperThumb(this, photo) != null) add(getString(R.string.your_photo), photo)
         // Choose a new photo
         row.addView(WallpaperSwatch(this, getString(R.string.choose_photo), WallpaperSwatch.plus(this)).apply {
             setOnClickListener { pickImage() }
@@ -351,7 +351,7 @@ class AppearanceActivity : ThemedActivity() {
     }
 
     /** Reads the chosen icon pack in the background and updates the preview when it's done. */
-    private fun syncIconPack() = IconPacks.sync(this, look.iconPack) { if (!isDestroyed) build() }
+    private fun syncIconPack() = IconPacks.sync(this, look.iconPack, focusList?.apps) { if (!isDestroyed) build() }
 
     private fun currentDownloadState(): String = IconPackDownloads.CATALOG.joinToString(",") {
         it.pkg + ":" + (IconPackDownloads.progress(it.pkg) != null) + ":" + IconPackDownloads.isDownloaded(this, it.pkg)

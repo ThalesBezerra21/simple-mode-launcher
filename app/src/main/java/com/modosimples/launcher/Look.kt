@@ -130,9 +130,15 @@ object Look {
     fun isPhoto(choice: String) = choice == PHOTO || choice.startsWith(FOCUS_PHOTO)
 
     private class Photo(val stamp: Long, val bitmap: Bitmap)
-    /** The last two photos: the default background and the one of the focus list in use. */
-    private val photos = object : LinkedHashMap<String, Photo>(4, 0.75f, true) {
-        override fun removeEldestEntry(eldest: Map.Entry<String, Photo>) = size > 2
+    /**
+     * Full-size photos kept in memory: only the ones the home screen may show (the default
+     * background and the one of the focus list in use). Other photos (a list being edited) are
+     * decoded when asked and not kept, so they never push out the ones of the home screen.
+     */
+    private val photos = HashMap<String, Photo>()
+    /** Thumbnails of the pickers (about 150 KB each), by choice. */
+    private val thumbs = object : LinkedHashMap<String, Photo>(8, 0.75f, true) {
+        override fun removeEldestEntry(eldest: Map.Entry<String, Photo>) = size > 6
     }
 
     /** Photo of [choice] (resized), or null if it's a built-in background or the file is gone. */
@@ -142,9 +148,33 @@ object Look {
         if (stamp == 0L) return null
         photos[choice]?.takeIf { it.stamp == stamp }?.let { return it.bitmap }
         val bmp = Perf.section("Look.decodeWallpaper") { BitmapFactory.decodeFile(f.path) } ?: return null
-        photos[choice] = Photo(stamp, bmp)
+        val prefs = Prefs(ctx)
+        val homeChoices = setOf(prefs.wallpaper, prefs.activeLook.wallpaper)
+        photos.keys.retainAll(homeChoices)
+        if (choice in homeChoices) photos[choice] = Photo(stamp, bmp)
         return bmp
     }
+
+    /** Small version of the photo of [choice] for a thumbnail, or null if it's a built-in background or the file is gone. */
+    fun wallpaperThumb(ctx: Context, choice: String): Bitmap? {
+        val f = photoFile(ctx, choice) ?: return null
+        val stamp = f.lastModified()
+        if (stamp == 0L) return null
+        thumbs[choice]?.takeIf { it.stamp == stamp }?.let { return it.bitmap }
+        val bmp = Perf.section("Look.decodeThumb") {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(f.path, bounds)
+            val target = ctx.dp(THUMB_HEIGHT_DP)
+            var sample = 1
+            while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= target) sample *= 2
+            BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = sample })
+        } ?: return null
+        thumbs[choice] = Photo(stamp, bmp)
+        return bmp
+    }
+
+    /** Height of the largest background thumbnail ([WallpaperSwatch]). */
+    const val THUMB_HEIGHT_DP = 104
 
     /** Saves a photo for a focus list and returns its choice value, or null if it didn't work. */
     @BackgroundThread
@@ -194,9 +224,9 @@ object Look {
     fun wallpaperKey(ctx: Context, choice: String): String =
         photoFile(ctx, choice)?.let { choice + "|" + it.lastModified() } ?: choice
 
-    /** Shows the background [choice] in [image]. Returns true if it's a photo. */
-    fun setBackground(image: ImageView, choice: String): Boolean {
-        val bmp = wallpaperBitmap(image.context, choice)
+    /** Shows the background [choice] in [image] ([thumb]: a small version). Returns true if it's a photo. */
+    fun setBackground(image: ImageView, choice: String, thumb: Boolean = false): Boolean {
+        val bmp = if (thumb) wallpaperThumb(image.context, choice) else wallpaperBitmap(image.context, choice)
         if (bmp != null) image.setImageBitmap(bmp) else image.setImageDrawable(presetDrawable(presetIndex(choice)))
         return bmp != null
     }

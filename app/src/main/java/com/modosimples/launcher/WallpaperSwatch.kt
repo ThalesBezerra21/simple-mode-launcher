@@ -50,7 +50,7 @@ class WallpaperSwatch(ctx: Context, private val name: String, inner: View) : Lin
         }
         addView(FrameLayout(ctx).apply {
             setPadding(dp(4), dp(4), dp(4), dp(4))
-            addView(clip, FrameLayout.LayoutParams(dp(64), dp(104)))
+            addView(clip, FrameLayout.LayoutParams(dp(64), dp(Look.THUMB_HEIGHT_DP)))
         })
         addView(label, LayoutParams(dp(76), ViewGroup.LayoutParams.WRAP_CONTENT))
     }
@@ -68,7 +68,7 @@ class WallpaperSwatch(ctx: Context, private val name: String, inner: View) : Lin
         /** Drawing of the background [choice] (see [Prefs.wallpaper]), to fill a thumbnail. */
         fun thumb(ctx: Context, choice: String): View = ImageView(ctx).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
-            Look.setBackground(this, choice)
+            Look.setBackground(this, choice, thumb = true)
         }
 
         /** The "+" that picks a new photo. */
