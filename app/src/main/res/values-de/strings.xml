@@ -143,9 +143,6 @@
     <string name="activate_now">Einfachen Modus einschalten</string>
     <string name="simple_screen">Einfacher Bildschirm</string>
     <string name="autolock">Einfachen Modus beim Ausschalten des Bildschirms wieder aktivieren</string>
-    <string name="hide_notifications">Benachrichtigungen anderer Apps ausblenden</string>
-    <string name="notification_access">Benachrichtigungszugriff</string>
-    <string name="notification_access_info">Benachrichtigungen von Apps, die gerade nicht erlaubt sind, werden zurückgehalten und erscheinen, wenn du den einfachen Modus oder den Fokusmodus verlässt. Erlaube dafür den Benachrichtigungszugriff für Einfacher Modus.\n\nWenn Android die Einstellung als eingeschränkt meldet, öffne die App-Info von Einfacher Modus, tippe auf ⋮ und wähle „Eingeschränkte Einstellungen zulassen“.</string>
     <string name="change_pin">PIN ändern</string>
     <string name="default_launcher">Standard-Launcher</string>
     <string name="not_default_launcher">Die Startbildschirm-Taste öffnet den einfachen Modus noch nicht.</string>

@@ -1,7 +1,6 @@
 package com.modosimples.launcher
 
 import android.content.Context
-import android.content.SharedPreferences
 import android.util.Base64
 import java.security.MessageDigest
 import java.security.SecureRandom
@@ -82,14 +81,6 @@ class Prefs(ctx: Context) {
     var autoLockOnScreenOff: Boolean
         get() = sp.getBoolean(KEY_AUTOLOCK, true)
         set(v) = sp.edit().putBoolean(KEY_AUTOLOCK, v).apply()
-
-    /** In simple mode, hide the notifications of apps outside it (see [NotificationHider]). */
-    var hideNotifications: Boolean
-        get() = sp.getBoolean(KEY_HIDE_NOTIFICATIONS, true)
-        set(v) = sp.edit().putBoolean(KEY_HIDE_NOTIFICATIONS, v).apply()
-
-    fun addListener(l: SharedPreferences.OnSharedPreferenceChangeListener) = sp.registerOnSharedPreferenceChangeListener(l)
-    fun removeListener(l: SharedPreferences.OnSharedPreferenceChangeListener) = sp.unregisterOnSharedPreferenceChangeListener(l)
 
     /** "Not now" on the usage access request: doesn't ask again before this time. */
     var usagePromptSnoozedUntil: Long
@@ -222,7 +213,6 @@ class Prefs(ctx: Context) {
         private const val KEY_DAILY_SHUFFLE = "daily_shuffle"
         private const val KEY_DAILY_SHUFFLE_DAY = "daily_shuffle_day"
         private const val KEY_AUTOLOCK = "autolock_screen_off"
-        private const val KEY_HIDE_NOTIFICATIONS = "hide_notifications"
         private const val KEY_USAGE_PROMPT_SNOOZE = "usage_prompt_snooze"
         private const val KEY_PIN_HASH = "pin_hash"
         private const val KEY_PIN_SALT = "pin_salt"

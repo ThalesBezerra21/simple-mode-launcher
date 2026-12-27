@@ -145,9 +145,6 @@
     <string name="activate_now">Включить простой режим</string>
     <string name="simple_screen">Простой экран</string>
     <string name="autolock">Снова включать простой режим при выключении экрана</string>
-    <string name="hide_notifications">Скрывать уведомления других приложений</string>
-    <string name="notification_access">Доступ к уведомлениям</string>
-    <string name="notification_access_info">Уведомления приложений, которые сейчас не разрешены, откладываются и появляются, когда вы выходите из простого режима или режима фокусировки. Для этого разрешите приложению «Простой режим» доступ к уведомлениям.\n\nЕсли Android сообщает, что настройка ограничена, откройте сведения о приложении «Простой режим», нажмите ⋮ и выберите «Разрешить ограниченные настройки».</string>
     <string name="change_pin">Изменить PIN-код</string>
     <string name="default_launcher">Лаунчер по умолчанию</string>
     <string name="not_default_launcher">Кнопка «Домой» пока не открывает простой режим.</string>

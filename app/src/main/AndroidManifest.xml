@@ -176,16 +176,6 @@
                 android:resource="@xml/guard_service" />
         </service>
 
-        <!-- Holds back the notifications of apps that aren't allowed in focus mode and simple mode -->
-        <service
-            android:name=".NotificationHider"
-            android:exported="true"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-        </service>
-
         <!-- After an app update, restores the app as the home screen (with full lock) -->
         <receiver
             android:name=".UpdateReceiver"

@@ -144,9 +144,6 @@
     <string name="activate_now">Activer le mode simple</string>
     <string name="simple_screen">Écran simple</string>
     <string name="autolock">Réactiver le mode simple quand l\'écran s\'éteint</string>
-    <string name="hide_notifications">Masquer les notifications des autres applis</string>
-    <string name="notification_access">Accès aux notifications</string>
-    <string name="notification_access_info">Les notifications des applis non autorisées en ce moment sont mises en attente et s\'affichent quand vous quittez le mode simple ou le mode concentration. Pour cela, autorisez l\'accès aux notifications pour Mode Simple.\n\nSi Android indique que le paramètre est restreint, ouvrez les infos de l\'appli Mode Simple, touchez ⋮ et choisissez « Autoriser les paramètres restreints ».</string>
     <string name="change_pin">Changer le code PIN</string>
     <string name="default_launcher">Lanceur par défaut</string>
     <string name="not_default_launcher">Le bouton Accueil n\'ouvre pas encore le mode simple.</string>

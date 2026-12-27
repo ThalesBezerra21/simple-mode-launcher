@@ -4,8 +4,6 @@ import android.Manifest
 import android.app.Activity
 import android.app.admin.DevicePolicyManager
 import android.content.Context
-import android.widget.Toast
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.content.res.Configuration
@@ -234,23 +232,6 @@ abstract class ThemedActivity : Activity() {
         palette = p
         Theme.applyWindow(this, p)
         return true
-    }
-
-    /** Opens a system screen; with full lock on this isn't allowed. */
-    protected fun openOutside(intent: Intent) {
-        val prefs = Prefs(this)
-        if (Kiosk.isActive(this)) {
-            Toast.makeText(this, getString(R.string.available_in_normal_mode), Toast.LENGTH_LONG).show()
-            return
-        }
-        // The protection (Guard) allows this system screen until coming back here.
-        if (prefs.restricted) Kiosk.allowExternal(this, prefs, intent)
-        try {
-            startActivity(intent)
-        } catch (_: Exception) {
-            Kiosk.clearExternal(this, prefs)
-            Toast.makeText(this, getString(R.string.could_not_open), Toast.LENGTH_SHORT).show()
-        }
     }
 
     /** The "Back to simple mode" and focus mode notifications need this permission on Android 13+. */

@@ -142,9 +142,6 @@
     <string name="activate_now">Aktifkan mode sederhana</string>
     <string name="simple_screen">Layar sederhana</string>
     <string name="autolock">Aktifkan lagi mode sederhana saat layar mati</string>
-    <string name="hide_notifications">Sembunyikan notifikasi aplikasi lain</string>
-    <string name="notification_access">Akses notifikasi</string>
-    <string name="notification_access_info">Notifikasi dari aplikasi yang sedang tidak diizinkan akan ditahan dan muncul saat Anda keluar dari mode sederhana atau mode fokus. Untuk itu, izinkan akses notifikasi bagi Mode Sederhana.\n\nJika Android menyatakan setelan ini dibatasi, buka info aplikasi Mode Sederhana, ketuk ⋮ lalu pilih \"Izinkan setelan terbatas\".</string>
     <string name="change_pin">Ubah PIN</string>
     <string name="default_launcher">Peluncur default</string>
     <string name="not_default_launcher">Tombol Beranda belum membuka mode sederhana.</string>

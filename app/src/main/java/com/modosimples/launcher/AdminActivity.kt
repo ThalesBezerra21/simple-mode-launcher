@@ -162,7 +162,6 @@ class AdminActivity : ThemedActivity() {
         listOf(
             prefs.snapshot(), prefs.focus, pinOk, Apps.isDefaultHome(this), Kiosk.isOwner(this), GuardService.isEnabled(this),
             Apps.changeCount, palette, DateFormat.is24HourFormat(this), Updates.available(this)?.version,
-            NotificationHider.hasAccess(this),
         )
     }
 
@@ -192,26 +191,14 @@ class AdminActivity : ThemedActivity() {
         else group(focusRow, row(getString(R.string.focus_end)) { endFocus() })
 
         section(getString(R.string.simple_screen))
-        val simpleRows = mutableListOf(
+        group(
             row(getString(R.string.apps), "${prefs.allowedApps.size}", needsPin = true) {
                 protectedAction { startActivity(Intent(this, AppPickerActivity::class.java)) }
             },
             row(getString(R.string.appearance)) {
                 startActivity(Intent(this, AppearanceActivity::class.java))
             },
-            switchRow(getString(R.string.hide_notifications), prefs.hideNotifications) {
-                protectedAction {
-                    prefs.hideNotifications = !prefs.hideNotifications
-                    build()
-                    if (prefs.hideNotifications && !NotificationHider.hasAccess(this)) showNotificationAccessInfo()
-                }
-            },
         )
-        if (prefs.hideNotifications && !NotificationHider.hasAccess(this)) simpleRows +=
-            row(getString(R.string.notification_access), onOff(false), valueColor = Ui.DANGER, needsPin = true) {
-                showNotificationAccessInfo()
-            }
-        group(*simpleRows.toTypedArray())
 
         section(getString(R.string.security))
         group(
@@ -554,17 +541,6 @@ class AdminActivity : ThemedActivity() {
         b.show()
     }
 
-    private fun showNotificationAccessInfo() {
-        AlertDialog.Builder(this)
-            .setTitle(getString(R.string.notification_access))
-            .setMessage(getString(R.string.notification_access_info))
-            .setNegativeButton(getString(R.string.cancel), null)
-            .setPositiveButton(getString(R.string.allow_usage_access)) { _, _ ->
-                protectedAction { openOutside(NotificationHider.accessIntent(this)) }
-            }
-            .show()
-    }
-
     // ---------- Actions ----------
 
     private fun activateSimpleMode() {
@@ -593,6 +569,22 @@ class AdminActivity : ThemedActivity() {
         Focus.stop(prefs)
         startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         finish()
+    }
+
+    /** Opens another app; with full lock on this isn't allowed. */
+    private fun openOutside(intent: Intent) {
+        if (Kiosk.isActive(this)) {
+            Toast.makeText(this, getString(R.string.available_in_normal_mode), Toast.LENGTH_LONG).show()
+        } else {
+            // The protection (GuardService) allows this system screen until coming back here.
+            if (prefs.restricted) Kiosk.allowExternal(this, prefs, intent)
+            try {
+                startActivity(intent)
+            } catch (_: Exception) {
+                Kiosk.clearExternal(this, prefs)
+                Toast.makeText(this, getString(R.string.could_not_open), Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     /** Opens the system screen where usage data access is granted. */

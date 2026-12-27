@@ -143,9 +143,6 @@
     <string name="activate_now">Turn on simple mode</string>
     <string name="simple_screen">Simple screen</string>
     <string name="autolock">Re-enable simple mode on screen off</string>
-    <string name="hide_notifications">Hide notifications from other apps</string>
-    <string name="notification_access">Notification access</string>
-    <string name="notification_access_info">Notifications from apps that aren\'t allowed now stay on hold and show up when you leave simple mode or focus mode. For that, allow notification access for Simple Mode.\n\nIf Android says the setting is restricted, open the Simple Mode app info, tap ⋮ and choose \"Allow restricted settings\".</string>
     <string name="change_pin">Change PIN</string>
     <string name="default_launcher">Default launcher</string>
     <string name="not_default_launcher">The Home button won\'t open simple mode yet.</string>

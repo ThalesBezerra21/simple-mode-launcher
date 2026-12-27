@@ -127,22 +127,6 @@ notifications are turned off for the app.
   [usage access](#protection-without-full-lock), and Simple Mode as the default launcher. With full
   lock, the notification shade can be opened during focus mode, to reach the button.
 - Calls, permission prompts and the other system functions listed below keep working.
-- Notifications from apps outside the list are [held back](#hidden-notifications) until it ends.
-
-## Hidden notifications
-
-In focus mode, and in simple mode while **Settings → Hide notifications from other apps** is on (the
-default; changing it asks for the PIN), notifications from apps that aren't allowed are held back.
-They aren't deleted: they show up when you leave the mode. This needs **notification access**, which
-the settings and the focus screen ask for while it's missing.
-
-- Never hidden: the dialer, alarms, system parts without an icon (such as emergency alerts) and
-  notifications that can't be dismissed (music, navigation, ongoing calls).
-- Android only hands a notification over after posting it, so it may show or make a sound for an instant.
-- On Android 8 to 10 the system doesn't let them be released early: they take up to 30 minutes to
-  show up after leaving the mode, and are checked again every 30 minutes.
-- On Android 13 or newer, an app installed from an APK may need **Allow restricted settings** first
-  (app info → ⋮).
 
 ## Full lock (recommended)
 
@@ -224,7 +208,6 @@ list of languages shown in Android's app language setting is generated from thes
 | `IconPackDownloads.kt` | Downloadable open-source icon packs (download, SHA-256 check, storage) |
 | `Kiosk.kt` | Lock Task Mode (full lock) |
 | `Guard.kt` | Which apps and system screens may stay open in simple mode |
-| `NotificationHider.kt` | Holds back notifications of apps that aren't allowed in focus mode and simple mode |
 | `UsageGuardService.kt` | Protection through usage access: closes apps that aren't on the simple screen |
 | `UsageAccessDemoView.kt` | Animation in the popup that asks for usage access |
 | `GuardService.kt` | Older protection through an accessibility service (banking apps block it) |
