@@ -124,6 +124,7 @@ object Updates {
         }
     }
 
+    @BackgroundThread
     private fun fetchLatest(ctx: Context): CheckResult {
         val conn = URL(LATEST).openConnection() as HttpURLConnection
         val json = try {
@@ -160,6 +161,7 @@ object Updates {
     }
 
     /** Downloads in-app-summary.json (small); without it the screen shows "no summary". */
+    @BackgroundThread
     private fun fetchSummary(url: String): String = try {
         val conn = open(url)
         if (conn == null) "" else try {

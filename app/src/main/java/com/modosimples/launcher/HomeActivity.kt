@@ -217,7 +217,7 @@ class HomeActivity : Activity() {
         val label = app?.label ?: try {
             packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
         } catch (_: Exception) { null }
-        val icon = try { app?.icon(this) ?: packageManager.getApplicationIcon(pkg) } catch (_: Exception) { null }
+        val icon = try { app?.let { Icons.get(this, listOf(it)).first() } ?: packageManager.getApplicationIcon(pkg) } catch (_: Exception) { null }
 
         val dialog = Dialog(this)
         val ui = popupContext()
@@ -397,7 +397,7 @@ class HomeActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(4), 0, 0, dp(8))
         }
-        header.addView(ImageView(this).apply { setImageDrawable(app.icon(this@HomeActivity)) },
+        header.addView(ImageView(this).apply { setImageDrawable(Icons.get(this@HomeActivity, listOf(app)).first()) },
             LinearLayout.LayoutParams(dp(52), dp(52)))
         header.addView(Ui.text(ui, app.label, 22f, bold = true).apply {
             setPadding(dp(16), 0, 0, 0)
