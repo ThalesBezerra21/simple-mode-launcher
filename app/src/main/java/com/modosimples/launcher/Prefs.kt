@@ -39,6 +39,9 @@ class Prefs(ctx: Context) : ScreenLook {
     /** Only some apps may open now: simple mode or focus mode. */
     val restricted: Boolean get() = !unlocked || focus != null
 
+    /** Settings and changes need the PIN now: simple mode or a scheduled focus session. */
+    val pinLocked: Boolean get() = !unlocked || Focus.scheduled(this)
+
     /** Apps that may open while [restricted]: the focus list, or the simple mode apps. */
     val activeApps: List<String> get() = focus?.list?.apps ?: allowedApps
 
@@ -50,11 +53,24 @@ class Prefs(ctx: Context) : ScreenLook {
         get() = sp.getString(KEY_FOCUS_LISTS, "[]")!!
         set(v) = sp.edit().putString(KEY_FOCUS_LISTS, v).apply()
 
-    /** List of the current session, even if its time is already up; null = focus mode off. */
+    /** List of the session started by hand, even if its time is already up; null = none. */
     val focusListId: String? get() = sp.getString(KEY_FOCUS_LIST, null)
 
-    /** End of the current session (0 = until it's turned off). */
+    /** End of the session started by hand (0 = until it's turned off). */
     val focusUntil: Long get() = sp.getLong(KEY_FOCUS_UNTIL, 0)
+
+    /** When the user last ended focus mode: the scheduled times running then don't come back. */
+    var focusSkippedAt: Long
+        get() = sp.getLong(KEY_FOCUS_SKIPPED, 0)
+        set(v) = sp.edit().putLong(KEY_FOCUS_SKIPPED, v).apply()
+
+    /**
+     * List of the last session the app reacted to (see [Focus.sync]), or null. Before schedules
+     * existed it wasn't saved: a session running during the update was started by hand.
+     */
+    var focusApplied: String?
+        get() = sp.getString(KEY_FOCUS_APPLIED, focusListId.orEmpty())!!.ifEmpty { null }
+        set(v) = sp.edit().putString(KEY_FOCUS_APPLIED, v.orEmpty()).apply()
 
     /** Focus mode turned Do Not Disturb on, and must turn it off (see [Dnd]). */
     var dndOn: Boolean
@@ -210,6 +226,8 @@ class Prefs(ctx: Context) : ScreenLook {
         private const val KEY_FOCUS_SAMPLES = "focus_samples_added"
         private const val KEY_DND_ON = "focus_dnd_on"
         private const val KEY_FOCUS_UNTIL = "focus_until"
+        private const val KEY_FOCUS_SKIPPED = "focus_skipped_at"
+        private const val KEY_FOCUS_APPLIED = "focus_applied"
         private const val KEY_WALLPAPER = "wallpaper"
         private const val KEY_THEME = "theme_mode"
         private const val KEY_LOCK_WALLPAPER = "lock_screen_wallpaper"

@@ -67,8 +67,8 @@ class HomeActivity : Activity() {
         }
         // "End focus mode" button of the focus notification.
         if (intent?.getBooleanExtra(EXTRA_END_FOCUS, false) == true) {
-            Focus.stop(this, prefs)
             intent.removeExtra(EXTRA_END_FOCUS)
+            endFocus()
         }
     }
 
@@ -95,7 +95,7 @@ class HomeActivity : Activity() {
 
     private fun showCurrentMode() {
         screen.removeCallbacks(focusTimer)
-        Focus.expire(this, prefs)
+        Focus.sync(this, prefs)
         val look = prefs.activeLook
         Perf.section("Home.applyLook") { screen.applyLook(look) }
         // Icon pack: read in the background; the icons swap on their own when it's ready.
@@ -104,12 +104,12 @@ class HomeActivity : Activity() {
         IconPacks.sync(this, look.iconPack) { if (shown && !isDestroyed) screen.refreshIcons() }
         if (prefs.restricted) showSimpleMode(look) else showNormalMode()
         shown = true
-        prefs.focus?.until?.let {
+        Focus.nextChange(prefs)?.let {
             screen.postDelayed(focusTimer, (it - System.currentTimeMillis()).coerceAtLeast(0) + 50)
         }
     }
 
-    /** The focus time ran out with the home screen open. */
+    /** Focus mode starts or ends by itself with the home screen open. */
     private val focusTimer = Runnable { if (resumed) showCurrentMode() }
 
     private fun showSimpleMode(look: ScreenLook = prefs.activeLook) =
@@ -170,6 +170,17 @@ class HomeActivity : Activity() {
         else getString(R.string.focus_active, focus.list.name) + "\n" + until
     }
 
+    /** Ends focus mode, or asks for the PIN first if it's a scheduled one (and returns false). */
+    private fun endFocus(): Boolean {
+        if (Focus.scheduled(prefs)) {
+            @Suppress("DEPRECATION")
+            startActivityForResult(PinActivity.verify(this), REQ_END_FOCUS)
+            return false
+        }
+        Focus.stop(this, prefs)
+        return true
+    }
+
     /** Same as the button in the notification (which may be turned off for this app). */
     private fun confirmEndFocus() {
         menu?.dismiss()
@@ -181,9 +192,11 @@ class HomeActivity : Activity() {
         })
         box.addView(Ui.button(ui, getString(R.string.focus_end), Ui.ACCENT) {
             dialog.dismiss()
-            Focus.stop(this, prefs)
-            showCurrentMode()
-        }.apply { gravity = Gravity.CENTER })
+            if (endFocus()) showCurrentMode()
+        }.apply {
+            gravity = Gravity.CENTER
+            if (Focus.scheduled(prefs)) Ui.markLocked(this)
+        })
         box.addView(Ui.button(ui, getString(R.string.cancel), Color.TRANSPARENT) { dialog.dismiss() }
             .apply { gravity = Gravity.CENTER })
         dialog.setOnDismissListener { if (menu === dialog) menu = null }
@@ -424,6 +437,7 @@ class HomeActivity : Activity() {
                 Stats.countExit(this)
                 prefs.unlocked = true // onResume takes care of the rest
             }
+            REQ_END_FOCUS -> Focus.stop(this, prefs) // onResume shows the mode underneath
             REQ_APP_ACTION -> {
                 val action = pendingAction
                 pendingAction = null
@@ -549,6 +563,7 @@ class HomeActivity : Activity() {
         private const val REQ_SETUP = 1
         private const val REQ_UNLOCK = 2
         private const val REQ_APP_ACTION = 3
+        private const val REQ_END_FOCUS = 4
         /** "Not now": asks again after a day. */
         private const val SNOOZE_MS = 24L * 3600_000L
     }

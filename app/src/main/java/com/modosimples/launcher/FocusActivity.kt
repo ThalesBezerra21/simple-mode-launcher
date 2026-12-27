@@ -10,7 +10,6 @@ import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
 import android.os.Bundle
-import android.provider.Settings
 import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.View
@@ -141,9 +140,15 @@ class FocusActivity : ThemedActivity() {
         addView(Ui.text(context, getString(R.string.focus_active, focus.list.name), 20f, bold = true))
         addView(Ui.text(context, Focus.untilText(context, focus), 16f, Ui.MUTED).apply { setPadding(0, dp(2), 0, dp(4)) })
         addView(Ui.button(context, getString(R.string.focus_end), Ui.ACCENT) {
-            Focus.stop(this@FocusActivity, prefs)
-            goHome()
-        }.apply { gravity = Gravity.CENTER })
+            val action = {
+                Focus.stop(this@FocusActivity, prefs)
+                goHome()
+            }
+            if (Focus.scheduled(prefs)) withPin(action) else action()
+        }.apply {
+            gravity = Gravity.CENTER
+            if (Focus.scheduled(prefs)) Ui.markLocked(this)
+        })
     }
 
     /** [count]: apps of the list still installed; [icons]: the first ones. */
@@ -163,6 +168,8 @@ class FocusActivity : ThemedActivity() {
                 addView(Ui.text(context, list.name, 20f, bold = true))
             })
             addView(Ui.text(context, resources.getQuantityString(R.plurals.focus_apps, count, count), 14f, Ui.MUTED))
+            if (list.schedules.isNotEmpty()) addView(Ui.text(context, list.schedules.first().text(context) +
+                if (list.schedules.size > 1) "  +${list.schedules.size - 1}" else "", 14f, Ui.ACCENT))
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 setPadding(0, dp(8), 0, 0)
@@ -174,19 +181,18 @@ class FocusActivity : ThemedActivity() {
                 }
             })
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        addView(Ui.button(context, getString(R.string.focus_edit), Color.TRANSPARENT) { edit(list.id) }.apply {
-            setTextColor(Ui.ACCENT)
-            textSize = 16f
-            minWidth = 0
-            minimumWidth = 0
-            setPadding(dp(12), dp(12), dp(12), dp(12))
+        addView(ImageView(context).apply {
+            setImageResource(R.drawable.ic_edit)
+            setColorFilter(Ui.ACCENT)
             contentDescription = getString(R.string.focus_edit) + " " + list.name
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        })
+            background = Ui.rounded(context, Color.TRANSPARENT, 24)
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            setOnClickListener { edit(list.id) }
+        }, LinearLayout.LayoutParams(dp(48), dp(48)))
     }
 
     private fun edit(id: String) {
-        startActivity(Intent(this, AppPickerActivity::class.java).putExtra(AppPickerActivity.EXTRA_FOCUS_LIST, id))
+        startActivity(Intent(this, FocusListActivity::class.java).putExtra(FocusListActivity.EXTRA_ID, id))
     }
 
     // ---------- Explanation ----------
@@ -275,24 +281,17 @@ class FocusActivity : ThemedActivity() {
         startActivityForResult(PinActivity.verify(this), REQ_PIN)
     }
 
-    /** The list turns on Do Not Disturb, but Android needs the user's permission for that. */
     private fun askDndAccess(list: FocusList, until: Long?) {
         val open = {
             pendingStart = { start(list, until) } // still without access: asks again
-            Kiosk.openOutside(this, prefs, Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+            Dnd.openAccessScreen(this, prefs)
         }
-        AlertDialog.Builder(this)
-            .setTitle(getString(R.string.focus_dnd))
-            .setMessage(getString(R.string.focus_dnd_access, list.name, getString(R.string.app_name)))
-            // From simple mode, the system settings need the PIN.
-            .setPositiveButton(getString(R.string.allow_usage_access)) { _, _ -> if (prefs.unlocked) open() else withPin(open) }
-            .setNegativeButton(getString(R.string.focus_dnd_without)) { _, _ ->
-                // Turned off in the list too: doesn't ask every time.
-                val without = list.copy(dnd = false)
-                Focus.save(this, prefs, without)
-                start(without, until)
-            }
-            .show()
+        // While locked, the system settings need the PIN.
+        Dnd.askAccess(this, list.name, onOpen = { if (prefs.pinLocked) withPin(open) else open() }, onWithout = {
+            val without = list.copy(dnd = false)
+            Focus.save(this, prefs, without)
+            start(without, until)
+        })
     }
 
     @Deprecated("Deprecated in Java")
