@@ -105,7 +105,7 @@ object Updates {
 
     /** Checks in the background whether the interval since the last check has passed. */
     fun checkIfDue(ctx: Context) {
-        if (System.currentTimeMillis() - sp(ctx).getLong(K_LAST_CHECK, 0) < CHECK_EVERY_MS) return
+        if (Clock.now() - sp(ctx).getLong(K_LAST_CHECK, 0) < CHECK_EVERY_MS) return
         check(ctx) {}
     }
 
@@ -144,7 +144,7 @@ object Updates {
             .firstOrNull { it.optString("name") == apkName }
         val summaryAsset = (0 until (assets?.length() ?: 0)).map { assets!!.getJSONObject(it) }
             .firstOrNull { it.optString("name") == SUMMARY_ASSET }
-        val edit = sp(ctx).edit().putLong(K_LAST_CHECK, System.currentTimeMillis())
+        val edit = sp(ctx).edit().putLong(K_LAST_CHECK, Clock.now())
         if (asset == null || !isNewer(version, installedVersion(ctx))) {
             edit.remove(K_VERSION).apply()
             apkFile(ctx).delete()

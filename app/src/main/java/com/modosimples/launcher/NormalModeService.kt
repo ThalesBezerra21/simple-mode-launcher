@@ -38,7 +38,7 @@ class NormalModeService : Service() {
             if (intent.action == Intent.ACTION_SCREEN_OFF && prefs.autoLockOnScreenOff && prefs.unlocked) {
                 prefs.unlocked = false
                 // In focus mode the screen stays as it is; simple mode comes when it ends.
-                if (prefs.focus == null) goHome()
+                if (prefs.focus == null) goHome(this@NormalModeService)
             }
             // The timer stops while the phone sleeps: checks the time again on every wake-up.
             refresh()
@@ -64,28 +64,17 @@ class NormalModeService : Service() {
     /** Shows the notification of the current mode, or stops when there is nothing to show. */
     private fun refresh() {
         handler.removeCallbacks(refreshLater)
-        // Without restrictions left, whoever is using an app isn't interrupted. Otherwise the home
-        // screen comes back: the open app may not be allowed, and only it can end the full lock.
-        if (Focus.expire(this, prefs) && (!prefs.unlocked || Kiosk.isActive(this))) goHome()
+        Focus.apply(this, prefs)
+        // A scheduled start or end counts too, and also from normal mode.
+        if (prefs.unlocked || prefs.focus != null) Focus.nextChange(prefs)?.let {
+            handler.postDelayed(refreshLater, (it - Clock.now()).coerceAtLeast(0) + 50)
+        }
 
         val focus = prefs.focus
         when {
-            focus != null -> {
-                show(FOCUS_ID, focus) { focusNotification(focus) }
-                focus.until?.let {
-                    handler.postDelayed(refreshLater, (it - System.currentTimeMillis()).coerceAtLeast(0) + 50)
-                }
-            }
+            focus != null -> show(FOCUS_ID, focus) { focusNotification(focus) }
             prefs.unlocked -> show(NORMAL_ID, NORMAL_ID) { normalNotification() }
             else -> stopSelf()
-        }
-    }
-
-    private fun goHome() {
-        try {
-            startActivity(homeIntent(this))
-        } catch (_: Exception) {
-            // If the system blocks it, the right mode shows up on the next Home tap.
         }
     }
 
@@ -175,6 +164,14 @@ class NormalModeService : Service() {
 
         private fun homeIntent(ctx: Context) = Intent(ctx, HomeActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+        fun goHome(ctx: Context) {
+            try {
+                ctx.startActivity(homeIntent(ctx))
+            } catch (_: Exception) {
+                // If the system blocks it, the right mode shows up on the next Home tap.
+            }
+        }
 
         /** Call only in normal mode or focus mode (the service must show a notification). */
         fun start(ctx: Context) {

@@ -2,6 +2,8 @@ package com.modosimples.launcher
 
 import android.content.Context
 import android.graphics.drawable.Drawable
+import android.os.Handler
+import android.os.Looper
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
@@ -65,8 +67,27 @@ object Icons {
         val app = ctx.applicationContext
         val w = wanted(app)
         return apps.map { request(app, it, w) }.mapIndexed { i, f ->
-            val d = try { f.get() } catch (_: Exception) { apps[i].info.getBadgedIcon(0) }
-            d.constantState?.newDrawable() ?: d
+            result(f, apps[i])
         }
+    }
+
+    private fun result(f: Future<Drawable>, app: AppEntry): Drawable {
+        val d = try { f.get() } catch (_: Exception) { app.info.getBadgedIcon(0) }
+        return d.constantState?.newDrawable() ?: d
+    }
+
+    private val main = Handler(Looper.getMainLooper())
+
+    /**
+     * Icon of [app] if it's already read; otherwise null, and [onReady] gets it later on the main
+     * thread. For long lists: scrolling never waits for an icon.
+     */
+    fun getOrLater(ctx: Context, app: AppEntry, onReady: (Drawable) -> Unit): Drawable? {
+        val c = ctx.applicationContext
+        val f = request(c, app, wanted(c))
+        if (f.isDone) return result(f, app)
+        // The pool runs in order, so by then the icon is read, or about to be on the other thread.
+        pool.execute { result(f, app).let { d -> main.post { onReady(d) } } }
+        return null
     }
 }

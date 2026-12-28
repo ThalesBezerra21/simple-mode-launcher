@@ -176,6 +176,44 @@ class BlockedPermissionTest : LintDetectorTest() {
     }
 }
 
+class DirectClockReadTest : LintDetectorTest() {
+    override fun getDetector(): Detector = DirectClockReadDetector()
+    override fun getIssues(): List<Issue> = listOf(DirectClockReadDetector.ISSUE)
+
+    fun testReadingThePhoneClockIsReported() {
+        lint().files(kotlin(
+            """
+            package com.modosimples.launcher
+            import java.time.LocalDate
+            import java.time.LocalTime
+            import java.util.Date
+            class Screen {
+                fun millis() = System.currentTimeMillis()
+                fun day() = LocalDate.now()
+                fun time() = LocalTime.now()
+                fun date() = Date()
+            }
+            """
+        ).indented()).run().expectWarningCount(4).expectContains("use Clock")
+    }
+
+    fun testClockAndConversionsAreClean() {
+        lint().files(kotlin(
+            """
+            package com.modosimples.launcher
+            import java.util.Date
+            object Clock {
+                fun now() = System.currentTimeMillis()
+            }
+            class Screen {
+                fun millis() = Clock.now()
+                fun date(at: Long) = Date(at)
+            }
+            """
+        ).indented()).run().expectClean()
+    }
+}
+
 private val APP_ENTRY: TestFile = LintDetectorTest.kotlin(
     """
     package com.modosimples.launcher

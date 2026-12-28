@@ -28,7 +28,7 @@ object UsageHistory {
 
     /** Saves the finished days, once a day. Safe to call every time the home screen shows. */
     fun syncInBackground(ctx: Context) {
-        val today = LocalDate.now()
+        val today = Clock.today()
         if (synced == today || !Stats.hasUsageAccess(ctx)) return
         synced = today
         val app = ctx.applicationContext
@@ -43,7 +43,7 @@ object UsageHistory {
     @Synchronized
     fun sync(ctx: Context) {
         if (!Stats.hasUsageAccess(ctx)) return
-        val today = LocalDate.now()
+        val today = Clock.today()
         val until = sp(ctx).getLong(KEY_UNTIL, 0)
         if (until == today.toEpochDay()) return
         val first = today.minusDays(LOOK_BACK_DAYS)

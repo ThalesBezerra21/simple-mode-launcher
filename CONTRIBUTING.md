@@ -17,7 +17,8 @@ a release PR. Locally, `git fetch --prune` removes the deleted branches from `or
 
 1. Branch off `develop`: `git switch develop && git pull && git switch -c feature/my-change`.
 2. Open a PR into `develop`, with a Conventional Commits title in English (see
-   [Language and commits](#language-and-commits)). CI must pass (see [Checks](#checks)).
+   [Language and commits](#language-and-commits)), and fill in the
+   [description template](.github/pull_request_template.md). CI must pass (see [Checks](#checks)).
 3. Merge it. Squash merge is fine for feature branches: the PR title becomes the commit message.
 
 ### Releasing
@@ -169,7 +170,9 @@ at the lines you add.
 
 **In CI**, the [Conventions workflow](.github/workflows/conventions.yml) runs on every PR into
 `develop` or `main`, and again when the PR title or description is edited. It checks the title
-and description, every commit of the PR, and the lines the PR adds. Release (`develop` → `main`)
+and description, every commit of the PR, the lines the PR adds, that no section of the
+[description template](.github/pull_request_template.md) is missing or empty (write "Nothing" when
+it doesn't apply), and that a `feat` or `fix` adds to the app tests (see [Tests](#tests)). Release (`develop` → `main`)
 and back-merge (`main` → `develop`) PRs only get the title and description checked, since their
 commits and lines were checked in their own PRs. The workflow also runs on pushes to `main`, so
 the `main` → `develop` PR opened by the release workflow (which triggers no workflows) gets a
@@ -203,6 +206,7 @@ The [CI workflow](.github/workflows/ci.yml) runs on every PR and on every push t
   translations, hard-coded UI text, performance issues, and the [project rules](#project-lint-rules))
   and the `checkHardcodedUiText` task;
 - `./gradlew :lint-checks:test`, the tests of the project lint rules;
+- the [app tests](#tests), in two parallel jobs: **Tests (rules)** and **Tests (screens)**;
 - the version check above;
 - for PRs into `main`, a check that the PR comes from `develop` or `hotfix/*`, and a check that
   it bumps the version: `versionName` must be greater than the one on `main`, and its tag
@@ -210,10 +214,11 @@ The [CI workflow](.github/workflows/ci.yml) runs on every PR and on every push t
 
 ### Project lint rules
 
-The [`lint-checks`](lint-checks) module adds three rules, fatal like the others:
+The [`lint-checks`](lint-checks) module adds four rules, fatal like the others:
 
 | Rule | Fails when | Fix |
 |---|---|---|
+| `DirectClockRead` | The current time is read with `System.currentTimeMillis()`, `LocalDate.now()` (or any other `java.time` one) or `Date()` outside `Clock` | `Clock.now()`, `today()`, `time()` or `calendar()`, which the tests can set |
 | `DirectIconLoad` | An app icon is read with `AppEntry.icon()` or `LauncherActivityInfo.getIcon/getBadgedIcon` outside `Icons`, `AppCache` and `IconPacks` | `Icons.get(ctx, apps)`: parallel, kept in memory and on disk |
 | `SlowCallOnMainThread` | A function marked `@BackgroundThread` is called straight from a main-thread callback (`onCreate`, `onResume`, `onDraw`, `getView`, `onReceive`, a click, `post`...) | Call it from a background thread and bring the result back with `runOnUiThread` |
 | `BlockedPermission` | The manifest declares a permission that makes Play Protect block the install outside the Play Store (accessibility service, notification listener, `READ_SMS`, `RECEIVE_SMS`) or banking apps refuse to open (accessibility, `SYSTEM_ALERT_WINDOW`, screen recording) | Find another way, such as usage access; if there is none, leave the feature out |
@@ -223,17 +228,51 @@ network without a cache. The rule only sees direct calls: a helper called from `
 calls the slow function isn't followed. The lint API version in `lint-checks/build.gradle.kts`
 follows the Android Gradle Plugin (AGP X.Y.Z → lint (X+23).Y.Z): update both together.
 
-The separate [Conventions workflow](.github/workflows/conventions.yml) checks the language and the
-commit messages (see [Language and commits](#language-and-commits)).
+The separate [Conventions workflow](.github/workflows/conventions.yml) checks the language, the
+commit messages (see [Language and commits](#language-and-commits)) and that the PR has [tests](#tests).
 
-Run the same build locally before opening a PR:
+Run the same build and tests locally before opening a PR:
 
 ```bash
-./gradlew :lint-checks:test assembleDebug assembleRelease
+./gradlew :lint-checks:test :app:testDebugUnitTest assembleDebug assembleRelease
 ```
 
 UI strings go in `app/src/main/res/values/strings.xml` **and** in every `values-xx/` folder. The
 build fails if a language is missing a string (see the Translations section of the README).
+
+## Tests
+
+The app tests are in `app/src/test`, in two groups:
+
+| Package | What it tests | Run only it |
+|---|---|---|
+| `rules` | What the app decides and saves, without opening screens: focus sessions and schedules, Do Not Disturb, usage time, looks, notifications | `./gradlew :app:testDebugUnitTest --tests '*.rules.*'` |
+| `screens` | The screens, tapping them as the user does: what they show, open and save, and when they ask for the PIN | `./gradlew :app:testDebugUnitTest --tests '*.screens.*'` |
+
+Both run on the computer, without a phone: [Robolectric](https://robolectric.org) simulates
+Android (it downloads ~170 MB for each Android version the first time). The simulation isn't a
+phone, so what depends on the real system (an alarm with the screen off, full lock, installing an
+update, how a manufacturer changes Android) still has to be tried on one.
+
+- A new test extends `AppTest`, which starts with a phone already set up and has the helpers to
+  tap screens, answer the PIN and create lists. Prefer the `rules` group when no screen is needed:
+  it's faster, and code that doesn't use Android at all needs no `AppTest` (see `FocusScheduleTest`).
+- In the app, read the time from `Clock` (the `DirectClockRead` lint rule checks it; use
+  `Clock.calendar()` for a calendar at the current time): the tests set it with `setTime` and
+  `passTime`, instead of waiting.
+- Find what to tap by its text or description from `strings.xml`, not by its position.
+- To fix a bug, first write a test that fails because of it.
+- Before opening the PR, break the rule you're testing on purpose and check that the test fails.
+
+A `feat` or `fix` PR that changes the app's code without adding to `app/src/test` fails the
+**Conventions** check. When no test makes sense (something only a real phone shows, say), explain
+why in a line of the PR description:
+
+```text
+No tests: only visible on a real phone, checked on a Pixel 8
+```
+
+The check sees that there's a test, not that it's a good one: look at that in the review.
 
 ## Signing
 
@@ -285,7 +324,8 @@ GitHub Actions to create and approve pull requests*. This lets the release workf
 `main` → `develop` PR.
 
 **3. Branch protection** for `main` and `develop` (Settings → Branches or Rules): require a pull
-request before merging, and require the **Build** and **Conventions** status checks to pass.
+request before merging, and require the **Build**, **Tests (rules)**, **Tests (screens)** and
+**Conventions** status checks to pass.
 
 **4. Default branch**: `develop`, so new PRs target it by default.
 

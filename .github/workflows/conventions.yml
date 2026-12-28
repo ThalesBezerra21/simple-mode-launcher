@@ -1,7 +1,8 @@
 # Runs on every PR into develop or main, and again when its title or description is edited.
 # Checks that the PR title is a Conventional Commit in English (it becomes the squash commit),
 # that the description and the PR's commit messages are in English and follow Conventional
-# Commits, and that the lines the PR adds have their comments, names and docs in English.
+# Commits, that the lines the PR adds have their comments, names and docs in English, that the
+# description has the sections of the template, and that a feat or fix PR adds to the app tests.
 # Only standard-library Python, so it takes seconds. See "Language and commits" in CONTRIBUTING.md.
 #
 # The push to main is for the main → develop PR opened by the release workflow: PRs opened with
@@ -49,6 +50,10 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: python3 .github/scripts/conventions.py pr
 
+      - name: Tests of this script
+        if: always() && github.event_name == 'pull_request'
+        run: python3 .github/scripts/test_conventions.py
+
       # Release (develop → main) and back-merge (main → develop) PRs only carry commits and lines
       # that were already checked in their own PRs.
       - name: Commit messages
@@ -58,3 +63,16 @@ jobs:
       - name: English in added comments, names and docs
         if: always() && github.event_name == 'pull_request' && env.HEAD_REF != 'develop' && env.HEAD_REF != 'main'
         run: python3 .github/scripts/conventions.py lang --diff "$BASE_SHA"
+
+      - name: Sections of the PR description
+        if: always() && github.event_name == 'pull_request' && env.HEAD_REF != 'develop' && env.HEAD_REF != 'main'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python3 .github/scripts/conventions.py sections
+
+      - name: App tests for the change
+        if: always() && github.event_name == 'pull_request' && env.HEAD_REF != 'develop' && env.HEAD_REF != 'main'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python3 .github/scripts/conventions.py tests "$BASE_SHA"

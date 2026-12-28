@@ -3,7 +3,8 @@
 
 Everything a contributor writes in English (code comments, function and type names, the docs,
 commit messages, PR titles and descriptions) must be in English, and commit messages and PR
-titles must follow Conventional Commits (https://www.conventionalcommits.org).
+titles must follow Conventional Commits (https://www.conventionalcommits.org). A PR that changes
+what the app does (`feat`, `fix`) must also change its tests, or say why not.
 
 The English check is a heuristic tuned to catch Portuguese, the language most likely to slip in:
 it counts Portuguese function words, accented letters and common words, and flags text where
@@ -15,6 +16,8 @@ Usage:
   conventions.py commit-msg FILE [--local]               one commit message (git commit-msg hook)
   conventions.py commits BASE HEAD                       every non-merge commit in BASE..HEAD
   conventions.py pr                                      PR title and body from $PR_TITLE / $PR_BODY
+  conventions.py sections                                sections of the PR template in $PR_BODY
+  conventions.py tests BASE                              app tests for that PR's lines since BASE
 
 `lang` with no option is the same as `--all`. `--diff BASE` only reports lines added since the
 merge base with BASE, and `--staged` only lines in the index, so old text doesn't block new work.
@@ -360,6 +363,57 @@ def check_message(message: str, what: str, allow_autosquash: bool) -> list[str]:
 
 
 # --------------------------------------------------------------------------------------------
+# Tests of a PR
+# --------------------------------------------------------------------------------------------
+
+NEEDS_TESTS = re.compile(r"^(?:feat|fix)(?:\([^)]*\))?!?: ")
+APP_CODE = re.compile(r"^app/src/main/java/.+\.(?:kt|java)$")
+APP_TESTS = re.compile(r"^app/src/test/.+\.(?:kt|java)$")
+NO_TESTS = re.compile(r"^[ \t]*No tests:[ \t]*\w+(?:[^\w\n]+\w+){2,}", re.I | re.M)
+
+
+def without_comments(body: str) -> str:
+    return re.sub(r"<!--.*?(?:-->|\Z)", "", body.replace("\r\n", "\n"), flags=re.S)
+
+
+def sections(body: str) -> dict[str, str]:
+    """Text of each `## Heading` of a PR description, by the heading in lower case."""
+    parts = re.split(r"^##[ \t]+(.+?)[ \t#]*$", without_comments(body), flags=re.M)
+    return {name.lower(): text for name, text in zip(parts[1::2], parts[2::2])}
+
+
+def missing_sections(body: str, template: str) -> list[str]:
+    """Errors of the template sections that `body` doesn't have or leaves empty (a check box isn't an answer)."""
+    written = sections(body)
+    errors = []
+    for name in re.findall(r"^##[ \t]+(.+?)[ \t]*$", without_comments(template), flags=re.M):
+        text = written.get(name.lower())
+        if text is None:
+            problem = "is missing"
+        elif not re.search(r"\w", re.sub(r"^\s*[-*] \[[ xX]\].*$|^#+ .*$", "", text, flags=re.M)):
+            problem = "is empty"
+        else:
+            continue
+        errors.append(f"PR description: the section \"## {name}\" {problem}. Fill in .github/pull_request_template.md.")
+    return errors
+
+
+def missing_tests(title: str, body: str, changed: list[str], added: list[str]) -> str | None:
+    """Error of a PR that needs tests and has none. `added`: changed files that got new lines."""
+    if not NEEDS_TESTS.match(title) or not any(APP_CODE.match(f) for f in changed):
+        return None
+    if any(APP_TESTS.match(f) for f in added):
+        return None
+    if NO_TESTS.search(without_comments(body)):
+        return None
+    return (
+        "This PR changes what the app does (feat or fix) without adding to its tests in app/src/test. "
+        "Add a test that fails without the change or, if none makes sense, a line "
+        "\"No tests: <reason>\" (at least three words) to the PR description. See \"Tests\" in CONTRIBUTING.md."
+    )
+
+
+# --------------------------------------------------------------------------------------------
 # Commands
 # --------------------------------------------------------------------------------------------
 
@@ -403,7 +457,24 @@ def cmd_pr(args: list[str]) -> list[str]:
     return [report(None, None, e) for e in errors]
 
 
-COMMANDS = {"lang": cmd_lang, "commit-msg": cmd_commit_msg, "commits": cmd_commits, "pr": cmd_pr}
+def cmd_sections(args: list[str]) -> list[str]:
+    template = (ROOT / ".github/pull_request_template.md").read_text(encoding="utf-8")
+    return [report(None, None, e) for e in missing_sections(os.environ.get("PR_BODY", "") or "", template)]
+
+
+def cmd_tests(args: list[str]) -> list[str]:
+    if len(args) != 1:
+        raise SystemExit(__doc__)
+    since = f"{args[0]}...HEAD"
+    changed = git("diff", "--name-only", "--no-renames", since).split("\n")
+    added = [path for path, lines in added_lines([since]).items() if lines]
+    title = os.environ.get("PR_TITLE", "").strip()
+    error = missing_tests(title, os.environ.get("PR_BODY", "") or "", changed, added)
+    return [report(None, None, error)] if error else []
+
+
+COMMANDS = {"lang": cmd_lang, "commit-msg": cmd_commit_msg, "commits": cmd_commits, "pr": cmd_pr,
+            "sections": cmd_sections, "tests": cmd_tests}
 
 
 def main() -> int:
@@ -415,7 +486,7 @@ def main() -> int:
         for error in errors:
             print(error, file=sys.stderr)
     if errors:
-        print(f"\n{len(errors)} problem(s). See \"Language and commits\" in CONTRIBUTING.md.", file=sys.stderr)
+        print(f"\n{len(errors)} problem(s). See CONTRIBUTING.md.", file=sys.stderr)
         return 1
     return 0
 

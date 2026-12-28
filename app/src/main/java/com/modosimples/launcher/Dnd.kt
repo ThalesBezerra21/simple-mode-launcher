@@ -1,8 +1,12 @@
 package com.modosimples.launcher
 
+import android.app.Activity
+import android.app.AlertDialog
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import android.os.Build
+import android.provider.Settings
 
 /**
  * Do Not Disturb during focus mode, for the lists that ask for it ([FocusList.dnd]).
@@ -13,6 +17,21 @@ import android.os.Build
 object Dnd {
 
     private fun manager(ctx: Context) = ctx.getSystemService(NotificationManager::class.java)
+
+    /**
+     * A list turns on Do Not Disturb, but Android needs the user's permission for that: [onOpen] must
+     * end up in [openAccessScreen], and [onWithout] turns the option off, so it isn't asked every time.
+     */
+    fun askAccess(a: Activity, listName: String, onOpen: () -> Unit, onWithout: () -> Unit): AlertDialog =
+        AlertDialog.Builder(a)
+            .setTitle(a.getString(R.string.focus_dnd))
+            .setMessage(a.getString(R.string.focus_dnd_access, listName, a.getString(R.string.app_name)))
+            .setPositiveButton(a.getString(R.string.allow_usage_access)) { _, _ -> onOpen() }
+            .setNegativeButton(a.getString(R.string.focus_dnd_without)) { _, _ -> onWithout() }
+            .show()
+
+    fun openAccessScreen(a: Activity, prefs: Prefs) =
+        Kiosk.openOutside(a, prefs, Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
 
     fun hasAccess(ctx: Context) = manager(ctx).isNotificationPolicyAccessGranted
 

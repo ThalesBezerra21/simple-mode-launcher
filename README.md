@@ -112,6 +112,9 @@ target button on the home screen (or **Settings → Focus lists**) to create, ed
 each one with its own name and apps, and tap a list to start it: 15 minutes to 4 hours, until a time
 you pick, or until you turn it off.
 
+A list can also start and end by itself: while editing it, **Add time** sets a start and an end for
+one date or for some days of the week, repeating every week. A list can have several times.
+
 While it's on, the home screen shows only the apps of that list, and a permanent notification shows
 the time left and an **End focus mode** button. The ✕ on the home screen ends it too, in case
 notifications are turned off for the app.
@@ -129,11 +132,22 @@ notifications are turned off for the app.
   it was already on). It's on by default and can be turned off while editing the list. The exceptions
   chosen in Android (calls, alarms...) still apply. The first time, it asks for Do Not Disturb access;
   **Start without it** turns the option off for that list.
+- When the times of two lists overlap, the app warns while the time is being added, and the schedule
+  created last is the one used; the other one takes over again if it lasts longer. A session started
+  by hand comes first: scheduled ones wait for it to end.
+- Ending a scheduled session early needs the PIN, and skips it until its next time. While it's running,
+  the PIN is also needed for what would get around it: starting another list, changing or deleting
+  lists, and the protected options in Settings. Ending a session started by hand doesn't need it, but a
+  list scheduled for that time takes over.
+- Times that go past midnight end on the next day, and a time with a date is removed from the list after
+  it's over.
+- The start uses an exact alarm, a permission Android grants by itself. After the phone restarts, the
+  schedules work again once the home screen shows up.
 - It works from normal mode and from simple mode, and goes back to the same mode when it ends. If
   "Re-enable simple mode on screen off" is on and the screen turns off meanwhile, it ends in simple mode.
 - From simple mode, it asks for the PIN only to start a list with apps outside simple mode (marked
-  with 🔒) or to add such apps to a list. Opening the screen, using the apps already allowed and
-  ending focus mode don't ask.
+  with 🔒), to add such apps to a list or to schedule a list that has them. Opening the screen, using the apps already allowed and
+  ending a session started by hand don't ask.
 - Other apps are blocked the same way as in simple mode, so it needs full lock or
   [usage access](#protection-without-full-lock), and Simple Mode as the default launcher. With full
   lock, the notification shade can be opened during focus mode, to reach the button.
@@ -206,10 +220,14 @@ list of languages shown in Android's app language setting is generated from thes
 | `HomeActivity.kt` | Home screen: simple grid or hand-off to normal mode |
 | `PinActivity.kt` | PIN keypad (create/verify). After 5 failures, waits get longer each time |
 | `AdminActivity.kt` | Settings |
-| `AppPickerActivity.kt` | Choosing the apps (simple mode or a focus list, with its name) |
+| `AppPickerActivity.kt` | Choosing the apps (simple mode or a focus list) |
 | `AppearanceActivity.kt` | Background, size and style, with preview (default look or a focus list) |
 | `OrderActivity.kt` | App order |
-| `Focus.kt` | Focus mode: lists and the current session |
+| `Focus.kt` | Focus mode: lists, the current session and the scheduled ones |
+| `FocusSchedule.kt` | One scheduled time of a focus list |
+| `FocusReceiver.kt` | Alarm that starts and ends the scheduled focus times |
+| `FocusListActivity.kt` | Creating and editing a focus list |
+| `FocusScheduleDialog.kt` | Popup to add or change a scheduled time |
 | `Dnd.kt` | Do Not Disturb during focus mode |
 | `FocusActivity.kt` | Focus lists and starting focus mode |
 | `FocusDemoView.kt` | Animation in the popup that explains focus mode |

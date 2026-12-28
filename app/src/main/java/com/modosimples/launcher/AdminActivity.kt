@@ -119,13 +119,14 @@ class AdminActivity : ThemedActivity() {
     }
 
     private val locked get() = !prefs.unlocked
+    private val pinLocked get() = prefs.pinLocked
 
     /** An update check finished: shows or removes the new version notice. */
     private val updatesListener: () -> Unit = { if (builtState != screenState()) build() }
 
     /** Runs the action; in simple mode it asks for the PIN first (once per visit). */
     private fun protectedAction(action: () -> Unit) {
-        if (!locked || pinOk) {
+        if (!pinLocked || pinOk) {
             action()
         } else {
             pendingAction = action
@@ -188,7 +189,7 @@ class AdminActivity : ThemedActivity() {
             startActivity(Intent(this, FocusActivity::class.java))
         }
         if (focus == null) group(focusRow)
-        else group(focusRow, row(getString(R.string.focus_end)) { endFocus() })
+        else group(focusRow, row(getString(R.string.focus_end), needsPin = Focus.scheduled(prefs)) { endFocus() })
 
         section(getString(R.string.simple_screen))
         group(
@@ -230,7 +231,7 @@ class AdminActivity : ThemedActivity() {
         )
         if (!isDefault) note(getString(R.string.not_default_launcher), Ui.DANGER)
 
-        if (locked && !pinOk) {
+        if (pinLocked && !pinOk) {
             content.addView(Ui.text(this, "", 13f, Ui.MUTED).apply {
                 text = Ui.withInlineLock(this@AdminActivity, getString(R.string.lock_legend))
                 gravity = Gravity.CENTER
@@ -245,7 +246,7 @@ class AdminActivity : ThemedActivity() {
 
     /** Marks the button with the small lock when it's going to ask for the PIN. */
     private fun Button.withLock(): Button {
-        if (locked && !pinOk) Ui.markLocked(this)
+        if (pinLocked && !pinOk) Ui.markLocked(this)
         return this
     }
 
@@ -457,7 +458,7 @@ class AdminActivity : ThemedActivity() {
             maxWidth = dp(150)
             setPadding(dp(12), 0, 0, 0)
         })
-        if (needsPin && locked && !pinOk) addView(ImageView(context).apply {
+        if (needsPin && pinLocked && !pinOk) addView(ImageView(context).apply {
             setImageDrawable(Ui.lockIcon(context, 14, Ui.MUTED))
         }, LinearLayout.LayoutParams(dp(14), dp(14)).apply { marginStart = dp(10) })
         addView(Ui.text(context, "›", 22f, Palette.withAlpha(Ui.MUTED, 160)).apply {
@@ -467,7 +468,7 @@ class AdminActivity : ThemedActivity() {
 
     /** Row with a switch; the tap goes through [onToggle] (which may ask for the PIN first). */
     private fun switchRow(title: String, checked: Boolean, onToggle: () -> Unit): View = rowBase(title, onToggle).apply {
-        if (locked && !pinOk) addView(ImageView(context).apply {
+        if (pinLocked && !pinOk) addView(ImageView(context).apply {
             setImageDrawable(Ui.lockIcon(context, 14, Ui.MUTED))
         }, LinearLayout.LayoutParams(dp(14), dp(14)).apply { marginEnd = dp(10) })
         addView(Switch(context).apply {
@@ -515,7 +516,7 @@ class AdminActivity : ThemedActivity() {
             startActivity(Intent(this, AppPickerActivity::class.java))
             return
         }
-        Focus.stop(this, prefs)
+        if (!Focus.scheduled(prefs)) Focus.stop(this, prefs) // a scheduled one ends in simple mode
         prefs.unlocked = false
         startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         finish()
@@ -523,7 +524,7 @@ class AdminActivity : ThemedActivity() {
 
     private fun exitSimpleMode() = protectedAction {
         Stats.countExit(this)
-        Focus.stop(this, prefs)
+        Focus.stop(this, prefs, all = true)
         prefs.unlocked = true
         // HomeActivity ends the full lock and opens normal mode.
         startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -532,9 +533,12 @@ class AdminActivity : ThemedActivity() {
 
     /** Back to the mode underneath; HomeActivity applies it. */
     private fun endFocus() {
-        Focus.stop(this, prefs)
-        startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        finish()
+        val action = {
+            Focus.stop(this, prefs)
+            startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            finish()
+        }
+        if (Focus.scheduled(prefs)) protectedAction(action) else action()
     }
 
     /** Opens the system screen where usage data access is granted. */

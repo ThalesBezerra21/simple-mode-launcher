@@ -104,6 +104,12 @@ object Ui {
 
     /** Shows [box] as a popup almost as wide as the screen; it scrolls if it doesn't fit. */
     fun showPopup(dialog: Dialog, box: View) {
+        preparePopup(dialog, box)
+        dialog.show()
+    }
+
+    /** The same without showing it yet, for a [Dialog] that fills itself in. */
+    fun preparePopup(dialog: Dialog, box: View) {
         val ctx = dialog.context
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         dialog.setContentView(ScrollView(ctx).apply {
@@ -114,7 +120,6 @@ object Ui {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             setLayout(ctx.resources.displayMetrics.widthPixels - with(ctx) { dp(40) }, ViewGroup.LayoutParams.WRAP_CONTENT)
         }
-        dialog.show()
     }
 
     /** Small lock icon, in the subtle color (the text color, half transparent). */
