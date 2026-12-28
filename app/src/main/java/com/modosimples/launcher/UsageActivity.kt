@@ -44,7 +44,7 @@ class UsageActivity : ThemedActivity() {
 
     /** Days with data, today included; null = still reading. */
     private var days: Map<LocalDate, DayUsage>? = null
-    private var today: LocalDate = LocalDate.now()
+    private var today: LocalDate = Clock.today()
     private var day: LocalDate = today
     /** Name and icon of the packages already looked up (null = no longer installed). */
     private val names = HashMap<String, AppName?>()
@@ -69,7 +69,7 @@ class UsageActivity : ThemedActivity() {
     override fun onResume() {
         super.onResume()
         val ctx = applicationContext
-        val now = LocalDate.now()
+        val now = Clock.today()
         // Midnight passed with today on the screen: goes on to the new day.
         val target = if (day == today) now else day
         thread {
