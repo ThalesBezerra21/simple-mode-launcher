@@ -17,7 +17,8 @@ a release PR. Locally, `git fetch --prune` removes the deleted branches from `or
 
 1. Branch off `develop`: `git switch develop && git pull && git switch -c feature/my-change`.
 2. Open a PR into `develop`, with a Conventional Commits title in English (see
-   [Language and commits](#language-and-commits)). CI must pass (see [Checks](#checks)).
+   [Language and commits](#language-and-commits)), and fill in the
+   [description template](.github/pull_request_template.md). CI must pass (see [Checks](#checks)).
 3. Merge it. Squash merge is fine for feature branches: the PR title becomes the commit message.
 
 ### Releasing

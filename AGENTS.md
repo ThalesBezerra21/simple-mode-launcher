@@ -12,6 +12,8 @@ Follow [CONTRIBUTING.md](CONTRIBUTING.md) for branches, versions, releases and c
   New behaviour needs a test in `app/src/test` (`rules` without screens, `screens` with them; see
   *Tests* in CONTRIBUTING.md): CI fails a `feat` or `fix` PR without one, unless its description has
   a line `No tests: <reason>`. Don't use that line only to get past the check.
+- Fill in `.github/pull_request_template.md` as the PR description. Only check its box, or say that
+  something was tried on a phone, if it was really done.
 - To fix a bug, first write a test that fails because of it. Before opening the PR, break each new
   rule on purpose and check that its test fails, then undo it.
 - The app reads the time from `Clock` (lint checks it). New UI strings need a
