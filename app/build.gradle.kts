@@ -73,6 +73,7 @@ android {
             "UnspecifiedRegisterReceiverFlag", // registerReceiver without EXPORTED/NOT_EXPORTED (breaks on Android 14+)
             "WakelockTimeout",       // wakelock without a timeout (drains the battery)
             // Project rules (module lint-checks):
+            "DirectClockRead",       // current time read without Clock, which the tests set
             "DirectIconLoad",        // app icon read without the icon cache; use Icons.get
             "SlowCallOnMainThread",  // @BackgroundThread function called from onCreate/onResume/a click...
             "BlockedPermission",     // permission that makes Play Protect block the install, or banking apps not open
@@ -95,7 +96,7 @@ android {
 }
 
 dependencies {
-    // Project lint rules (DirectIconLoad, SlowCallOnMainThread, BlockedPermission); not part of the APK.
+    // Project lint rules (DirectIconLoad, SlowCallOnMainThread, BlockedPermission, DirectClockRead); not part of the APK.
     lintChecks(project(":lint-checks"))
 
     // Tests (see "Tests" in CONTRIBUTING.md): Robolectric runs the app on a simulated Android.

@@ -10,7 +10,11 @@ Follow [CONTRIBUTING.md](CONTRIBUTING.md) for branches, versions, releases and c
   (template in `release-notes/README.md`). The build checks it.
 - Run `./gradlew :lint-checks:test :app:testDebugUnitTest assembleDebug assembleRelease` before opening a PR.
   New behaviour needs a test in `app/src/test` (`rules` without screens, `screens` with them; see
-  *Tests* in CONTRIBUTING.md), and the app reads the time from `Clock`. New UI strings need a
+  *Tests* in CONTRIBUTING.md): CI fails a `feat` or `fix` PR without one, unless its description has
+  a line `No tests: <reason>`. Don't use that line only to get past the check.
+- To fix a bug, first write a test that fails because of it. Before opening the PR, break each new
+  rule on purpose and check that its test fails, then undo it.
+- The app reads the time from `Clock` (lint checks it). New UI strings need a
   translation in every `values-xx/strings.xml`.
 - Write comments, function/class names, docs, commit messages and PR titles/descriptions in
   English. Commit messages and PR titles follow Conventional Commits (`feat(scope): …`, `fix: …`).

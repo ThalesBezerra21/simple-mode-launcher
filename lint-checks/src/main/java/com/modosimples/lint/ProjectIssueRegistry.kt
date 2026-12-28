@@ -11,6 +11,7 @@ class ProjectIssueRegistry : IssueRegistry() {
         DirectIconLoadDetector.ISSUE,
         BackgroundThreadDetector.ISSUE,
         BlockedPermissionDetector.ISSUE,
+        DirectClockReadDetector.ISSUE,
     )
 
     override val api: Int = CURRENT_API

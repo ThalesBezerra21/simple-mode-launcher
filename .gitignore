@@ -12,3 +12,6 @@ release-key/
 
 # APKs go in the GitHub release, not in the repository
 apk/
+
+# Python
+__pycache__/
