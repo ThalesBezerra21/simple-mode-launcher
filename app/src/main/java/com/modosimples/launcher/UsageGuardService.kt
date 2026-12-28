@@ -99,7 +99,7 @@ class UsageGuardService : Service() {
     private fun resume() {
         if (running) return
         running = true
-        lastQuery = System.currentTimeMillis() - POLL_MS
+        lastQuery = Clock.now() - POLL_MS
         handler.post(tick)
     }
 
@@ -115,7 +115,7 @@ class UsageGuardService : Service() {
             stopSelf()
             return
         }
-        val now = System.currentTimeMillis()
+        val now = Clock.now()
         val events = getSystemService(UsageStatsManager::class.java).queryEvents(lastQuery, now)
         lastQuery = now
         var top: String? = null

@@ -13,8 +13,8 @@ android {
         targetSdk = 35
         // Version MAJOR.MINOR.PATCH (SemVer); versionCode derived from it:
         // MAJOR*10000 + MINOR*100 + PATCH (MINOR and PATCH up to 99). Release tag: vMAJOR.MINOR.PATCH.
-        versionCode = 20000
-        versionName = "2.0.0"
+        versionCode = 20100
+        versionName = "2.1.0"
     }
 
     // Release signing: only when the SIGNING_* variables exist (in CI they come from the GitHub
@@ -73,18 +73,36 @@ android {
             "UnspecifiedRegisterReceiverFlag", // registerReceiver without EXPORTED/NOT_EXPORTED (breaks on Android 14+)
             "WakelockTimeout",       // wakelock without a timeout (drains the battery)
             // Project rules (module lint-checks):
+            "DirectClockRead",       // current time read without Clock, which the tests set
             "DirectIconLoad",        // app icon read without the icon cache; use Icons.get
             "SlowCallOnMainThread",  // @BackgroundThread function called from onCreate/onResume/a click...
             "BlockedPermission",     // permission that makes Play Protect block the install, or banking apps not open
         )
         abortOnError = true
         checkReleaseBuilds = true
+        // The tests aren't part of the APK: without this, building it also downloads Robolectric.
+        ignoreTestSources = true
+    }
+
+    testOptions.unitTests {
+        isIncludeAndroidResources = true
+        all {
+            it.systemProperty("robolectric.graphicsMode", "NATIVE") // real drawing and text sizes
+            it.maxHeapSize = "2g"
+            it.maxParallelForks = 2
+            it.testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+        }
     }
 }
 
 dependencies {
-    // Project lint rules (DirectIconLoad, SlowCallOnMainThread, BlockedPermission); not part of the APK.
+    // Project lint rules (DirectIconLoad, SlowCallOnMainThread, BlockedPermission, DirectClockRead); not part of the APK.
     lintChecks(project(":lint-checks"))
+
+    // Tests (see "Tests" in CONTRIBUTING.md): Robolectric runs the app on a simulated Android.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("org.mockito:mockito-core:5.12.0")
 }
 
 // Lint catches setText("..."), but not the Kotlin form `view.text = "..."`, nor Toast,

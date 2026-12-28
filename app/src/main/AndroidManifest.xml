@@ -15,6 +15,9 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Do Not Disturb during focus mode (the user grants it in Settings) -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <!-- Focus mode at the scheduled times (both are granted by themselves; the first one is for Android 12) -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <!-- Usage time: screen on/unlocked events (the user grants it in Settings) -->
     <uses-permission
         android:name="android.permission.PACKAGE_USAGE_STATS"
@@ -128,6 +131,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".FocusListActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".AppearanceActivity"
             android:exported="false" />
 
@@ -142,6 +149,16 @@
         <activity
             android:name=".UsageActivity"
             android:exported="false" />
+
+        <!-- Focus mode at the scheduled times: called by the alarm and when the clock changes -->
+        <receiver
+            android:name=".FocusReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Result of installing an update (PackageInstaller) -->
         <receiver

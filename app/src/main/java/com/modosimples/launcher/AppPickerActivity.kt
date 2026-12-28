@@ -1,6 +1,5 @@
 package com.modosimples.launcher
 
-import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.drawable.Drawable
 import android.os.Bundle
@@ -9,8 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
 import android.text.Editable
-import android.text.InputFilter
-import android.text.InputType
 import android.text.TextWatcher
 import android.view.inputmethod.EditorInfo
 import android.widget.CheckBox
@@ -18,16 +15,14 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
-import android.widget.Switch
 import android.widget.TextView
-import android.widget.Toast
 import com.modosimples.launcher.Ui.dp
 import com.modosimples.launcher.Ui.padForSystemBars
 
 /**
  * List of all apps with checkboxes. The selection order sets the order on the screen.
- * Chooses the simple mode apps or, with [EXTRA_FOCUS_LIST], the name, apps
- * and look (in [AppearanceActivity]) of a focus list.
+ * Chooses the simple mode apps or, with [EXTRA_APPS], starts from those apps and returns the
+ * chosen ones in the result, without saving (the apps of a focus list, see [FocusListActivity]).
  */
 class AppPickerActivity : ThemedActivity() {
 
@@ -35,29 +30,17 @@ class AppPickerActivity : ThemedActivity() {
     private lateinit var selected: LinkedHashSet<String>
     private lateinit var counter: TextView
 
-    /** Id of the focus list being edited (a new one if it doesn't exist yet); null = simple mode apps. */
-    private var focusId: String? = null
-    private var focusList: FocusList? = null
-    private var nameField: EditText? = null
+    /** Apps received to choose from; null = simple mode apps. */
+    private var given: List<String>? = null
     private var openedUnlocked = false
-    /** Look of the focus list (see [FocusLook]). */
-    private var look: Map<LookPart, String> = emptyMap()
-    private var lookRow: LinearLayout? = null
-    /** Do Not Disturb option of the focus list. */
-    private var dndSwitch: Switch? = null
-    /** List to save after the PIN. */
-    private var pendingList: FocusList? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
         openedUnlocked = prefs.unlocked
-        focusId = intent.getStringExtra(EXTRA_FOCUS_LIST)
-        focusList = Focus.find(prefs, focusId)
-        // The screen was rebuilt (photo picker, theme...): keeps what wasn't saved yet.
-        val start = savedInstanceState?.getString(STATE_LIST)?.let { Focus.unpack(it) } ?: focusList
-        selected = LinkedHashSet(start?.apps ?: if (focusId == null) prefs.allowedApps else emptyList())
-        look = start?.look.orEmpty()
+        given = intent.getStringArrayListExtra(EXTRA_APPS)
+        // The screen was rebuilt (theme, rotation...): keeps the choice.
+        selected = LinkedHashSet(savedInstanceState?.getStringArrayList(EXTRA_APPS) ?: given ?: prefs.allowedApps)
         val apps = Apps.launchable(this)
 
         val root = LinearLayout(this).apply {
@@ -65,44 +48,10 @@ class AppPickerActivity : ThemedActivity() {
             setBackgroundColor(Ui.BG)
         }
         root.padForSystemBars(dp(16), dp(16), dp(16), dp(16))
-        root.addView(Ui.text(this, getString(when {
-            focusId == null -> R.string.picker_title
-            focusList == null -> R.string.focus_new_list
-            else -> R.string.focus_edit_list
-        }), 26f, bold = true))
+        root.addView(Ui.text(this, getString(if (given == null) R.string.picker_title else R.string.apps), 26f, bold = true))
         counter = Ui.text(this, "", 15f, Ui.MUTED).apply { setPadding(0, dp(4), 0, dp(8)) }
         root.addView(counter)
         updateCounter()
-
-        if (focusId != null) {
-            nameField = field(R.string.focus_list_name).apply {
-                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-                imeOptions = EditorInfo.IME_ACTION_DONE
-                filters = arrayOf(InputFilter.LengthFilter(MAX_NAME))
-                setText(start?.name.orEmpty())
-            }
-            root.addView(nameField, fieldParams())
-            lookRow = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                background = Ui.rounded(context, Ui.TILE, 14)
-                setPadding(dp(16), dp(8), dp(12), dp(8))
-                setOnClickListener { openAppearance() }
-            }
-            root.addView(lookRow, fieldParams())
-            showLook()
-            dndSwitch = Switch(this).apply {
-                text = getString(R.string.focus_dnd)
-                setTextColor(Ui.TEXT)
-                textSize = 18f
-                background = Ui.rounded(context, Ui.TILE, 14)
-                setPadding(dp(16), dp(14), dp(12), dp(14))
-                Theme.tintSwitch(this, palette)
-                isSaveEnabled = false // comes back with the rest of the list
-                isChecked = start?.dnd ?: true
-            }
-            root.addView(dndSwitch, fieldParams())
-        }
 
         // Search bar
         val search = field(R.string.search_app).apply {
@@ -133,53 +82,22 @@ class AppPickerActivity : ThemedActivity() {
             }
         })
         root.addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        root.addView(Ui.button(this, getString(R.string.save), Ui.ACCENT) { save() }.apply { gravity = Gravity.CENTER })
-        if (focusList != null) root.addView(
-            Ui.button(this, getString(R.string.delete), Theme.current.dangerSurface) { confirmDelete() }
-                .apply { gravity = Gravity.CENTER })
+        root.addView(Ui.button(this, getString(if (given == null) R.string.save else R.string.done), Ui.ACCENT) { save() }
+            .apply { gravity = Gravity.CENTER })
         setContentView(root)
     }
 
     override fun onResume() {
         super.onResume()
         // The screen turned off and simple mode came back: from now on choosing its apps needs the PIN.
-        // A focus list checks the PIN when saving.
-        if (focusId == null && openedUnlocked && !prefs.unlocked) finish()
+        // A focus list checks the PIN when it's saved.
+        if (given == null && openedUnlocked && !prefs.unlocked) finish()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putString(STATE_LIST, Focus.pack(current()))
+        outState.putStringArrayList(EXTRA_APPS, ArrayList(selected))
     }
-
-    override fun onDestroy() {
-        // Photos replaced, or chosen and not saved.
-        if (isFinishing && focusId != null) Look.cleanFocusPhotos(this, prefs)
-        super.onDestroy()
-    }
-
-    /** The list as it is on the screen now. */
-    private fun current() =
-        FocusList(focusId.orEmpty(), nameField?.text?.toString()?.trim().orEmpty(), selected.toList(), look,
-            dndSwitch?.isChecked ?: true)
-
-    /** "Appearance" row: default or custom, and a thumbnail of the background. */
-    private fun showLook() {
-        val row = lookRow ?: return
-        row.removeAllViews()
-        row.addView(Ui.text(this, getString(R.string.appearance), 18f),
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        row.addView(Ui.text(this, getString(if (look.isEmpty()) R.string.look_default else R.string.look_custom), 15f, Ui.MUTED))
-        row.addView(WallpaperSwatch.thumb(this, FocusLook(prefs, look).wallpaper).apply {
-            background = Ui.rounded(context, Ui.BG, 8)
-            clipToOutline = true
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, LinearLayout.LayoutParams(dp(28), dp(44)).apply { marginStart = dp(12) })
-    }
-
-    @Suppress("DEPRECATION")
-    private fun openAppearance() = startActivityForResult(
-        Intent(this, AppearanceActivity::class.java).putExtra(AppearanceActivity.EXTRA_LIST, Focus.pack(current())), REQ_LOOK)
 
     private fun field(label: Int) = EditText(this).apply {
         hint = getString(label)
@@ -198,67 +116,18 @@ class AppPickerActivity : ThemedActivity() {
 
     private fun updateCounter() {
         counter.text = resources.getQuantityString(
-            if (focusId == null) R.plurals.picker_counter else R.plurals.focus_apps, selected.size, selected.size)
+            if (given == null) R.plurals.picker_counter else R.plurals.focus_apps, selected.size, selected.size)
     }
 
-    /** [leaving]: called by Back, which closes the screen without saving if the PIN isn't entered. */
-    private fun save(leaving: Boolean = false) {
-        if (focusId == null) {
-            prefs.allowedApps = selected.toList()
-        } else {
-            if (selected.isEmpty()) {
-                Toast.makeText(this, getString(R.string.choose_one_app), Toast.LENGTH_SHORT).show()
-                return
-            }
-            val list = current().let { it.copy(name = it.name.ifEmpty { getString(R.string.focus_mode) }) }
-            // Only the apps being added count: renaming or removing apps doesn't open anything new.
-            if (Focus.needsPin(prefs, selected - focusList?.apps.orEmpty().toSet())) {
-                pendingList = list
-                @Suppress("DEPRECATION")
-                startActivityForResult(PinActivity.verify(this), if (leaving) REQ_PIN_LEAVING else REQ_PIN)
-                return
-            }
-            Focus.save(this, prefs, list)
-        }
+    private fun save() {
+        if (given == null) prefs.allowedApps = selected.toList()
+        else setResult(RESULT_OK, Intent().putStringArrayListExtra(EXTRA_APPS, ArrayList(selected)))
         finish()
     }
 
+    /** Back keeps the choice too. */
     @Deprecated("Deprecated in Java")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        @Suppress("DEPRECATION")
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == REQ_LOOK) {
-            val list = data?.getStringExtra(AppearanceActivity.EXTRA_LIST)?.let { Focus.unpack(it) } ?: return
-            look = list.look
-            selected = LinkedHashSet(list.apps) // same apps, maybe in another order
-            showLook()
-            updateCounter()
-            return
-        }
-        if (requestCode != REQ_PIN && requestCode != REQ_PIN_LEAVING) return
-        val list = pendingList
-        pendingList = null
-        if (resultCode == RESULT_OK && list != null) {
-            Focus.save(this, prefs, list)
-            finish()
-        } else if (requestCode == REQ_PIN_LEAVING) finish()
-    }
-
-    private fun confirmDelete() {
-        val list = focusList ?: return
-        AlertDialog.Builder(this)
-            .setTitle(getString(R.string.focus_delete_q, list.name))
-            .setPositiveButton(getString(R.string.delete)) { _, _ ->
-                Focus.delete(this, prefs, list.id)
-                finish()
-            }
-            .setNegativeButton(getString(R.string.cancel), null)
-            .show()
-    }
-
-    /** Back saves, except a focus list without apps, which is left as it was. */
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() = if (focusId != null && selected.isEmpty()) finish() else save(leaving = true)
+    override fun onBackPressed() = save()
 
     private inner class Adapter(private val all: List<AppEntry>) : BaseAdapter() {
         private val icons = HashMap<String, Drawable>()
@@ -269,6 +138,26 @@ class AppPickerActivity : ThemedActivity() {
             val q = Apps.normalize(query.trim())
             apps = if (q.isEmpty()) all else all.filter { keys[it.key]!!.contains(q) }
             notifyDataSetChanged()
+        }
+
+        /** The icon, or an empty space until it's read. */
+        private fun showIcon(view: ImageView, app: AppEntry) {
+            view.tag = app.key
+            val icon = icons[app.key] ?: Icons.getOrLater(this@AppPickerActivity, app) { late ->
+                icons[app.key] = late
+                if (view.tag == app.key) view.setImageDrawable(late) // the row may show another app by now
+            }?.also { icons[app.key] = it }
+            view.setImageDrawable(icon)
+        }
+
+        private var lastPosition = 0
+
+        /** Starts reading the icons of the next rows, in the direction of the scroll. */
+        private fun prefetchFrom(position: Int) {
+            val next = if (position >= lastPosition) position + 1..position + ROWS_AHEAD else position - ROWS_AHEAD until position
+            lastPosition = position
+            val missing = next.mapNotNull { apps.getOrNull(it) }.filter { it.key !in icons }
+            if (missing.isNotEmpty()) Icons.prefetch(this@AppPickerActivity, missing)
         }
 
         override fun getCount() = apps.size
@@ -290,7 +179,8 @@ class AppPickerActivity : ThemedActivity() {
                 })
             }
             val app = apps[position]
-            (row.getChildAt(0) as ImageView).setImageDrawable(icons.getOrPut(app.key) { Icons.get(ctx, listOf(app)).first() })
+            showIcon(row.getChildAt(0) as ImageView, app)
+            prefetchFrom(position)
             (row.getChildAt(1) as TextView).text = if (app.isWork) "${app.label}  ·  ${getString(R.string.work)}" else app.label
             (row.getChildAt(2) as CheckBox).isChecked = app.key in selected
             return row
@@ -298,12 +188,9 @@ class AppPickerActivity : ThemedActivity() {
     }
 
     companion object {
-        /** Id of the focus list to edit; with an id that doesn't exist, creates that list. */
-        const val EXTRA_FOCUS_LIST = "focus_list"
-        private const val MAX_NAME = 40
-        private const val REQ_PIN = 1
-        private const val REQ_PIN_LEAVING = 2
-        private const val REQ_LOOK = 3
-        private const val STATE_LIST = "list"
+        /** Keys of the apps to start from, and of the chosen ones in the result. */
+        const val EXTRA_APPS = "apps"
+        /** About one screen of rows. */
+        private const val ROWS_AHEAD = 10
     }
 }

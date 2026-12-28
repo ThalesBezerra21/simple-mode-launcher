@@ -14,6 +14,7 @@ class UpdateReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
         val app = context.applicationContext
+        Focus.apply(app, Prefs(app)) // the update may have dropped the alarm of the scheduled focus times
         val pending = goAsync()
         val handler = Handler(Looper.getMainLooper())
 
