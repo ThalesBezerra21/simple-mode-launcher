@@ -95,8 +95,10 @@ class UpdateActivity : ThemedActivity() {
                 status.setTextColor(Ui.MUTED)
             }
             Updates.State.Installing -> {
-                button.text = getString(R.string.update_installing)
-                status.text = ""
+                // Android may never answer (its confirmation was closed, say): there must be a way out.
+                button.text = getString(R.string.cancel)
+                status.text = getString(R.string.update_installing)
+                status.setTextColor(Ui.MUTED)
             }
             else -> {
                 val size = if (rel.apkBytes > 0) Formatter.formatShortFileSize(this, rel.apkBytes) else null
@@ -115,13 +117,11 @@ class UpdateActivity : ThemedActivity() {
         if (Updates.state !is Updates.State.Idle && Updates.state !is Updates.State.Failed) {
             button.setCompoundDrawablesRelative(null, null, null, null)
         }
-        button.isEnabled = Updates.state !is Updates.State.Installing
     }
 
     private fun onButton() {
         when (Updates.state) {
-            is Updates.State.Downloading -> Updates.cancel()
-            Updates.State.Installing -> {}
+            is Updates.State.Downloading, Updates.State.Installing -> Updates.cancel(this)
             else -> protectedAction { start() }
         }
     }

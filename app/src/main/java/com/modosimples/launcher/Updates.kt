@@ -5,10 +5,12 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -58,6 +60,10 @@ object Updates {
     private val listeners = LinkedHashSet<() -> Unit>()
     private var checking = false
     private var cancelled = false
+    /** Changes with each install and each cancel, so an old one doesn't change the state. */
+    @Volatile private var attempt = 0
+    /** Android's id of the current install. */
+    @Volatile private var session: Int? = null
 
     /** Download / install state (only changes on the main thread). */
     var state: State = State.Idle
@@ -238,7 +244,7 @@ object Updates {
 
     // ---------- Download and install ----------
 
-    private fun apkFile(ctx: Context) = File(File(ctx.applicationContext.cacheDir, "update"), "update.apk")
+    internal fun apkFile(ctx: Context) = File(File(ctx.applicationContext.cacheDir, "update"), "update.apk")
 
     /** Downloads [release] and installs it. Call on the main thread. */
     fun downloadAndInstall(ctx: Context, release: Release) {
@@ -258,8 +264,18 @@ object Updates {
         }
     }
 
-    fun cancel() {
-        if (state is State.Downloading) cancelled = true
+    /** Gives up on the download or on the install (which may never get an answer from Android). */
+    fun cancel(ctx: Context) {
+        when (state) {
+            is State.Downloading -> cancelled = true
+            State.Installing -> {
+                attempt++
+                session?.let { abandon(ctx, it) }
+                session = null
+                setState(State.Idle)
+            }
+            else -> {}
+        }
     }
 
     private fun download(ctx: Context, release: Release): Failure? {
@@ -310,7 +326,12 @@ object Updates {
         }
     }
 
-    private fun install(ctx: Context) {
+    /** Installs the downloaded APK. Call on the main thread. */
+    internal fun install(ctx: Context) {
+        val mine = ++attempt
+        session = null
+        screens = installScreens(ctx)
+        screensUntil = SystemClock.elapsedRealtime() + SCREENS_MS
         setState(State.Installing)
         val file = apkFile(ctx)
         thread(name = "update-install", isDaemon = true) {
@@ -321,34 +342,72 @@ object Updates {
                     setSize(file.length())
                     if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
                 }
+                // Left behind by an install that never ended.
+                installer.mySessions.forEach { abandon(ctx, it.sessionId) }
                 val id = installer.createSession(params)
-                installer.openSession(id).use { session ->
-                    session.openWrite("base.apk", 0, file.length()).use { out ->
+                session = id
+                installer.openSession(id).use { open ->
+                    open.openWrite("base.apk", 0, file.length()).use { out ->
                         file.inputStream().use { it.copyTo(out) }
-                        session.fsync(out)
+                        open.fsync(out)
+                    }
+                    if (mine != attempt) { // canceled meanwhile
+                        open.abandon()
+                        return@thread
                     }
                     val status = Intent(ctx, InstallReceiver::class.java).setAction(ACTION_INSTALL_STATUS)
                     // MUTABLE: the system fills the result into the extras.
                     val flags = PendingIntent.FLAG_UPDATE_CURRENT or
                         (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
-                    session.commit(PendingIntent.getBroadcast(ctx, id, status, flags).intentSender)
+                    open.commit(PendingIntent.getBroadcast(ctx, id, status, flags).intentSender)
                 }
                 true
             } catch (e: Exception) {
                 android.util.Log.w("ModoSimples", "update install failed: ${e.message}")
                 false
             }
-            if (!ok) main.post { setState(State.Failed(Failure.INSTALL)) }
+            if (!ok) main.post { if (mine == attempt) setState(State.Failed(Failure.INSTALL)) }
         }
+    }
+
+    private fun abandon(ctx: Context, id: Int) {
+        try { ctx.packageManager.packageInstaller.abandonSession(id) } catch (_: Exception) { }
+    }
+
+    // ---------- Screens that Android opens while installing ----------
+
+    /** Google Play Protect, which checks apps from outside the store, belongs to the Play Store. */
+    private const val PLAY_STORE = "com.android.vending"
+    private const val SCREENS_MS = 10 * 60_000L
+
+    private var screens: Set<String> = emptySet()
+    private var screensUntil = 0L
+
+    /**
+     * Whether [pkg] may open now to confirm or check the update: closing its screen leaves the install
+     * waiting forever. Only for some minutes, since these apps have other screens too. Main thread.
+     */
+    fun mayOpen(pkg: String): Boolean =
+        state is State.Installing && pkg in screens && SystemClock.elapsedRealtime() < screensUntil
+
+    /** The Play Store and any other system app that checks installs. */
+    private fun installScreens(ctx: Context): Set<String> {
+        val check = Intent(Intent.ACTION_PACKAGE_NEEDS_VERIFICATION).setType("application/vnd.android.package-archive")
+        val system = ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP
+        return ctx.packageManager.queryBroadcastReceivers(check, 0).map { it.activityInfo.applicationInfo }
+            .filter { it.flags and system != 0 }.mapTo(mutableSetOf(PLAY_STORE)) { it.packageName }
     }
 
     /** Install result. On success the process is ended by Android itself. */
     class InstallReceiver : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            // Late answer of an install that was canceled.
+            if (state !is State.Installing || intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1) != session) return
             when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
                 PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                     @Suppress("DEPRECATION")
                     val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
+                    (confirm.component?.packageName ?: confirm.`package`)?.let { screens = screens + it }
                     try {
                         context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     } catch (_: Exception) {

@@ -38,6 +38,8 @@ object Guard {
         if (pkg in Kiosk.externalPackages) return true
         // Photo/file picker: on Android 13+ it may come from another package.
         if (Kiosk.externalPackages.isNotEmpty() && pkg in PICKERS) return true
+        // Installing an update: Android's confirmation and Play Protect.
+        if (Updates.mayOpen(pkg)) return true
         // Default dialer: incoming calls.
         if (pkg == ctx.getSystemService(TelecomManager::class.java)?.defaultDialerPackage) return true
         // Share, choose app/photo/file, print...
