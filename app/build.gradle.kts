@@ -79,6 +79,8 @@ android {
         )
         abortOnError = true
         checkReleaseBuilds = true
+        // The tests aren't part of the APK: without this, building it also downloads Robolectric.
+        ignoreTestSources = true
     }
 
     testOptions.unitTests {
