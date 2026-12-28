@@ -170,8 +170,9 @@ at the lines you add.
 
 **In CI**, the [Conventions workflow](.github/workflows/conventions.yml) runs on every PR into
 `develop` or `main`, and again when the PR title or description is edited. It checks the title
-and description, every commit of the PR, the lines the PR adds, and that a `feat` or `fix` adds to
-the app tests (see [Tests](#tests)). Release (`develop` → `main`)
+and description, every commit of the PR, the lines the PR adds, that no section of the
+[description template](.github/pull_request_template.md) is missing or empty (write "Nothing" when
+it doesn't apply), and that a `feat` or `fix` adds to the app tests (see [Tests](#tests)). Release (`develop` → `main`)
 and back-merge (`main` → `develop`) PRs only get the title and description checked, since their
 commits and lines were checked in their own PRs. The workflow also runs on pushes to `main`, so
 the `main` → `develop` PR opened by the release workflow (which triggers no workflows) gets a
