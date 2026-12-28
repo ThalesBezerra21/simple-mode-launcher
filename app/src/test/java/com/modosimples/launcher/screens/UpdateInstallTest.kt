@@ -1,0 +1,145 @@
+package com.modosimples.launcher.screens
+
+import android.app.Activity
+import android.content.ComponentName
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
+import android.content.pm.PackageInstaller
+import android.os.SystemClock
+import android.widget.Button
+import com.modosimples.launcher.HomeActivity
+import com.modosimples.launcher.R
+import com.modosimples.launcher.UpdateActivity
+import com.modosimples.launcher.Updates
+import com.modosimples.launcher.UsageGuardService
+import com.modosimples.launcher.UsagePhone
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.robolectric.Robolectric
+import org.robolectric.Shadows.shadowOf
+
+/**
+ * Installing an update in simple mode. After the confirmation, Play Protect may check the app on a
+ * screen of its own, which belongs to the Play Store.
+ */
+class UpdateInstallTest : UsagePhone() {
+
+    private val installer get() = app.packageManager.packageInstaller
+
+    @Before fun findUpdate() {
+        prefs.unlocked = false
+        // The simulated installer answers right away; here only [report] does.
+        shadowOf(app).registeredReceivers.map { it.broadcastReceiver }.filterIsInstance<Updates.InstallReceiver>()
+            .forEach { app.unregisterReceiver(it) }
+        installSystemApp(PLAY_STORE)
+        installSystemApp(OTHER_STORE)
+        app.getSharedPreferences("updates", 0).edit().putString("version", "99.0.0").putString("apk_url", "https://example.com/a.apk").commit()
+        Updates.apkFile(app).apply { parentFile!!.mkdirs(); writeText("apk") }
+    }
+
+    @After fun stopInstalling() = Updates.cancel(app)
+
+    /** System app with an icon in the drawer: blocked in simple mode unless it's chosen. */
+    private fun installSystemApp(pkg: String) {
+        val launcher = ComponentName(pkg, "$pkg.Main")
+        shadowOf(app.packageManager).run {
+            installPackage(PackageInfo().apply {
+                packageName = pkg
+                applicationInfo = ApplicationInfo().apply { packageName = pkg; flags = ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_INSTALLED }
+            })
+            addActivityIfNotPresent(launcher)
+            addIntentFilterForActivity(launcher, IntentFilter(Intent.ACTION_MAIN).apply {
+                addCategory(Intent.CATEGORY_LAUNCHER)
+                addCategory(Intent.CATEGORY_INFO)
+            })
+        }
+    }
+
+    /** What Android tells the app about the current install. */
+    private fun report(status: Int, session: Int = installer.mySessions.lastOrNull()?.sessionId ?: -1) {
+        Updates.InstallReceiver().onReceive(app, Intent().putExtra(PackageInstaller.EXTRA_STATUS, status)
+            .putExtra(PackageInstaller.EXTRA_SESSION_ID, session)
+            .putExtra(Intent.EXTRA_INTENT, Intent("confirm").setPackage("com.android.packageinstaller")))
+        idle()
+    }
+
+    /** Installs up to the confirmation of Android. */
+    private fun install() {
+        val before = installer.mySessions.map { it.sessionId }
+        Updates.install(app)
+        waitUntil("session created") { installer.mySessions.any { it.sessionId !in before } }
+        report(PackageInstaller.STATUS_PENDING_USER_ACTION)
+        shadowOf(app).clearNextStartedActivities()
+    }
+
+    /** Whether the protection goes back to the simple screen when [pkg] opens. */
+    private fun isClosed(pkg: String): Boolean {
+        shadowOf(app).clearNextStartedActivities()
+        SystemClock.setCurrentTimeMillis(SystemClock.elapsedRealtime() + 1000) // it waits between two returns to the simple screen
+        open(pkg, 21 * 60, plusMs = -100)
+        val guard = Robolectric.buildService(UsageGuardService::class.java).create().startCommand(0, 1)
+        idle()
+        guard.destroy()
+        return generateSequence { shadowOf(app).nextStartedActivity }.any { it.opens(HomeActivity::class.java) }
+    }
+
+    private val Activity.button get() = root.all<Button>().first()
+
+    @Test fun playProtectCanCheckTheUpdate() {
+        assertTrue("the Play Store isn't in simple mode", isClosed(PLAY_STORE))
+        install()
+        assertFalse(isClosed(PLAY_STORE))
+        assertTrue("only what Android needs to install", isClosed(OTHER_STORE))
+    }
+
+    @Test fun playStoreIsBlockedAgainWhenTheInstallEnds() {
+        install()
+        report(PackageInstaller.STATUS_FAILURE_ABORTED)
+        assertTrue(isClosed(PLAY_STORE))
+    }
+
+    @Test fun playStoreIsBlockedAgainAfterTenMinutesWithoutAnAnswer() {
+        install()
+        SystemClock.setCurrentTimeMillis(SystemClock.elapsedRealtime() + 9 * MINUTE)
+        assertFalse(isClosed(PLAY_STORE))
+        SystemClock.setCurrentTimeMillis(SystemClock.elapsedRealtime() + MINUTE)
+        assertTrue(isClosed(PLAY_STORE))
+    }
+
+    @Test fun installWithoutAnAnswerCanBeCanceledAndTriedAgain() {
+        install()
+        val screen = launch<UpdateActivity>().get()
+        assertTrue(string(R.string.update_installing) in screen.root.texts())
+        assertTrue("the button isn't stuck", screen.button.isEnabled)
+        screen.button.performClick()
+        idle()
+        assertEquals(Updates.State.Idle, Updates.state)
+        assertTrue("nothing left waiting in Android", installer.mySessions.isEmpty())
+        assertTrue(isClosed(PLAY_STORE))
+
+        install()
+        assertEquals(Updates.State.Installing, Updates.state)
+    }
+
+    @Test fun lateAnswerOfACanceledInstallIsIgnored() {
+        install()
+        val old = installer.mySessions.single().sessionId
+        Updates.cancel(app)
+        install()
+        report(PackageInstaller.STATUS_FAILURE, session = old)
+        assertEquals(Updates.State.Installing, Updates.state)
+        report(PackageInstaller.STATUS_FAILURE)
+        assertTrue(Updates.state is Updates.State.Failed)
+    }
+
+    private companion object {
+        const val PLAY_STORE = "com.android.vending"
+        const val OTHER_STORE = "other.store"
+    }
+}
