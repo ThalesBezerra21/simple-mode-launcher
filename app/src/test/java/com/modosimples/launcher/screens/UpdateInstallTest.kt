@@ -62,10 +62,14 @@ class UpdateInstallTest : UsagePhone() {
     }
 
     /** What Android tells the app about the current install. */
-    private fun report(status: Int, session: Int = installer.mySessions.lastOrNull()?.sessionId ?: -1) {
+    private fun report(
+        status: Int,
+        session: Int = installer.mySessions.lastOrNull()?.sessionId ?: -1,
+        confirmIn: String = "com.android.packageinstaller",
+    ) {
         Updates.InstallReceiver().onReceive(app, Intent().putExtra(PackageInstaller.EXTRA_STATUS, status)
             .putExtra(PackageInstaller.EXTRA_SESSION_ID, session)
-            .putExtra(Intent.EXTRA_INTENT, Intent("confirm").setPackage("com.android.packageinstaller")))
+            .putExtra(Intent.EXTRA_INTENT, Intent("confirm").setPackage(confirmIn)))
         idle()
     }
 
@@ -96,6 +100,21 @@ class UpdateInstallTest : UsagePhone() {
         install()
         assertFalse(isClosed(PLAY_STORE))
         assertTrue("only what Android needs to install", isClosed(OTHER_STORE))
+    }
+
+    @Test fun theAppThatAsksForTheConfirmationCanOpen() {
+        install()
+        report(PackageInstaller.STATUS_PENDING_USER_ACTION, confirmIn = OTHER_STORE)
+        assertFalse(isClosed(OTHER_STORE))
+    }
+
+    @Test fun installCanceledWhileTheFileIsCopiedNeverReachesAndroid() {
+        Updates.install(app)
+        Updates.cancel(app)
+        waitUntil("copy ended") { Thread.getAllStackTraces().keys.none { it.name == "update-install" } }
+        idle()
+        assertTrue(installer.mySessions.isEmpty())
+        assertEquals(Updates.State.Idle, Updates.state)
     }
 
     @Test fun playStoreIsBlockedAgainWhenTheInstallEnds() {
