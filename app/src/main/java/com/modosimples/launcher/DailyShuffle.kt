@@ -1,7 +1,6 @@
 package com.modosimples.launcher
 
 import android.content.Context
-import java.time.LocalDate
 import kotlin.random.Random
 
 /**
@@ -15,7 +14,7 @@ import kotlin.random.Random
  */
 object DailyShuffle {
 
-    private fun today(): Long = LocalDate.now().toEpochDay()
+    private fun today(): Long = Clock.today().toEpochDay()
 
     /** Draws again if the option is on and there was no draw today yet. Returns true if something changed. */
     fun applyIfDue(ctx: Context, prefs: Prefs = Prefs(ctx)): Boolean {

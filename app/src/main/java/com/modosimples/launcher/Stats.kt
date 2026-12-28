@@ -34,7 +34,7 @@ object Stats {
      * events and take ~0.1 s). To show the screen right away, while [today] runs in the background.
      */
     fun quick(ctx: Context): Day {
-        val exits = sp(ctx).getInt(dayKey(System.currentTimeMillis()) + ":exits", 0)
+        val exits = sp(ctx).getInt(dayKey(Clock.now()) + ":exits", 0)
         val access = hasUsageAccess(ctx)
         return Day(0, 0, exits, hasAccess = access, loading = access)
     }
@@ -71,7 +71,7 @@ object Stats {
 
     private fun writeLog(ctx: Context, log: List<Change>) {
         // Keeps 2 days + the last change before that (which tells the mode at the start of the period).
-        val cutoff = System.currentTimeMillis() - 2 * DAY_MS
+        val cutoff = Clock.now() - 2 * DAY_MS
         val keepFrom = (log.indexOfLast { it.at < cutoff }).coerceAtLeast(0)
         val kept = log.drop(keepFrom)
         sp(ctx).edit().putString(KEY_LOG, kept.joinToString(";") { "${it.at},${if (it.normal) 1 else 0}" }).apply()
@@ -87,9 +87,9 @@ object Stats {
     /** One exit from simple mode (PIN entered successfully). */
     fun countExit(ctx: Context) {
         val sp = sp(ctx)
-        val key = dayKey(System.currentTimeMillis()) + ":exits"
+        val key = dayKey(Clock.now()) + ":exits"
         val edit = sp.edit().putInt(key, sp.getInt(key, 0) + 1)
-        val limit = dayKey(System.currentTimeMillis() - KEEP_DAYS * DAY_MS)
+        val limit = dayKey(Clock.now() - KEEP_DAYS * DAY_MS)
         for (k in sp.all.keys) if (k != KEY_LOG && k.substringBefore(':') < limit) edit.remove(k)
         edit.apply()
     }
@@ -207,7 +207,7 @@ object Stats {
     fun today(ctx: Context, prefs: Prefs): Day = Perf.section("Stats.today") { todayNow(ctx, prefs) }
 
     private fun todayNow(ctx: Context, prefs: Prefs): Day {
-        val now = System.currentTimeMillis()
+        val now = Clock.now()
         val exits = sp(ctx).getInt(dayKey(now) + ":exits", 0)
         if (!hasUsageAccess(ctx)) return Day(0, 0, exits, hasAccess = false)
 
@@ -266,7 +266,7 @@ object Stats {
     @BackgroundThread
     fun todayByApp(ctx: Context): DayUsage = Perf.section("Stats.todayByApp") {
         if (!hasUsageAccess(ctx)) return@section emptyMap()
-        val now = System.currentTimeMillis()
+        val now = Clock.now()
         val from = startOfDay(now)
         byApp(readEvents(ctx, from, now), from, now)
     }

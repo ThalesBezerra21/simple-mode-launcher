@@ -203,6 +203,7 @@ The [CI workflow](.github/workflows/ci.yml) runs on every PR and on every push t
   translations, hard-coded UI text, performance issues, and the [project rules](#project-lint-rules))
   and the `checkHardcodedUiText` task;
 - `./gradlew :lint-checks:test`, the tests of the project lint rules;
+- the [app tests](#tests), in two parallel jobs: **Tests (rules)** and **Tests (screens)**;
 - the version check above;
 - for PRs into `main`, a check that the PR comes from `develop` or `hotfix/*`, and a check that
   it bumps the version: `versionName` must be greater than the one on `main`, and its tag
@@ -226,14 +227,35 @@ follows the Android Gradle Plugin (AGP X.Y.Z → lint (X+23).Y.Z): update both t
 The separate [Conventions workflow](.github/workflows/conventions.yml) checks the language and the
 commit messages (see [Language and commits](#language-and-commits)).
 
-Run the same build locally before opening a PR:
+Run the same build and tests locally before opening a PR:
 
 ```bash
-./gradlew :lint-checks:test assembleDebug assembleRelease
+./gradlew :lint-checks:test :app:testDebugUnitTest assembleDebug assembleRelease
 ```
 
 UI strings go in `app/src/main/res/values/strings.xml` **and** in every `values-xx/` folder. The
 build fails if a language is missing a string (see the Translations section of the README).
+
+## Tests
+
+The app tests are in `app/src/test`, in two groups:
+
+| Package | What it tests | Run only it |
+|---|---|---|
+| `rules` | What the app decides and saves, without opening screens: focus sessions and schedules, Do Not Disturb, usage time, looks, notifications | `./gradlew :app:testDebugUnitTest --tests '*.rules.*'` |
+| `screens` | The screens, tapping them as the user does: what they show, open and save, and when they ask for the PIN | `./gradlew :app:testDebugUnitTest --tests '*.screens.*'` |
+
+Both run on the computer, without a phone: [Robolectric](https://robolectric.org) simulates
+Android (it downloads ~170 MB for each Android version the first time). The simulation isn't a
+phone, so what depends on the real system (an alarm with the screen off, full lock, installing an
+update, how a manufacturer changes Android) still has to be tried on one.
+
+- A new test extends `AppTest`, which starts with a phone already set up and has the helpers to
+  tap screens, answer the PIN and create lists. Prefer the `rules` group when no screen is needed:
+  it's faster, and code that doesn't use Android at all needs no `AppTest` (see `FocusScheduleTest`).
+- In the app, read the time from `Clock`, never from `System.currentTimeMillis()` or
+  `LocalDate.now()`: the tests set it with `setTime` and `passTime`, instead of waiting.
+- Find what to tap by its text or description from `strings.xml`, not by its position.
 
 ## Signing
 
@@ -285,7 +307,8 @@ GitHub Actions to create and approve pull requests*. This lets the release workf
 `main` → `develop` PR.
 
 **3. Branch protection** for `main` and `develop` (Settings → Branches or Rules): require a pull
-request before merging, and require the **Build** and **Conventions** status checks to pass.
+request before merging, and require the **Build**, **Tests (rules)**, **Tests (screens)** and
+**Conventions** status checks to pass.
 
 **4. Default branch**: `develop`, so new PRs target it by default.
 

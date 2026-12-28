@@ -67,7 +67,7 @@ class NormalModeService : Service() {
         Focus.apply(this, prefs)
         // A scheduled start or end counts too, and also from normal mode.
         if (prefs.unlocked || prefs.focus != null) Focus.nextChange(prefs)?.let {
-            handler.postDelayed(refreshLater, (it - System.currentTimeMillis()).coerceAtLeast(0) + 50)
+            handler.postDelayed(refreshLater, (it - Clock.now()).coerceAtLeast(0) + 50)
         }
 
         val focus = prefs.focus

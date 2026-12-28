@@ -80,11 +80,26 @@ android {
         abortOnError = true
         checkReleaseBuilds = true
     }
+
+    testOptions.unitTests {
+        isIncludeAndroidResources = true
+        all {
+            it.systemProperty("robolectric.graphicsMode", "NATIVE") // real drawing and text sizes
+            it.maxHeapSize = "2g"
+            it.maxParallelForks = 2
+            it.testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+        }
+    }
 }
 
 dependencies {
     // Project lint rules (DirectIconLoad, SlowCallOnMainThread, BlockedPermission); not part of the APK.
     lintChecks(project(":lint-checks"))
+
+    // Tests (see "Tests" in CONTRIBUTING.md): Robolectric runs the app on a simulated Android.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("org.mockito:mockito-core:5.12.0")
 }
 
 // Lint catches setText("..."), but not the Kotlin form `view.text = "..."`, nor Toast,

@@ -242,7 +242,7 @@ class FocusActivity : ThemedActivity() {
             .setTitle(getString(R.string.focus_how_long, list.name))
             .setItems(labels.toTypedArray()) { _, which ->
                 when (which) {
-                    in MINUTES.indices -> start(list, System.currentTimeMillis() + MINUTES[which] * 60_000L)
+                    in MINUTES.indices -> start(list, Clock.now() + MINUTES[which] * 60_000L)
                     MINUTES.size -> chooseEndTime(list)
                     else -> start(list, null)
                 }
@@ -252,13 +252,13 @@ class FocusActivity : ThemedActivity() {
     }
 
     private fun chooseEndTime(list: FocusList) {
-        val suggestion = Calendar.getInstance().apply { add(Calendar.HOUR_OF_DAY, 1) }
+        val suggestion = Clock.calendar().apply { add(Calendar.HOUR_OF_DAY, 1) }
         TimePickerDialog(this, { _, hour, minute ->
-            val end = Calendar.getInstance().apply {
+            val end = Clock.calendar().apply {
                 set(Calendar.HOUR_OF_DAY, hour); set(Calendar.MINUTE, minute)
                 set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
                 // A time that has already passed today means tomorrow.
-                if (timeInMillis <= System.currentTimeMillis()) add(Calendar.DAY_OF_YEAR, 1)
+                if (timeInMillis <= Clock.now()) add(Calendar.DAY_OF_YEAR, 1)
             }
             start(list, end.timeInMillis)
         }, suggestion.get(Calendar.HOUR_OF_DAY), suggestion.get(Calendar.MINUTE), DateFormat.is24HourFormat(this)).show()

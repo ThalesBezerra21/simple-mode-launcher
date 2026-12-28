@@ -18,7 +18,6 @@ import android.widget.Toast
 import com.modosimples.launcher.Ui.dp
 import java.time.DayOfWeek
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -53,10 +52,10 @@ class FocusScheduleDialog(
 
     init {
         // Suggestion: one hour, from the next full hour.
-        val hour = LocalTime.now().hour + 1
+        val hour = Clock.time().hour + 1
         start = old?.start ?: (hour % 24 * 60)
         end = old?.end ?: ((hour + 1) % 24 * 60)
-        date = old?.date ?: LocalDate.now().plusDays(if (old == null && hour == 24) 1 else 0)
+        date = old?.date ?: Clock.today().plusDays(if (old == null && hour == 24) 1 else 0)
         weekly = old?.weekly ?: false
         days = old?.days?.ifEmpty { null } ?: setOf(date.dayOfWeek.value)
         build()
@@ -65,7 +64,7 @@ class FocusScheduleDialog(
 
     private fun draft() = FocusSchedule(
         old?.id ?: Focus.newId(), if (weekly) days else emptySet(), if (weekly) null else date, start, end,
-        old?.createdAt ?: System.currentTimeMillis(),
+        old?.createdAt ?: Clock.now(),
     )
 
     private fun build() {
@@ -178,7 +177,7 @@ class FocusScheduleDialog(
         date = LocalDate.of(year, month + 1, day)
         showDate()
     }, date.year, date.monthValue - 1, date.dayOfMonth).apply {
-        datePicker.minDate = Stats.startOf(LocalDate.now())
+        datePicker.minDate = Stats.startOf(Clock.today())
     }.show()
 
     private fun save() {
@@ -186,7 +185,7 @@ class FocusScheduleDialog(
         val problem = when {
             start == end -> R.string.focus_schedule_same
             weekly && days.isEmpty() -> R.string.focus_schedule_no_day
-            s.isOver(System.currentTimeMillis()) -> R.string.focus_schedule_past
+            s.isOver(Clock.now()) -> R.string.focus_schedule_past
             else -> null
         }
         if (problem != null) {

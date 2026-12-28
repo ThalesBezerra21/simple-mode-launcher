@@ -105,7 +105,7 @@ class HomeActivity : Activity() {
         if (prefs.restricted) showSimpleMode(look) else showNormalMode()
         shown = true
         Focus.nextChange(prefs)?.let {
-            screen.postDelayed(focusTimer, (it - System.currentTimeMillis()).coerceAtLeast(0) + 50)
+            screen.postDelayed(focusTimer, (it - Clock.now()).coerceAtLeast(0) + 50)
         }
     }
 
@@ -226,7 +226,7 @@ class HomeActivity : Activity() {
         }
         val retry = awaitingUsageAccess
         awaitingUsageAccess = false
-        if (!retry && System.currentTimeMillis() < prefs.usagePromptSnoozedUntil) return
+        if (!retry && Clock.now() < prefs.usagePromptSnoozedUntil) return
         if (usagePrompt?.isShowing == true) return
         // A moment later: the simple screen shows up first.
         screen.postDelayed({
@@ -256,7 +256,7 @@ class HomeActivity : Activity() {
             openExternal(intent) { startActivity(intent) }
         }.apply { gravity = Gravity.CENTER })
         fun later() {
-            prefs.usagePromptSnoozedUntil = System.currentTimeMillis() + SNOOZE_MS
+            prefs.usagePromptSnoozedUntil = Clock.now() + SNOOZE_MS
         }
         box.addView(Ui.button(ui, getString(R.string.usage_prompt_later), Color.TRANSPARENT) {
             later()

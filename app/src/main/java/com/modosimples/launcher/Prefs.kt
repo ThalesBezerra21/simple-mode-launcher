@@ -26,7 +26,7 @@ class Prefs(ctx: Context) : ScreenLook {
         set(v) {
             val old = unlocked
             if (old == v) return
-            val now = System.currentTimeMillis()
+            val now = Clock.now()
             Stats.logModeChange(app, normal = v, at = now)
             sp.edit().putBoolean(KEY_UNLOCKED, v).putLong(KEY_MODE_SINCE, now).commit()
         }
@@ -93,7 +93,7 @@ class Prefs(ctx: Context) : ScreenLook {
     /** Since when the current mode has been on. */
     val modeSince: Long
         get() {
-            if (!sp.contains(KEY_MODE_SINCE)) sp.edit().putLong(KEY_MODE_SINCE, System.currentTimeMillis()).apply()
+            if (!sp.contains(KEY_MODE_SINCE)) sp.edit().putLong(KEY_MODE_SINCE, Clock.now()).apply()
             return sp.getLong(KEY_MODE_SINCE, 0)
         }
 
@@ -201,14 +201,14 @@ class Prefs(ctx: Context) : ScreenLook {
 
     /** Milliseconds left of lockout after too many wrong attempts (0 = unlocked). */
     fun lockoutRemainingMs(): Long =
-        (sp.getLong(KEY_LOCKOUT_UNTIL, 0) - System.currentTimeMillis()).coerceAtLeast(0)
+        (sp.getLong(KEY_LOCKOUT_UNTIL, 0) - Clock.now()).coerceAtLeast(0)
 
     fun registerFailure() {
         val n = sp.getInt(KEY_FAILS, 0) + 1
         val edit = sp.edit().putInt(KEY_FAILS, n)
         if (n >= MAX_FREE_ATTEMPTS) {
             val wait = (30_000L shl (n - MAX_FREE_ATTEMPTS).coerceAtMost(5)).coerceAtMost(15 * 60_000L)
-            edit.putLong(KEY_LOCKOUT_UNTIL, System.currentTimeMillis() + wait)
+            edit.putLong(KEY_LOCKOUT_UNTIL, Clock.now() + wait)
         }
         edit.apply()
     }

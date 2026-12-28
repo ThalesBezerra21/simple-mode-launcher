@@ -186,7 +186,7 @@ object Focus {
         val list = find(prefs, prefs.focusListId ?: return null) ?: return null
         val until = prefs.focusUntil
         if (until == 0L) return FocusSession(list, null)
-        return if (System.currentTimeMillis() < until) FocusSession(list, until) else null
+        return if (Clock.now() < until) FocusSession(list, until) else null
     }
 
     /** [until] null = until it's turned off. The home screen applies it: open it right after. */
@@ -202,7 +202,7 @@ object Focus {
      * scheduled for this time takes over, unless [all]: it would be a way around the PIN.
      */
     fun stop(ctx: Context, prefs: Prefs, all: Boolean = false) {
-        if (all || manual(prefs) == null) prefs.focusSkippedAt = System.currentTimeMillis()
+        if (all || manual(prefs) == null) prefs.focusSkippedAt = Clock.now()
         prefs.setFocus(null, 0)
         prefs.focusApplied = null
         sync(ctx, prefs)
@@ -215,7 +215,7 @@ object Focus {
     fun sync(ctx: Context, prefs: Prefs): Boolean {
         val applied = prefs.focusApplied
         if (prefs.focusListId != null && manual(prefs) == null) prefs.setFocus(null, 0)
-        val now = System.currentTimeMillis()
+        val now = Clock.now()
         val lists = lists(prefs)
         if (lists.any { l -> l.schedules.any { it.isOver(now) } })
             write(prefs, lists.map { l -> l.copy(schedules = l.schedules.filterNot { it.isOver(now) }) })
@@ -251,7 +251,7 @@ object Focus {
 
     @Synchronized
     private fun plan(prefs: Prefs): Plan {
-        val now = System.currentTimeMillis()
+        val now = Clock.now()
         val zone = ZoneId.systemDefault()
         // Later than now: the phone's clock was wrong.
         val skipped = prefs.focusSkippedAt.takeIf { it <= now } ?: 0
