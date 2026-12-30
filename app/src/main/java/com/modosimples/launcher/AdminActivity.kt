@@ -57,6 +57,8 @@ class AdminActivity : ThemedActivity() {
     private var statsCard: View? = null
     /** Last numbers computed (the screen shows them again while it recomputes). */
     private var lastDay: Stats.Day? = null
+    /** The same for the focus list in use: its id and how long the phone was used today while it was on. */
+    private var lastFocusUse: Pair<String, Long?>? = null
     /** Only the latest request counts (an older one may finish later). */
     private var statsRequest = 0
 
@@ -65,15 +67,20 @@ class AdminActivity : ThemedActivity() {
         val req = ++statsRequest
         val app = applicationContext
         statsExecutor.execute {
-            val day = try { Stats.today(app, Prefs(app)) } catch (_: Exception) { null }
+            val now = Prefs(app)
+            val list = now.focus?.list?.id
+            val result: () -> Unit = try {
+                if (list == null) Stats.today(app, now).let { { lastDay = it } }
+                else Stats.usedToday(app, FocusHistory.on(app, list, Clock.today())).let { { lastFocusUse = list to it } }
+            } catch (_: Exception) { return@execute }
             handler.post {
-                if (day == null || req != statsRequest || isDestroyed) return@post
-                lastDay = day
+                if (req != statsRequest || isDestroyed) return@post
+                result()
                 statsCard?.let { old ->
                     val idx = content.indexOfChild(old)
                     if (idx >= 0) {
                         content.removeViewAt(idx)
-                        statsCard = buildStatsCard(day)
+                        statsCard = buildSummaryCard()
                         content.addView(statsCard, idx)
                     }
                 }
@@ -174,7 +181,7 @@ class AdminActivity : ThemedActivity() {
         content.addView(statusLine())
         Updates.available(this)?.let { content.addView(updateBanner(it)) }
 
-        statsCard = buildStatsCard(lastDay ?: Stats.quick(this))
+        statsCard = buildSummaryCard()
         content.addView(statsCard)
         loadStats()
 
@@ -312,16 +319,77 @@ class AdminActivity : ThemedActivity() {
         }
     }
 
+    /** The card at the top: about the focus list in use or, outside focus mode, about the day. */
+    private fun buildSummaryCard(): View =
+        prefs.focus?.let { buildFocusCard(it.list) } ?: buildStatsCard(lastDay ?: Stats.quick(this))
+
+    private fun emptyCard() = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        background = Ui.rounded(this@AdminActivity, Ui.TILE, 20)
+        setPadding(dp(20), dp(18), dp(20), dp(20))
+        layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(20) }
+    }
+
+    /** How long the focus list has been on: today, in each of the last seven days and in all of them. */
+    private fun buildFocusCard(list: FocusList): View {
+        val card = emptyCard()
+        val week = FocusHistory.week(this, list.id)
+        val today = week.keys.last()
+        val active = ChartPlot.duration(week.getValue(today))
+        // The line above the card says which list it is.
+        card.addView(Ui.text(this, getString(R.string.focus_active_today), 15f, Ui.MUTED))
+        card.addView(Ui.text(this, active, 34f, Ui.TEXT, bold = true).apply { setPadding(0, 0, 0, dp(8)) })
+
+        val scale = ChartPlot.scaleFor(week.values.max())
+        val columns = week.map { (day, ms) ->
+            val color = if (day == today) palette.accent else ChartPlot.quietColor(palette)
+            ChartColumn(this, if (ms > 0) listOf(color to ms) else emptyList(), scale * 60_000L, dimmed = false)
+        }
+        card.addView(ChartPlot.plot(this, palette, columns, scale, 64))
+        card.addView(ChartPlot.weekdays(this, week.keys.toList(), today))
+
+        val hasAccess = Stats.hasUsageAccess(this)
+        val use = lastFocusUse?.takeIf { it.first == list.id }?.second
+        val rows = listOfNotNull(
+            getString(R.string.last_7_days) to ChartPlot.duration(week.values.sum()),
+            (getString(R.string.focus_use_today) to (use?.let { ChartPlot.duration(it) } ?: "…")).takeIf { hasAccess },
+        )
+        for ((label, value) in rows) card.addView(LinearLayout(this).apply {
+            setPadding(0, dp(8), 0, 0)
+            addView(Ui.text(context, label, 15f, Ui.MUTED), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(Ui.text(context, value, 15f, Ui.TEXT, bold = true).apply { setPadding(dp(12), 0, 0, 0) })
+        })
+        card.contentDescription = (listOf(getString(R.string.focus_active, list.name), getString(R.string.focus_active_today) + ", " + active) +
+            rows.filter { it.second != "…" }.map { (label, value) -> "$label, $value" }).joinToString(". ")
+        if (hasAccess) linkToUsage(card) else {
+            card.addView(View(this), LinearLayout.LayoutParams(1, dp(16)))
+            askForUsageAccess(card)
+        }
+        return card
+    }
+
+    /** Without the permission there's no way to know when the screen was in use. */
+    private fun askForUsageAccess(card: LinearLayout) {
+        val possible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+        card.addView(Ui.text(this, getString(if (possible) R.string.usage_needs_access else R.string.usage_needs_p), 15f, Ui.MUTED))
+        if (possible) card.addView(Ui.button(this, getString(R.string.allow_usage_access), Ui.ACCENT) {
+            protectedAction { openUsageAccessSettings() }
+        }.withLock().apply { gravity = Gravity.CENTER; setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f) })
+    }
+
+    /** The whole card opens the usage time by app. */
+    private fun linkToUsage(card: LinearLayout) {
+        card.addView(Ui.text(this, getString(R.string.usage_by_app) + "  ›", 15f, Ui.ACCENT, bold = true)
+            .apply { setPadding(0, dp(14), 0, 0) })
+        card.setOnClickListener { startActivity(Intent(this, UsageActivity::class.java)) }
+        card.contentDescription = "${card.contentDescription} " + getString(R.string.usage_by_app)
+    }
+
     /** Card with today's numbers. */
     private fun buildStatsCard(day: Stats.Day): View {
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = Ui.rounded(this@AdminActivity, Ui.TILE, 20)
-            setPadding(dp(20), dp(18), dp(20), dp(20))
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(20) }
-        }
+        val card = emptyCard()
         card.addView(heading(Ui.text(this, getString(R.string.today), 12f, Ui.MUTED, bold = true)))
 
         // Exits from simple mode
@@ -340,18 +408,7 @@ class AdminActivity : ThemedActivity() {
         })
 
         if (!day.hasAccess) {
-            // Without the permission there's no way to know when the screen was in use.
-            card.addView(Ui.text(this,
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P)
-                    getString(R.string.usage_needs_p)
-                else
-                    getString(R.string.usage_needs_access),
-                15f, Ui.MUTED))
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                card.addView(Ui.button(this, getString(R.string.allow_usage_access), Ui.ACCENT) {
-                    protectedAction { openUsageAccessSettings() }
-                }.withLock().apply { gravity = Gravity.CENTER; setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f) })
-            }
+            askForUsageAccess(card)
             card.contentDescription = resources.getQuantityString(R.plurals.stats_desc_exits, day.exits, day.exits) + " " +
                 getString(R.string.stats_desc_no_access)
             return card
@@ -382,13 +439,10 @@ class AdminActivity : ThemedActivity() {
             addView(timeColumn(getString(R.string.normal_mode), day.normalMs.takeUnless { day.loading }, NORMAL_COLOR),
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         })
-        card.addView(Ui.text(this, getString(R.string.usage_by_app) + "  ›", 15f, Ui.ACCENT, bold = true)
-            .apply { setPadding(0, dp(14), 0, 0) })
-        card.setOnClickListener { startActivity(Intent(this, UsageActivity::class.java)) }
         card.contentDescription = resources.getQuantityString(R.plurals.stats_desc_exits, day.exits, day.exits) +
             if (day.loading) "" else " " +
-                getString(R.string.stats_desc_times, Stats.formatDuration(day.simpleMs), Stats.formatDuration(day.normalMs)) +
-                " " + getString(R.string.usage_by_app)
+                getString(R.string.stats_desc_times, Stats.formatDuration(day.simpleMs), Stats.formatDuration(day.normalMs))
+        linkToUsage(card)
         return card
     }
 
