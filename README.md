@@ -95,6 +95,10 @@ hour to see only its apps, or an app to see only that app in both charts. The ar
 four weeks. Android itself forgets these events after a few days, so the app saves the totals of
 each day, only on the phone.
 
+During focus mode the summary is about the list in use: how long it has been on today, in each of
+the last seven days and in all of them, and how long the phone was used today while it was on. Only
+the last one needs usage access. The app counts these times since the version that added them.
+
 In normal mode there is a "Tap to return to simple mode" notification, and the app also returns
 to simple mode on its own when the screen turns off (this can be turned off in the settings).
 If no launcher is chosen for normal mode, the app shows a list of all apps with a search bar at
@@ -224,6 +228,7 @@ list of languages shown in Android's app language setting is generated from thes
 | `AppearanceActivity.kt` | Background, size and style, with preview (default look or a focus list) |
 | `OrderActivity.kt` | App order |
 | `Focus.kt` | Focus mode: lists, the current session and the scheduled ones |
+| `FocusHistory.kt` | When each focus list was on, for four weeks |
 | `FocusSchedule.kt` | One scheduled time of a focus list |
 | `FocusReceiver.kt` | Alarm that starts and ends the scheduled focus times |
 | `FocusListActivity.kt` | Creating and editing a focus list |
@@ -247,7 +252,7 @@ list of languages shown in Android's app language setting is generated from thes
 | `Stats.kt` | Daily stats (exits, time in each mode and time in each app) |
 | `UsageHistory.kt` | Saves the usage time of each finished day, for four weeks |
 | `UsageActivity.kt` | Usage by day, by hour and by app, opened from the summary in the settings |
-| `ChartColumn.kt` | One column of the charts in that screen |
+| `ChartColumn.kt`, `ChartPlot.kt` | One column of the usage charts, and the scale around them |
 | `UpdateReceiver.kt` | After an app update, restores the home screen (with full lock) |
 | `Updates.kt` | Checks the latest GitHub release, downloads the APK and installs it (PackageInstaller) |
 | `UpdateActivity.kt` | New version screen: summary from the release notes and the download button |

@@ -261,6 +261,9 @@
     <string name="focus_until_off">Пока я не отключу</string>
     <string name="focus_until">До %1$s</string>
     <string name="focus_active">Фокусировка: %1$s</string>
+    <string name="focus_active_today">Включён сегодня</string>
+    <string name="focus_use_today">Использование телефона в фокусе сегодня</string>
+    <string name="last_7_days">Последние 7 дней</string>
     <string name="focus_end">Завершить фокусировку</string>
     <string name="focus_end_q">Завершить режим фокусировки?</string>
     <string name="focus_ended">Режим фокусировки завершён</string>

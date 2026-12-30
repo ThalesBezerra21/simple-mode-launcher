@@ -234,6 +234,18 @@ object Stats {
         return Day(simple, normal, exits, hasAccess = true)
     }
 
+    /** How long the phone was in use today during [times], or null without usage access. Slow, like [today]. */
+    @BackgroundThread
+    fun usedToday(ctx: Context, times: List<LongRange>): Long? {
+        if (!hasUsageAccess(ctx)) return null
+        if (times.isEmpty()) return 0
+        val now = Clock.now()
+        val from = startOfDay(now)
+        return activeIntervals(readEvents(ctx, from, now), from, now).sumOf { use ->
+            times.sumOf { (minOf(use.last, it.last) + 1 - maxOf(use.first, it.first)).coerceAtLeast(0) }
+        }
+    }
+
     /** From [at] on, [pkg] is the app on the screen (null = unknown, e.g. an app of the work profile). */
     private class Shown(val at: Long, val pkg: String?)
 
