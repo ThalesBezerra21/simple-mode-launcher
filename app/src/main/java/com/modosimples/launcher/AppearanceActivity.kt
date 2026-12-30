@@ -12,6 +12,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
+import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
@@ -40,6 +41,8 @@ class AppearanceActivity : ThemedActivity() {
     private val defaults = HashMap<LookPart, TextView>()
     /** Sets the theme colors of each view again: a new theme doesn't need to rebuild the screen (see [themed]). */
     private val recolors = ArrayList<() -> Unit>()
+    /** Texts in the app font, and whether they're bold: a new font doesn't rebuild the screen (see [changeAppFont]). */
+    private val appTexts = LinkedHashMap<TextView, Boolean>()
     private lateinit var scroll: ScrollView
     private lateinit var content: LinearLayout
     private lateinit var preview: SimpleScreenView
@@ -56,7 +59,7 @@ class AppearanceActivity : ThemedActivity() {
     /** Downloads in progress and downloaded packs at the last screen build. */
     private var downloadState = ""
     private val downloadListener: () -> Unit = { onDownloadsChanged() }
-    /** Scroll position to restore after rebuilding the screen (app font change). */
+    /** Scroll position to restore after recreating the screen (rotation, for example). */
     private var restoreScrollY: Int? = null
     /** Font rows ("app", "labels"), to keep the horizontal scroll when rebuilding the screen. */
     private val fontRows = HashMap<String, HorizontalScrollView>()
@@ -138,6 +141,7 @@ class AppearanceActivity : ThemedActivity() {
         content.removeAllViews()
         defaults.clear()
         recolors.clear()
+        appTexts.clear()
         val list = focusList
 
         content.addView(themedText(getString(R.string.appearance), 30f, bold = true) { Ui.TEXT })
@@ -185,14 +189,11 @@ class AppearanceActivity : ThemedActivity() {
         ) { look.showLabels = it == 0; build() })
 
         section(getString(R.string.font_labels), LookPart.LABEL_FONT)
-        content.addView(Perf.section("Appearance.fonts") { fontPicker("labels", look.labelFont) { look.labelFont = it; build() } })
+        content.addView(Perf.section("Appearance.fonts") { fontPicker("labels", look.labelFont) { changeLabelFont(it) } })
 
         if (list == null) {
             section(getString(R.string.font_app))
-            content.addView(fontPicker("app", prefs.appFont) {
-                prefs.appFont = it
-                recreate() // the app's screens take the font from the theme: rebuilds this one to show it right away
-            })
+            content.addView(fontPicker("app", prefs.appFont) { changeAppFont(it) })
         }
 
         section(getString(R.string.order))
@@ -201,19 +202,15 @@ class AppearanceActivity : ThemedActivity() {
             @Suppress("DEPRECATION")
             if (list == null) startActivity(order)
             else startActivityForResult(order.putExtra(OrderActivity.EXTRA_APPS, ArrayList(list.apps)), REQ_ORDER)
-        }.themed { tile(false); setTextColor(tileText(false)) })
+        }.inAppFont().themed { tile(false); setTextColor(tileText(false)) })
         frameColors()
 
         // Restores the scroll positions before the first draw (with post, one frame showed at the start).
         val row = wallpaperRow!!
-        content.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
-            override fun onPreDraw(): Boolean {
-                content.viewTreeObserver.removeOnPreDrawListener(this)
-                scroll.scrollTo(0, y)
-                row.scrollTo(x ?: selectedSwatchX(), 0)
-                return true
-            }
-        })
+        content.beforeNextDraw {
+            scroll.scrollTo(0, y)
+            row.scrollTo(x ?: selectedSwatchX(), 0)
+        }
     }
 
     /** Position of the background row that keeps the chosen one in view, near the start. */
@@ -232,6 +229,44 @@ class AppearanceActivity : ThemedActivity() {
         showDefault(LookPart.WALLPAPER)
         if (focusList == null) syncLockScreen() // the lock screen follows the default background
         builtState = screenState() // the screen already shows the change
+    }
+
+    /** Changes the font of the app names, which only shows in the preview (the screen isn't rebuilt). */
+    private fun changeLabelFont(id: String) {
+        look.labelFont = id
+        refreshPreview()
+        showDefault(LookPart.LABEL_FONT)
+        builtState = screenState() // the screen already shows the change
+    }
+
+    /** Changes the font of the texts already on the screen: rebuilding or recreating it would flicker. */
+    private fun changeAppFont(id: String) {
+        prefs.appFont = id
+        reapplyFont()
+        // New views get the font from the theme, each kind with its own default.
+        val text = TextView(this).typeface
+        val button = Button(this).typeface
+        val switch = Switch(this).typeface
+        for ((view, bold) in appTexts) {
+            val face = when (view) { is Switch -> switch; is Button -> button; else -> text }
+            view.setTypeface(face, if (bold) Typeface.BOLD else Typeface.NORMAL)
+        }
+        builtState = screenState() // the screen already shows the change
+
+        // The texts above may change height: the fonts stay where they were, under the finger.
+        val row = fontRows.getValue("app")
+        val offset = scroll.scrollY - row.top
+        scroll.beforeNextDraw { scroll.scrollTo(0, row.top + offset) }
+    }
+
+    private fun View.beforeNextDraw(action: () -> Unit) {
+        viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                viewTreeObserver.removeOnPreDrawListener(this)
+                action()
+                return true
+            }
+        })
     }
 
     /** Applies the chosen theme to this screen right away, without closing it, and rebuilds the options. */
@@ -261,7 +296,10 @@ class AppearanceActivity : ThemedActivity() {
     }
 
     private fun themedText(s: CharSequence, sp: Float, bold: Boolean = false, color: () -> Int): TextView =
-        Ui.text(this, s, sp, bold = bold).themed { setTextColor(color()) }
+        Ui.text(this, s, sp, bold = bold).inAppFont(bold).themed { setTextColor(color()) }
+
+    /** This text follows the app font (see [changeAppFont]). */
+    private fun <V : TextView> V.inAppFont(bold: Boolean = false): V = also { appTexts[it] = bold }
 
     /** Background of an option; the chosen one ([on]) is highlighted. */
     private fun View.tile(on: Boolean) { background = Ui.rounded(context, if (on) Ui.ACCENT else Ui.TILE, 16) }
@@ -300,7 +338,7 @@ class AppearanceActivity : ThemedActivity() {
         setOnCheckedChangeListener { _, checked -> onChange(checked) }
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply { topMargin = top }
-    }.themed {
+    }.inAppFont().themed {
         setTextColor(Ui.TEXT)
         background = Ui.rounded(context, Ui.TILE, 16)
         Theme.tintSwitch(this, palette)
@@ -357,6 +395,7 @@ class AppearanceActivity : ThemedActivity() {
         fun add(label: String, choice: String) = row.addView(
             WallpaperSwatch(this, label, WallpaperSwatch.thumb(this, choice)).apply {
                 swatches[choice] = this
+                this.label.inAppFont()
                 mark(look.wallpaper == choice)
                 setOnClickListener { selectWallpaper(choice) }
             })
@@ -365,7 +404,8 @@ class AppearanceActivity : ThemedActivity() {
         if (photo != null && Look.hasPhoto(this, photo)) add(getString(R.string.your_photo), photo)
         // Choose a new photo
         row.addView(WallpaperSwatch(this, getString(R.string.choose_photo),
-            WallpaperSwatch.plus(this).themed { setTextColor(Ui.TEXT); setBackgroundColor(Ui.TILE) }).apply {
+            WallpaperSwatch.plus(this).inAppFont().themed { setTextColor(Ui.TEXT); setBackgroundColor(Ui.TILE) }).apply {
+            label.inAppFont()
             setOnClickListener { pickImage() }
         }.themed { mark(false) })
         // Built-in backgrounds
@@ -542,27 +582,41 @@ class AppearanceActivity : ThemedActivity() {
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, dp(8), 0, 0)
         }
+        var chosen = Fonts.get(selected).id
+        /** Marks each font as chosen or not, also when the theme colors change. */
+        val marks = ArrayList<() -> Unit>()
         for (f in Fonts.ALL) {
-            val on = f.id == Fonts.get(selected).id
             val name = getString(f.name)
             val face = Fonts.typeface(this, f.id) ?: Typeface.DEFAULT
-            row.addView(LinearLayout(this).apply {
+            // Always in their own font, not in the app's.
+            val sample = Ui.text(this, "Aa", 30f).apply { typeface = face; gravity = Gravity.CENTER }
+            val label = oneLine(Ui.text(this, name, 13f), 13, 9).apply { typeface = face }
+            val option = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                themed { tile(on) }
                 setPadding(dp(8), dp(12), dp(8), dp(12))
-                contentDescription = name + if (on) ", " + getString(R.string.selected) else ""
-                setOnClickListener { if (!on) onSelect(f.id) }
-                addView(themedText("Aa", 30f) { tileText(on) }.apply {
-                    typeface = face
-                    gravity = Gravity.CENTER
-                })
-                addView(oneLine(themedText(name, 13f) { if (on) tileText(true) else Ui.MUTED }, 13, 9).apply { typeface = face },
-                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            }, LinearLayout.LayoutParams(dp(96), ViewGroup.LayoutParams.MATCH_PARENT).apply {
+                addView(sample)
+                addView(label, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                setOnClickListener {
+                    if (f.id == chosen) return@setOnClickListener
+                    chosen = f.id
+                    marks.forEach { it() }
+                    onSelect(f.id)
+                }
+            }
+            marks += {
+                val on = f.id == chosen
+                option.tile(on)
+                option.contentDescription = name + if (on) ", " + getString(R.string.selected) else ""
+                sample.setTextColor(tileText(on))
+                label.setTextColor(if (on) tileText(true) else Ui.MUTED)
+            }
+            row.addView(option, LinearLayout.LayoutParams(dp(96), ViewGroup.LayoutParams.MATCH_PARENT).apply {
                 setMargins(dp(4), 0, dp(4), 0)
             })
         }
+        marks.forEach { it() }
+        recolors += marks
         return HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
             addView(row)
@@ -570,13 +624,7 @@ class AppearanceActivity : ThemedActivity() {
             // Same scroll position as before; the first time, keeps the chosen font in view.
             val i = Fonts.ALL.indexOf(Fonts.get(selected))
             val x = oldX ?: ((i - 1) * dp(104)).coerceAtLeast(0)
-            viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
-                override fun onPreDraw(): Boolean {
-                    viewTreeObserver.removeOnPreDrawListener(this)
-                    scrollTo(x, 0)
-                    return true
-                }
-            })
+            beforeNextDraw { scrollTo(x, 0) }
         }
     }
 
