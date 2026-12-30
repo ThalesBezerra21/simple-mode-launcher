@@ -206,8 +206,9 @@ in CI, and you can run it locally too:
 The [CI workflow](.github/workflows/ci.yml) runs on every PR and on every push to `develop` and `main`:
 
 - `./gradlew assembleDebug assembleRelease`, which also runs the fatal Lint rules (missing
-  translations, hard-coded UI text, performance issues, and the [project rules](#project-lint-rules))
-  and the `checkHardcodedUiText` task;
+  translations, hard-coded UI text, unused resources, performance issues, and the
+  [project rules](#project-lint-rules)), the `checkHardcodedUiText` task and the
+  [unused code check](#unused-code);
 - `./gradlew :lint-checks:test`, the tests of the project lint rules;
 - the [app tests](#tests), in two parallel jobs: **Tests (rules)** and **Tests (screens)**;
 - the version check above;
@@ -230,6 +231,19 @@ Mark with `@BackgroundThread` any new function that makes system calls, reads fi
 network without a cache. The rule only sees direct calls: a helper called from `onResume` that
 calls the slow function isn't followed. The lint API version in `lint-checks/build.gradle.kts`
 follows the Android Gradle Plugin (AGP X.Y.Z → lint (X+23).Y.Z): update both together.
+
+### Unused code
+
+Every build of the app fails on code that nothing uses:
+
+- **Kotlin**: [detekt](https://detekt.dev) looks for unused imports, parameters and private
+  functions, properties and classes, in the app, the lint rules and the tests. Only those rules
+  are on ([`config/detekt/detekt.yml`](config/detekt/detekt.yml)). Run only it with
+  `./gradlew :detekt`.
+- **Resources**: the `UnusedResources` rule of Android Lint finds strings, colors, drawables and
+  so on. Delete an unused string from every `values-xx/` folder.
+
+Neither finds a public function that nothing calls: delete it when you remove its last use.
 
 The separate [Conventions workflow](.github/workflows/conventions.yml) checks the language, the
 commit messages (see [Language and commits](#language-and-commits)) and that the PR has [tests](#tests).

@@ -63,6 +63,7 @@ android {
             "SetTextI18n",        // setText("...") / text = "..." with hard-coded text in Kotlin
             "StringFormatCount",  // %1$d present in one language and missing in another
             "StringFormatMatches",
+            "UnusedResources",    // string, color, drawable... that nothing uses (a string is translated in every language)
             // Performance: patterns that make the app slow or leak memory.
             "ApplySharedPref",       // commit() blocks the thread until it's written to disk; use apply()
             "DrawAllocation",        // creating objects in onDraw/onMeasure/onLayout (runs every frame)
@@ -316,5 +317,5 @@ tasks.matching { it.name == "assembleDebug" }.configureEach {
     dependsOn("lintDebug")
 }
 tasks.matching { it.name == "preBuild" }.configureEach {
-    dependsOn(installGitHooks, checkHardcodedUiText, checkReleaseNotes)
+    dependsOn(installGitHooks, checkHardcodedUiText, checkReleaseNotes, ":detekt")
 }
