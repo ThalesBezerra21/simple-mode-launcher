@@ -26,7 +26,7 @@ class WallpaperSwatch(ctx: Context, private val name: String, inner: View) : Lin
         setStroke(dp(1), Theme.current.line)
     }
     // Long names ("Cotton candy") shrink to fit instead of being cut off.
-    val label = Ui.text(ctx, name, 13f, Ui.MUTED).apply {
+    private val label = Ui.text(ctx, name, 13f, Ui.MUTED).apply {
         gravity = Gravity.CENTER
         maxLines = 1
         setAutoSizeTextTypeUniformWithConfiguration(10, 13, 1, TypedValue.COMPLEX_UNIT_SP)

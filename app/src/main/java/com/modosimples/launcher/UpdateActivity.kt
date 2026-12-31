@@ -43,7 +43,7 @@ class UpdateActivity : ThemedActivity() {
             getString(R.string.update_versions, Updates.installedVersion(this), rel.version),
             16f, Ui.MUTED).apply { setPadding(0, dp(6), 0, dp(20)) })
 
-        val notes = Updates.summaryFor(rel.summary).ifBlank { getString(R.string.update_no_notes) }
+        val notes = Updates.summaryFor(rel, Updates.installedVersion(this)).ifBlank { getString(R.string.update_no_notes) }
         content.addView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = Ui.rounded(this@UpdateActivity, Ui.TILE, 20)

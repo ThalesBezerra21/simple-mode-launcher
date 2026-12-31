@@ -168,6 +168,9 @@ object IconPacks {
         }
     }
 
+    /** Whether [sync] is still reading a pack in the background. */
+    val loading: Boolean get() = loadingPkg != null
+
     /**
      * Identifies the icons that [app.icon] produces now: "sys" (system) or the loaded pack
      * and its version. Used to save icons on disk ([AppCache]) without mixing packs.
