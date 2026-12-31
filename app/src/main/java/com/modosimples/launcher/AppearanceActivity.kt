@@ -6,6 +6,7 @@ import android.graphics.Outline
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -106,6 +107,7 @@ class AppearanceActivity : ThemedActivity() {
 
     override fun onPause() {
         super.onPause()
+        scroll.removeCallbacks(showSurprise) // coming back, onResume sees the new font
         IconPackDownloads.removeListener(downloadListener)
         // The other screens go back to the icons in use.
         if (isFinishing && focusList != null) IconPacks.sync(this, prefs.activeLook.iconPack) {}
@@ -335,8 +337,22 @@ class AppearanceActivity : ThemedActivity() {
         prefs.dailyShuffle = on
         if (on) {
             DailyShuffle.shuffleNow(this, prefs)
+            // Read in the background now, so the new screen is built only once, with the drawn icons.
+            IconPacks.sync(this, look.iconPack) {}
+            surpriseDeadline = SystemClock.uptimeMillis() + SURPRISE_MAX_WAIT_MS
+            scroll.removeCallbacks(showSurprise)
+            scroll.postDelayed(showSurprise, SWITCH_SLIDE_MS)
+        }
+    }
+
+    /** Until when to wait for the drawn icon pack. */
+    private var surpriseDeadline = 0L
+    /** Shows what was drawn. Opening a screen keeps the main thread busy, so first the switch finishes sliding. */
+    private val showSurprise = object : Runnable {
+        override fun run() {
+            if (IconPacks.loading && SystemClock.uptimeMillis() < surpriseDeadline) scroll.postDelayed(this, 50)
             // Without the positions of the rows: they go to what was drawn.
-            openAgain(Bundle().apply { putInt(STATE_SCROLL, scroll.scrollY) })
+            else openAgain(Bundle().apply { putInt(STATE_SCROLL, scroll.scrollY) })
         }
     }
 
@@ -741,6 +757,9 @@ class AppearanceActivity : ThemedActivity() {
         const val EXTRA_LIST = "focus_list"
         private const val REQ_IMAGE = 1
         private const val REQ_ORDER = 2
+        /** How long the switch takes to slide (Android's own animation). */
+        private const val SWITCH_SLIDE_MS = 250L
+        private const val SURPRISE_MAX_WAIT_MS = 1500L
         private const val STATE_SCROLL = "scroll_y"
         private const val EXTRA_POSITIONS = "positions"
         private const val STATE_FONTS_TOP = "fonts_top"

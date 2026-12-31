@@ -3,6 +3,8 @@ package com.modosimples.launcher.screens
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
+import android.os.Looper
+import android.os.SystemClock
 import android.view.View
 import android.widget.HorizontalScrollView
 import android.widget.ScrollView
@@ -14,6 +16,7 @@ import com.modosimples.launcher.Focus
 import com.modosimples.launcher.FocusActivity
 import com.modosimples.launcher.Fonts
 import com.modosimples.launcher.HomeActivity
+import com.modosimples.launcher.IconPacks
 import com.modosimples.launcher.Look
 import com.modosimples.launcher.LookPart
 import com.modosimples.launcher.Palette
@@ -192,6 +195,9 @@ class AppearanceTest : AppTest() {
     private val Activity.writing: List<List<Any?>>
         get() = root.all<TextView>().map { listOf(it.text.toString(), it.typeface, it.paint.isFakeBoldText) }
 
+    private val Activity.surprise: Switch
+        get() = root.all<Switch>().first { it.text.toString() == string(R.string.daily_shuffle) }
+
     private val Activity.chosenFonts: List<String>
         get() = fontRows.map { row ->
             views(row).mapNotNull { it.contentDescription?.toString() }.single { it.endsWith(string(R.string.selected)) }
@@ -268,7 +274,11 @@ class AppearanceTest : AppTest() {
         old.root.all<ScrollView>().single().scrollTo(0, 30)
         val before = listOf(prefs.wallpaper, prefs.appFont)
         val screen = old.replacedAfter {
-            old.root.all<Switch>().first { it.text.toString() == string(R.string.daily_shuffle) }.performClick()
+            old.surprise.performClick()
+            // The simulated time follows the animations: runs step by step up to the new screen.
+            val start = SystemClock.uptimeMillis()
+            while (!old.isFinishing) shadowOf(Looper.getMainLooper()).runOneTask()
+            assertTrue("the switch slides first", SystemClock.uptimeMillis() - start >= 250)
         }
 
         assertTrue(prefs.dailyShuffle)
@@ -278,6 +288,29 @@ class AppearanceTest : AppTest() {
         assertEquals(Theme.refresh(app, prefs), screen.palette)
         for (chosen in screen.chosenFonts) assertTrue(chosen, chosen.startsWith(string(Fonts.get(prefs.appFont).name)))
         assertEquals("same as opening the screen again", launch<AppearanceActivity>().get().writing, screen.writing)
+    }
+
+    @Test fun surpriseOfTheDayWaitsForTheIconsButNotForever() {
+        fun loading(pkg: String?) = IconPacks::class.java.getDeclaredField("loadingPkg").apply { isAccessible = true }.set(IconPacks, pkg)
+        val screen = launch<AppearanceActivity>().get()
+        try {
+            screen.surprise.performClick()
+            loading("slow.pack")
+            passTime(1000)
+            assertFalse(screen.isFinishing)
+            passTime(1000)
+            assertTrue(screen.isFinishing)
+        } finally {
+            loading(null)
+        }
+    }
+
+    @Test fun surpriseOfTheDayDoesNotOpenAScreenAfterLeaving() {
+        val controller = launch<AppearanceActivity>()
+        controller.get().surprise.performClick()
+        controller.pause()
+        passTime(2000)
+        assertTrue(controller.get().openedScreens().isEmpty())
     }
 
     // ---------- Theme ----------
