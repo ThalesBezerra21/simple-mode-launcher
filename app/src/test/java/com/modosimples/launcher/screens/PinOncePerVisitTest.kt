@@ -1,9 +1,12 @@
 package com.modosimples.launcher.screens
 
 import android.app.Activity
+import android.content.IntentFilter
+import android.provider.Settings
 import android.widget.Button
 import com.modosimples.launcher.AdminActivity
 import com.modosimples.launcher.AppTest
+import com.modosimples.launcher.Guard
 import com.modosimples.launcher.R
 import com.modosimples.launcher.UpdateActivity
 import org.junit.Assert.assertEquals
@@ -13,6 +16,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowDialog
 
 /** In simple mode the settings and the update screen ask for the PIN once per visit. */
@@ -64,6 +68,36 @@ class PinOncePerVisitTest : AppTest() {
         assertEquals(!before, prefs.autoLockOnScreenOff)
     }
 
+    /** Android gives the result of the PIN before onResume, which closes the outside screens again. */
+    @Test fun outsideScreenStaysAllowedAfterThePin() {
+        install(ANDROID_SETTINGS, "Android settings", IntentFilter(Settings.ACTION_HOME_SETTINGS))
+        val settings = launch<AdminActivity>()
+        settings.get().root.tap(R.string.default_launcher)
+        val request = settings.get().pinRequest()!!
+        assertFalse(Guard.isAllowed(app, ANDROID_SETTINGS, prefs))
+        settings.pause()
+        shadowOf(settings.get()).receiveResult(request.intent, Activity.RESULT_OK, null)
+        settings.resume()
+        idle()
+        assertEquals(Settings.ACTION_HOME_SETTINGS, shadowOf(settings.get()).nextStartedActivity.action)
+        assertTrue("the protection would close it", Guard.isAllowed(app, ANDROID_SETTINGS, prefs))
+
+        settings.pause().resume()
+        assertFalse("only until coming back", Guard.isAllowed(app, ANDROID_SETTINGS, prefs))
+    }
+
+    @Test fun nothingRunsOnAScreenThatIsGone() {
+        val before = prefs.autoLockOnScreenOff
+        val settings = launch<AdminActivity>()
+        settings.get().tapAutoLock()
+        val request = settings.get().pinRequest()!!
+        settings.pause()
+        shadowOf(settings.get()).receiveResult(request.intent, Activity.RESULT_OK, null)
+        settings.stop().destroy()
+        idle()
+        assertEquals(before, prefs.autoLockOnScreenOff)
+    }
+
     private val Activity.download: Button get() = root.all<Button>().first()
     private fun Activity.tapDownload() { download.performClick(); idle() }
     private val Activity.showsLock: Boolean get() = download.compoundDrawablesRelative.any { it != null }
@@ -99,5 +133,9 @@ class PinOncePerVisitTest : AppTest() {
         screen.tapDownload()
         assertNull(screen.pinRequest())
         assertTrue(started)
+    }
+
+    private companion object {
+        const val ANDROID_SETTINGS = "android.settings.app"
     }
 }
