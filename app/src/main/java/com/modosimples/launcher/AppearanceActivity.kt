@@ -1,6 +1,5 @@
 package com.modosimples.launcher
 
-import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Outline
