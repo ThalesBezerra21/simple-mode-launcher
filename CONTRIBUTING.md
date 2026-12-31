@@ -259,15 +259,18 @@ weekly review below looks for them.
 ### Code upkeep
 
 Every Monday the [Code upkeep workflow](.github/workflows/code-upkeep.yml) looks at `develop` for
-repeated code and unused public functions, if any Kotlin code changed that week. jscpd and
-[`upkeep.py`](.github/scripts/upkeep.py) list the candidates, Claude reads the code and keeps only
-what could cause a bug, and the result goes into a single issue labeled `code-upkeep`, updated each
-week. It doesn't change code or block PRs.
+repeated code and unused public functions, if any Kotlin code changed that week, and opens a draft PR
+labeled `code-upkeep` with the fix of the one most worth fixing. jscpd and
+[`upkeep.py`](.github/scripts/upkeep.py) list the candidates, and Claude decides and edits the code, without
+a shell. The PR is only opened if the build, lint and all the tests pass; Claude gets one more try when they
+don't, and after that the run fails.
 
-- Close the issue as **not planned** to never hear about its findings again. To dismiss only one, add
-  it to the accepted list in [`code-upkeep.md`](.github/prompts/code-upkeep.md), which also says what is worth reporting.
+- Review it like any other PR. **Ready for review** runs the CI, which GitHub doesn't do for PRs opened by a workflow.
+- Close it without merging to never get that proposal again. There's no new PR while one is open.
+- What is worth fixing, and what is accepted as it is, is in [`code-upkeep.md`](.github/prompts/code-upkeep.md).
 - It needs the `CLAUDE_CODE_OAUTH_TOKEN` secret: run `claude setup-token` on your computer and save
   the result in *Settings → Secrets and variables → Actions*. Each run spends usage of that Claude plan.
+- It also needs *Allow GitHub Actions to create and approve pull requests*, in *Settings → Actions → General*.
 - To run it right away: *Actions → Code upkeep → Run workflow*.
 - GitHub turns off scheduled workflows after 60 days without activity in the repository; turn it back
   on in the same place.

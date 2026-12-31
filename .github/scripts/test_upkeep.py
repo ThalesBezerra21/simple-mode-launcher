@@ -2,16 +2,20 @@
 """Tests of the helper of the "Code upkeep" workflow (`upkeep.py`)."""
 
 import unittest
+from pathlib import Path
 
-from upkeep import AUTHOR, LABEL, issue_body, own_issues, previous, save_issue, unused_names
+from conventions import check_body, missing_sections
+from upkeep import AUTHOR, dismissed, open_pr, own_prs, pr_text, unused_names
 
-FINDING = {"kind": "repeated", "title": "PIN request", "places": ["app/A.kt:3-9", "app/B.kt:4"],
-           "why": "Calls a @BackgroundThread\nfunction", "suggestion": "Share it"}
+TEMPLATE = (Path(__file__).parent.parent / "pull_request_template.md").read_text(encoding="utf-8")
+ANSWER = {"found": True, "summary": "Shared it.", "title": "refactor(pin): share the request",
+          "problem": "Two copies of the\n\n## PIN request.", "solution": "One function, marked @BackgroundThread.",
+          "tests": "PinTest covers both screens.", "phone": "Nothing"}
 
 
-def issue(number, state="open", reason=None, body="", author=AUTHOR):
-    return {"number": number, "state": state, "state_reason": reason, "body": body,
-            "user": {"login": author}, "html_url": f"https://example.com/{number}"}
+def pr(number, state="open", merged=None, body="", author=AUTHOR):
+    return {"number": number, "title": f"title {number}", "state": state, "body": body, "user": {"login": author},
+            "pull_request": {"merged_at": merged}, "html_url": f"https://example.com/{number}"}
 
 
 class UnusedNamesTest(unittest.TestCase):
@@ -33,48 +37,51 @@ class UnusedNamesTest(unittest.TestCase):
         self.assertEqual([], self.names("private fun a() = 1\noverride fun b() = 1"))
 
 
-class IssueTest(unittest.TestCase):
-    def save(self, findings, issues, labels=(LABEL,)):
-        calls = []
+class EarlierPrsTest(unittest.TestCase):
+    def test_open_pr(self):
+        self.assertEqual("", open_pr([pr(1, "closed")]))
+        self.assertEqual("https://example.com/2", open_pr([pr(1, "closed"), pr(2)]))
 
-        def call(path, *args, data=None):
-            if path.startswith("labels?"):
-                return [{"name": name} for name in labels]
-            calls.append((path, args, data))
-            return issue(9)
-        save_issue(findings, issues, "body", call)
-        return calls
+    def test_dismissed_is_closed_without_merging(self):
+        text = dismissed([pr(1), pr(2, "closed"), pr(3, "closed", merged="2026-01-01")])
+        self.assertIn("title 2", text)
+        self.assertNotIn("title 1", text)
+        self.assertNotIn("title 3", text)
 
-    def test_opens_one_issue_and_then_updates_it(self):
-        (path, _, data), = self.save([FINDING], [issue(1, "closed", "completed")])
-        self.assertEqual(("issues", [LABEL]), (path, data["labels"]))
-        self.assertEqual([("issues/2", ("-X", "PATCH"), {"body": "body"})], self.save([FINDING], [issue(2)]))
+    def test_other_findings_of_a_dismissed_pr_can_come_back(self):
+        body = pr_text({**ANSWER, "others": ["another finding"]})[1]
+        self.assertIn("another finding", body)
+        text = dismissed([pr(1, "closed", body=body)])
+        self.assertNotIn("another finding", text)
+        self.assertIn("Two copies", text)
+        self.assertIn("PinTest", text)
 
-    def test_creates_the_label_the_first_time(self):
-        calls = self.save([FINDING], [], labels=["bug"])
-        self.assertEqual(["labels", "issues"], [path for path, _, _ in calls])
+    def test_other_people_and_plain_issues_are_ignored(self):
+        issue = {k: v for k, v in pr(3).items() if k != "pull_request"}
+        self.assertEqual([1], [p["number"] for p in own_prs([pr(1), pr(2, author="someone"), issue])])
 
-    def test_nothing_found(self):
-        self.assertEqual([], self.save([], []))
-        self.assertEqual("issues/2", self.save([], [issue(2)])[0][0])
-        self.assertIn("can be closed", issue_body([], "o/r", "abc"))
 
-    def test_body_links_the_code_and_mentions_nobody(self):
-        body = issue_body([FINDING], "o/r", "abc")
-        self.assertIn("(https://github.com/o/r/blob/abc/app/A.kt#L3-L9)", body)
-        self.assertIn("(https://github.com/o/r/blob/abc/app/B.kt#L4)", body)
+class TextTest(unittest.TestCase):
+    def test_follows_the_conventions(self):
+        for answer in (ANSWER, {**ANSWER, "others": ["another finding"]}):
+            title, body = pr_text(answer)
+            self.assertEqual(ANSWER["title"], title)
+            self.assertEqual([], missing_sections(body, TEMPLATE))
+            self.assertEqual([], check_body(body, "PR description"))
+
+    def test_does_not_claim_what_nobody_did(self):
+        body = pr_text(ANSWER)[1]
+        self.assertIn("- [ ] I broke", body)
+        self.assertIn("Not tried on one", body)
+
+    def test_answer_cannot_add_sections_or_mention_people(self):
+        body = pr_text(ANSWER)[1]
+        self.assertNotIn("\n## PIN", body)
         self.assertNotIn("@BackgroundThread", body)
-        self.assertNotIn("## Unused code", body)
 
-    def test_previous_tells_open_from_dismissed(self):
-        text = previous([issue(1, body="now"), issue(2, "closed", "not_planned", "no"), issue(3, "closed", "completed", "done")])
-        opened, dismissed = text.split("# Dismissed")
-        self.assertIn("now", opened)
-        self.assertIn("no", dismissed)
-        self.assertNotIn("done", text)
-
-    def test_issues_of_other_people_are_ignored(self):
-        self.assertEqual([1], [i["number"] for i in own_issues([issue(1), issue(2, author="someone")])])
+    def test_every_field_is_needed(self):
+        with self.assertRaises(SystemExit):
+            pr_text({**ANSWER, "tests": " "})
 
 
 if __name__ == "__main__":

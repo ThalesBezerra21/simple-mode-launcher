@@ -13,7 +13,7 @@ name: Conventions
 on:
   pull_request:
     branches: [develop, main]
-    types: [opened, edited, reopened, synchronize]
+    types: [opened, edited, reopened, synchronize, ready_for_review]
   push:
     branches: [main]
 

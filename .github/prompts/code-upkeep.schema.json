@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["found", "summary"],
+  "properties": {
+    "found": {"type": "boolean", "description": "Whether you changed the code to fix something"},
+    "summary": {"type": "string", "description": "One or two sentences: what you fixed, or why nothing was worth it"},
+    "title": {"type": "string", "description": "Title of the PR, a Conventional Commit of at most 72 characters"},
+    "problem": {"type": "string", "description": "What is repeated or unused, and the bug it could cause"},
+    "solution": {"type": "string", "description": "What you changed, and whether anything is different in the app"},
+    "tests": {"type": "string", "description": "Which tests cover the change and what they check"},
+    "phone": {"type": "string", "description": "What to try on a real phone, or Nothing"},
+    "others": {"type": "array", "maxItems": 5, "items": {"type": "string"}, "description": "Other findings worth fixing later, one line each, with path:line"}
+  }
+}
