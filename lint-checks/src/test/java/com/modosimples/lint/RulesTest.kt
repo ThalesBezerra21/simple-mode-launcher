@@ -44,6 +44,59 @@ class DirectIconLoadTest : LintDetectorTest() {
     }
 }
 
+class ScreenRecreateTest : LintDetectorTest() {
+    override fun getDetector(): Detector = ScreenRecreateDetector()
+    override fun getIssues(): List<Issue> = listOf(ScreenRecreateDetector.ISSUE)
+
+    fun testRecreateInAClickIsReported() {
+        lint().files(kotlin(
+            """
+            package com.modosimples.launcher
+            import android.app.Activity
+            import android.view.View
+            class Screen : Activity() {
+                fun build(option: View) = option.setOnClickListener { recreate() }
+            }
+            """
+        ).indented()).run().expectWarningCount(1).expectContains("reapplyFont")
+    }
+
+    fun testRecreateOfAnotherScreenIsReported() {
+        lint().files(kotlin(
+            """
+            package com.modosimples.launcher
+            import android.app.Activity
+            fun refresh(screen: Activity) = screen.recreate()
+            """
+        ).indented()).run().expectWarningCount(1)
+    }
+
+    fun testThemedActivityMayRecreate() {
+        lint().files(kotlin(
+            """
+            package com.modosimples.launcher
+            import android.app.Activity
+            abstract class ThemedActivity : Activity() {
+                override fun onResume() {
+                    super.onResume()
+                    recreate()
+                }
+            }
+            """
+        ).indented()).run().expectClean()
+    }
+
+    fun testOtherRecreateIsNotReported() {
+        lint().files(kotlin(
+            """
+            package com.modosimples.launcher
+            class Cache { fun recreate() = Unit }
+            fun clear(cache: Cache) = cache.recreate()
+            """
+        ).indented()).run().expectClean()
+    }
+}
+
 class BackgroundThreadTest : LintDetectorTest() {
     override fun getDetector(): Detector = BackgroundThreadDetector()
     override fun getIssues(): List<Issue> = listOf(BackgroundThreadDetector.ISSUE)

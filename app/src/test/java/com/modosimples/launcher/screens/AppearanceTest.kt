@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.view.View
 import android.widget.HorizontalScrollView
 import android.widget.ScrollView
+import android.widget.Switch
 import android.widget.TextView
 import com.modosimples.launcher.AppTest
 import com.modosimples.launcher.AppearanceActivity
@@ -231,6 +232,24 @@ class AppearanceTest : AppTest() {
         editor.root.tap(R.string.save)
         assertEquals(mapOf(LookPart.LABEL_FONT to "mono"), find("a")!!.look)
         assertEquals("the default look doesn't change", Fonts.DEFAULT, prefs.labelFont)
+    }
+
+    @Test fun surpriseOfTheDayShowsWhatWasDrawnWithoutReopeningTheScreen() {
+        prefs.themeMode = Theme.MODE_WALLPAPER
+        val screen = launch<AppearanceActivity>().get()
+        val preview = screen.root.all<SimpleScreenView>().single()
+        val before = listOf(prefs.wallpaper, prefs.appFont)
+        screen.root.all<Switch>().first { it.text.toString() == string(R.string.daily_shuffle) }.performClick()
+        idle()
+
+        assertTrue(prefs.dailyShuffle)
+        assertTrue("drew something else", before.zip(listOf(prefs.wallpaper, prefs.appFont)).all { (a, b) -> a != b })
+        assertFalse(screen.isDestroyed)
+        assertTrue("same preview", preview === screen.root.all<SimpleScreenView>().single())
+        assertEquals(prefs.wallpaper, screen.shownWallpaper)
+        assertEquals(Theme.refresh(app, prefs), screen.palette)
+        for (chosen in screen.chosenFonts) assertTrue(chosen, chosen.startsWith(string(Fonts.get(prefs.appFont).name)))
+        assertEquals("same as opening the screen again", launch<AppearanceActivity>().get().writing, screen.writing)
     }
 
     // ---------- Theme ----------
