@@ -13,8 +13,8 @@ android {
         targetSdk = 35
         // Version MAJOR.MINOR.PATCH (SemVer); versionCode derived from it:
         // MAJOR*10000 + MINOR*100 + PATCH (MINOR and PATCH up to 99). Release tag: vMAJOR.MINOR.PATCH.
-        versionCode = 20200
-        versionName = "2.2.0"
+        versionCode = 20201
+        versionName = "2.2.1"
     }
 
     // Release signing: only when the SIGNING_* variables exist (in CI they come from the GitHub
@@ -149,6 +149,8 @@ object ReleaseNotes {
     const val DETAILS = "what's new"
     const val SUMMARY = "in-app summary"
     const val SUMMARY_MAX = 700
+    /** X.Y.0 versions in the in-app summary: the app doesn't read a file over 256 KB. */
+    const val FEATURE_VERSIONS = 5
 
     /** "## Title" sections (lower case) → content, without HTML comments. */
     fun sections(text: String): Map<String, String> {
@@ -210,9 +212,31 @@ object ReleaseNotes {
     /** GitHub release text: only the explanation, in English. */
     fun releaseBody(text: String) = "## What's new\n\n${sections(text)[DETAILS]}\n"
 
-    /** in-app-summary.json asset: {"en": "...", "pt": "...", ...} with each language's Markdown. */
-    fun summaryJson(text: String): String {
-        val map = blocks(sections(text)[SUMMARY].orEmpty()).filter { it.first != null }.associate { it.first!! to it.second }
+    private fun summaries(text: String): Map<String, String> =
+        blocks(sections(text)[SUMMARY].orEmpty()).filter { it.first != null }.associate { it.first!! to it.second }
+
+    private fun numbers(version: String) = version.split('.').map { it.toInt() }
+
+    /**
+     * in-app-summary.json asset: {"en": "...", "pt": "...", ...} with each language's Markdown, and in
+     * "versions" the same for each version someone may be missing: the last X.Y.0 ones and the
+     * hotfixes of the current one. The app chooses by the installed version (see Updates.summaryFor).
+     * Versions up to 2.2.0 don't know "versions" and show the text of the language itself, so in a
+     * hotfix that one also has the news of X.Y.0. [notes]: text of each version's file.
+     */
+    fun summaryJson(version: String, notes: Map<String, String>): String {
+        val (major, minor, patch) = numbers(version)
+        val published = notes.keys.filter { v ->
+            val (a, b, c) = numbers(v)
+            compareValuesBy(listOf(a, b, c), listOf(major, minor, patch), { it[0] }, { it[1] }, { it[2] }) <= 0
+        }
+        val hotfixes = published.filter { numbers(it).take(2) == listOf(major, minor) && numbers(it)[2] > 0 }
+        val features = published.filter { numbers(it)[2] == 0 }
+            .sortedWith(compareBy({ numbers(it)[0] }, { numbers(it)[1] })).takeLast(FEATURE_VERSIONS)
+        val versions = (features + hotfixes).associateWith { summaries(notes.getValue(it)) }
+        val own = summaries(notes.getValue(version))
+        val news = versions["$major.$minor.0"].takeIf { patch > 0 }.orEmpty()
+        val map = own.mapValues { (lang, text) -> listOfNotNull(text, news[lang]).joinToString("\n") } + ("versions" to versions)
         return groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(map)) + "\n"
     }
 
@@ -274,14 +298,19 @@ val releaseNotes by tasks.registering {
     description = "Generates the release text and in-app-summary.json from release-notes/<versionName>.md."
     dependsOn(checkReleaseNotes)
     val source = File(releaseNotesDir, "$currentVersion.md")
+    val dir = releaseNotesDir
+    val version = currentVersion
+    val names = versionFile
     val body = layout.buildDirectory.file("release-notes.md")
     val summary = layout.buildDirectory.file("in-app-summary.json")
-    inputs.file(source)
+    inputs.dir(dir)
+    inputs.property("version", version)
     outputs.files(body, summary)
     doLast {
         val text = source.readText()
+        val notes = dir.listFiles().orEmpty().filter { names.matches(it.name) }.associate { it.nameWithoutExtension to it.readText() }
         body.get().asFile.writeText(ReleaseNotes.releaseBody(text))
-        summary.get().asFile.writeText(ReleaseNotes.summaryJson(text))
+        summary.get().asFile.writeText(ReleaseNotes.summaryJson(version, notes))
     }
 }
 

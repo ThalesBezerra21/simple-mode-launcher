@@ -3,6 +3,8 @@ package com.modosimples.launcher.screens
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
+import android.os.Looper
+import android.os.SystemClock
 import android.view.View
 import android.widget.HorizontalScrollView
 import android.widget.ScrollView
@@ -14,6 +16,7 @@ import com.modosimples.launcher.Focus
 import com.modosimples.launcher.FocusActivity
 import com.modosimples.launcher.Fonts
 import com.modosimples.launcher.HomeActivity
+import com.modosimples.launcher.IconPacks
 import com.modosimples.launcher.Look
 import com.modosimples.launcher.LookPart
 import com.modosimples.launcher.Palette
@@ -178,44 +181,75 @@ class AppearanceTest : AppTest() {
     private val Activity.fontRows: List<HorizontalScrollView>
         get() = root.all<HorizontalScrollView>().filter { row -> row.texts().count { it == "Aa" } == Fonts.ALL.size }
 
-    /** Views outside of the preview, which draws its apps again. */
-    private val Activity.options: List<View>
-        get() = (root.all<View>() - root.all<SimpleScreenView>().flatMap { views(it) }.toSet())
+    /** The screen that takes the place of this one after [change], as Android opens it. */
+    private fun Activity.replacedAfter(change: () -> Unit): Activity {
+        openedScreens()
+        change()
+        assertTrue("the old one closes", isFinishing)
+        return launch<AppearanceActivity>(openedScreens().single { it.opens(AppearanceActivity::class.java) }).get()
+    }
+
+    private fun top(view: View) = IntArray(2).also { view.getLocationOnScreen(it) }[1]
 
     /** How each text of the screen is written. */
     private val Activity.writing: List<List<Any?>>
         get() = root.all<TextView>().map { listOf(it.text.toString(), it.typeface, it.paint.isFakeBoldText) }
+
+    private val Activity.surprise: Switch
+        get() = root.all<Switch>().first { it.text.toString() == string(R.string.daily_shuffle) }
 
     private val Activity.chosenFonts: List<String>
         get() = fontRows.map { row ->
             views(row).mapNotNull { it.contentDescription?.toString() }.single { it.endsWith(string(R.string.selected)) }
         }
 
-    @Test fun choosingAFontChangesTheScreenWithoutRebuildingIt() {
-        val screen = launch<AppearanceActivity>().get()
-        val before = screen.options
+    @Test fun choosingTheAppFontShowsItInEveryText() {
+        var screen: Activity = launch<AppearanceActivity>().get()
         // Back to the default at the end: nothing of the previous font may stay.
-        for (font in Fonts.ALL.drop(1) + Fonts.ALL[0]) for (row in 0..1) {
-            screen.fontRows[row].tapDescribed(string(font.name))
-            assertEquals(font.id, if (row == 0) prefs.labelFont else prefs.appFont)
-            assertTrue("${font.id} keeps every view", before == screen.options)
-            assertTrue("chosen: ${screen.chosenFonts}", screen.chosenFonts[row].startsWith(string(font.name)))
-            assertFalse(screen.isDestroyed)
-            assertEquals("${font.id}: same as opening the screen again", launch<AppearanceActivity>().get().writing, screen.writing)
+        for (font in Fonts.ALL.drop(1) + Fonts.ALL[0]) {
+            screen = screen.replacedAfter { screen.fontRows[1].tapDescribed(string(font.name)) }
+            assertEquals(font.id, prefs.appFont)
+            assertTrue("chosen: ${screen.chosenFonts}", screen.chosenFonts[1].startsWith(string(font.name)))
+            assertEquals("${font.id}: same as opening the screen", launch<AppearanceActivity>().get().writing, screen.writing)
         }
     }
 
-    @Test fun appFontRowStaysInPlaceWhenTheTextsChangeHeight() {
-        val screen = launch<AppearanceActivity>().get()
-        fun top() = IntArray(2).also { screen.fontRows[1].getLocationOnScreen(it) }[1]
-        val scroll = screen.root.all<ScrollView>().single()
+    @Test fun choosingTheAppFontKeepsEverythingInPlace() {
+        var screen: Activity = launch<AppearanceActivity>().get()
+        fun scroll() = screen.root.all<ScrollView>().single()
+        fun rows() = screen.root.all<HorizontalScrollView>()
         // At the bottom of the screen, not of the page: there the scroll has no room to follow.
-        scroll.scrollTo(0, screen.fontRows[1].bottom - scroll.height)
+        scroll().scrollTo(0, screen.fontRows[1].bottom - scroll().height)
+        rows().forEachIndexed { i, row -> row.scrollTo(20 + i, 0) }
         idle()
-        val before = top()
+        val top = top(screen.fontRows[1])
+        val sides = rows().map { it.scrollX }
         for (font in listOf("cursive", "legible", "mono", Fonts.DEFAULT)) {
-            screen.fontRows[1].tapDescribed(string(Fonts.get(font).name))
-            assertEquals(font, before, top())
+            screen = screen.replacedAfter { screen.fontRows[1].tapDescribed(string(Fonts.get(font).name)) }
+            assertEquals(font, top, top(screen.fontRows[1]))
+            assertEquals(font, sides, rows().map { it.scrollX })
+        }
+    }
+
+    @Test fun secondTapBeforeTheNewScreenDoesNotOpenAnother() {
+        val screen = launch<AppearanceActivity>().get()
+        screen.replacedAfter {
+            for (font in listOf("cursive", "mono")) screen.fontRows[1].tapDescribed(string(Fonts.get(font).name))
+        }
+        assertEquals("mono", prefs.appFont)
+    }
+
+    @Test fun choosingTheFontOfTheNamesKeepsTheScreen() {
+        val screen = launch<AppearanceActivity>().get()
+        fun options() = screen.root.all<View>() - screen.root.all<SimpleScreenView>().flatMap { views(it) }.toSet()
+        val before = options()
+        for (font in Fonts.ALL.drop(1) + Fonts.ALL[0]) {
+            screen.fontRows[0].tapDescribed(string(font.name))
+            assertEquals(font.id, prefs.labelFont)
+            assertTrue("${font.id} keeps every view", before == options())
+            assertTrue("chosen: ${screen.chosenFonts}", screen.chosenFonts[0].startsWith(string(font.name)))
+            assertFalse(screen.isFinishing)
+            assertEquals("${font.id}: same as opening the screen again", launch<AppearanceActivity>().get().writing, screen.writing)
         }
     }
 
@@ -234,22 +268,49 @@ class AppearanceTest : AppTest() {
         assertEquals("the default look doesn't change", Fonts.DEFAULT, prefs.labelFont)
     }
 
-    @Test fun surpriseOfTheDayShowsWhatWasDrawnWithoutReopeningTheScreen() {
+    @Test fun surpriseOfTheDayShowsWhatWasDrawn() {
         prefs.themeMode = Theme.MODE_WALLPAPER
-        val screen = launch<AppearanceActivity>().get()
-        val preview = screen.root.all<SimpleScreenView>().single()
+        val old = launch<AppearanceActivity>().get()
+        old.root.all<ScrollView>().single().scrollTo(0, 30)
         val before = listOf(prefs.wallpaper, prefs.appFont)
-        screen.root.all<Switch>().first { it.text.toString() == string(R.string.daily_shuffle) }.performClick()
-        idle()
+        val screen = old.replacedAfter {
+            old.surprise.performClick()
+            // The simulated time follows the animations: runs step by step up to the new screen.
+            val start = SystemClock.uptimeMillis()
+            while (!old.isFinishing) shadowOf(Looper.getMainLooper()).runOneTask()
+            assertTrue("the switch slides first", SystemClock.uptimeMillis() - start >= 250)
+        }
 
         assertTrue(prefs.dailyShuffle)
         assertTrue("drew something else", before.zip(listOf(prefs.wallpaper, prefs.appFont)).all { (a, b) -> a != b })
-        assertFalse(screen.isDestroyed)
-        assertTrue("same preview", preview === screen.root.all<SimpleScreenView>().single())
+        assertEquals("same position", 30, screen.root.all<ScrollView>().single().scrollY)
         assertEquals(prefs.wallpaper, screen.shownWallpaper)
         assertEquals(Theme.refresh(app, prefs), screen.palette)
         for (chosen in screen.chosenFonts) assertTrue(chosen, chosen.startsWith(string(Fonts.get(prefs.appFont).name)))
         assertEquals("same as opening the screen again", launch<AppearanceActivity>().get().writing, screen.writing)
+    }
+
+    @Test fun surpriseOfTheDayWaitsForTheIconsButNotForever() {
+        fun loading(pkg: String?) = IconPacks::class.java.getDeclaredField("loadingPkg").apply { isAccessible = true }.set(IconPacks, pkg)
+        val screen = launch<AppearanceActivity>().get()
+        try {
+            screen.surprise.performClick()
+            loading("slow.pack")
+            passTime(1000)
+            assertFalse(screen.isFinishing)
+            passTime(1000)
+            assertTrue(screen.isFinishing)
+        } finally {
+            loading(null)
+        }
+    }
+
+    @Test fun surpriseOfTheDayDoesNotOpenAScreenAfterLeaving() {
+        val controller = launch<AppearanceActivity>()
+        controller.get().surprise.performClick()
+        controller.pause()
+        passTime(2000)
+        assertTrue(controller.get().openedScreens().isEmpty())
     }
 
     // ---------- Theme ----------

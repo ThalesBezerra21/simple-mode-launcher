@@ -211,15 +211,13 @@ abstract class ThemedActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         DailyShuffle.applyIfDue(this)
         palette = Theme.refresh(this, themeLook())
-        setTheme(baseTheme())
+        // Android base theme (text fields, checkboxes, dialogs), light or dark.
+        setTheme(if (palette.light) R.style.AppTheme_Light else R.style.AppTheme)
         font = Prefs(this).appFont
         Fonts.applyTo(theme, font)
         super.onCreate(savedInstanceState)
         Theme.applyWindow(this, palette)
     }
-
-    /** Android base theme (text fields, checkboxes, dialogs), light or dark. */
-    private fun baseTheme() = if (palette.light) R.style.AppTheme_Light else R.style.AppTheme
 
     override fun onResume() {
         super.onResume()
@@ -237,19 +235,6 @@ abstract class ThemedActivity : Activity() {
         palette = p
         Theme.applyWindow(this, p)
         return true
-    }
-
-    /**
-     * Puts the current app font in the theme without recreating the screen, which would flicker. The
-     * views created from now on have it; whoever calls this updates the ones already on the screen.
-     */
-    protected fun reapplyFont() {
-        font = Prefs(this).appFont
-        // From scratch: the default font has no style that would undo the one of the previous font.
-        val fresh = resources.newTheme()
-        fresh.applyStyle(baseTheme(), true)
-        Fonts.applyTo(fresh, font)
-        theme.setTo(fresh)
     }
 
     /** The "Back to simple mode" and focus mode notifications need this permission on Android 13+. */
