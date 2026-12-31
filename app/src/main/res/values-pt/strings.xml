@@ -250,6 +250,9 @@
     <string name="focus_until_off">Até eu desativar</string>
     <string name="focus_until">Até %1$s</string>
     <string name="focus_active">Foco: %1$s</string>
+    <string name="focus_active_today">Ativa hoje</string>
+    <string name="focus_use_today">Uso do celular durante o foco hoje</string>
+    <string name="last_7_days">Últimos 7 dias</string>
     <string name="focus_end">Encerrar modo foco</string>
     <string name="focus_end_q">Encerrar o modo foco?</string>
     <string name="focus_ended">Modo foco encerrado</string>

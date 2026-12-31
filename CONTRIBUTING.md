@@ -206,8 +206,9 @@ in CI, and you can run it locally too:
 The [CI workflow](.github/workflows/ci.yml) runs on every PR and on every push to `develop` and `main`:
 
 - `./gradlew assembleDebug assembleRelease`, which also runs the fatal Lint rules (missing
-  translations, hard-coded UI text, performance issues, and the [project rules](#project-lint-rules))
-  and the `checkHardcodedUiText` task;
+  translations, hard-coded UI text, unused resources, performance issues, and the
+  [project rules](#project-lint-rules)), the `checkHardcodedUiText` task and the
+  [unused code check](#unused-code);
 - `./gradlew :lint-checks:test`, the tests of the project lint rules;
 - the [app tests](#tests), in two parallel jobs: **Tests (rules)** and **Tests (screens)**;
 - the version check above;
@@ -217,19 +218,33 @@ The [CI workflow](.github/workflows/ci.yml) runs on every PR and on every push t
 
 ### Project lint rules
 
-The [`lint-checks`](lint-checks) module adds four rules, fatal like the others:
+The [`lint-checks`](lint-checks) module adds five rules, fatal like the others:
 
 | Rule | Fails when | Fix |
 |---|---|---|
 | `DirectClockRead` | The current time is read with `System.currentTimeMillis()`, `LocalDate.now()` (or any other `java.time` one) or `Date()` outside `Clock` | `Clock.now()`, `today()`, `time()` or `calendar()`, which the tests can set |
 | `DirectIconLoad` | An app icon is read with `AppEntry.icon()` or `LauncherActivityInfo.getIcon/getBadgedIcon` outside `Icons`, `AppCache` and `IconPacks` | `Icons.get(ctx, apps)`: parallel, kept in memory and on disk |
 | `SlowCallOnMainThread` | A function marked `@BackgroundThread` is called straight from a main-thread callback (`onCreate`, `onResume`, `onDraw`, `getView`, `onReceive`, a click, `post`...) | Call it from a background thread and bring the result back with `runOnUiThread` |
+| `ScreenRecreate` | A screen calls `recreate()` outside `ThemedActivity`: closing and opening it again flickers | `reapplyTheme()` or `reapplyFont()`, and update the views that show the change |
 | `BlockedPermission` | The manifest declares a permission that makes Play Protect block the install outside the Play Store (accessibility service, notification listener, `READ_SMS`, `RECEIVE_SMS`) or banking apps refuse to open (accessibility, `SYSTEM_ALERT_WINDOW`, screen recording) | Find another way, such as usage access; if there is none, leave the feature out |
 
 Mark with `@BackgroundThread` any new function that makes system calls, reads files or uses the
 network without a cache. The rule only sees direct calls: a helper called from `onResume` that
 calls the slow function isn't followed. The lint API version in `lint-checks/build.gradle.kts`
 follows the Android Gradle Plugin (AGP X.Y.Z → lint (X+23).Y.Z): update both together.
+
+### Unused code
+
+Every build of the app fails on code that nothing uses:
+
+- **Kotlin**: [detekt](https://detekt.dev) looks for unused imports, parameters and private
+  functions, properties and classes, in the app, the lint rules and the tests. Only those rules
+  are on ([`config/detekt/detekt.yml`](config/detekt/detekt.yml)). Run only it with
+  `./gradlew :detekt`.
+- **Resources**: the `UnusedResources` rule of Android Lint finds strings, colors, drawables and
+  so on. Delete an unused string from every `values-xx/` folder.
+
+Neither finds a public function that nothing calls: delete it when you remove its last use.
 
 The separate [Conventions workflow](.github/workflows/conventions.yml) checks the language, the
 commit messages (see [Language and commits](#language-and-commits)) and that the PR has [tests](#tests).

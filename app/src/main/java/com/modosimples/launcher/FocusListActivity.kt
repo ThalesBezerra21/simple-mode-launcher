@@ -16,7 +16,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Switch
-import android.widget.TextView
 import android.widget.Toast
 import com.modosimples.launcher.Ui.dp
 import com.modosimples.launcher.Ui.padForSystemBars

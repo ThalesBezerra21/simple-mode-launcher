@@ -13,8 +13,8 @@ android {
         targetSdk = 35
         // Version MAJOR.MINOR.PATCH (SemVer); versionCode derived from it:
         // MAJOR*10000 + MINOR*100 + PATCH (MINOR and PATCH up to 99). Release tag: vMAJOR.MINOR.PATCH.
-        versionCode = 20101
-        versionName = "2.1.1"
+        versionCode = 20200
+        versionName = "2.2.0"
     }
 
     // Release signing: only when the SIGNING_* variables exist (in CI they come from the GitHub
@@ -63,6 +63,7 @@ android {
             "SetTextI18n",        // setText("...") / text = "..." with hard-coded text in Kotlin
             "StringFormatCount",  // %1$d present in one language and missing in another
             "StringFormatMatches",
+            "UnusedResources",    // string, color, drawable... that nothing uses (a string is translated in every language)
             // Performance: patterns that make the app slow or leak memory.
             "ApplySharedPref",       // commit() blocks the thread until it's written to disk; use apply()
             "DrawAllocation",        // creating objects in onDraw/onMeasure/onLayout (runs every frame)
@@ -76,6 +77,7 @@ android {
             "DirectClockRead",       // current time read without Clock, which the tests set
             "DirectIconLoad",        // app icon read without the icon cache; use Icons.get
             "SlowCallOnMainThread",  // @BackgroundThread function called from onCreate/onResume/a click...
+            "ScreenRecreate",        // recreate() to show a change, which flickers
             "BlockedPermission",     // permission that makes Play Protect block the install, or banking apps not open
         )
         abortOnError = true
@@ -96,7 +98,7 @@ android {
 }
 
 dependencies {
-    // Project lint rules (DirectIconLoad, SlowCallOnMainThread, BlockedPermission, DirectClockRead); not part of the APK.
+    // Project lint rules (DirectIconLoad, SlowCallOnMainThread, BlockedPermission, DirectClockRead, ScreenRecreate); not part of the APK.
     lintChecks(project(":lint-checks"))
 
     // Tests (see "Tests" in CONTRIBUTING.md): Robolectric runs the app on a simulated Android.
@@ -316,5 +318,5 @@ tasks.matching { it.name == "assembleDebug" }.configureEach {
     dependsOn("lintDebug")
 }
 tasks.matching { it.name == "preBuild" }.configureEach {
-    dependsOn(installGitHooks, checkHardcodedUiText, checkReleaseNotes)
+    dependsOn(installGitHooks, checkHardcodedUiText, checkReleaseNotes, ":detekt")
 }

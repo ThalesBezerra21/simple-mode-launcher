@@ -104,6 +104,7 @@ object Focus {
         if (prefs.focusListId == id) prefs.setFocus(null, 0)
         write(prefs, lists(prefs).filter { it.id != id })
         apply(ctx, prefs)
+        FocusHistory.forget(ctx, id)
     }
 
     /**
@@ -193,6 +194,7 @@ object Focus {
     fun start(ctx: Context, prefs: Prefs, list: FocusList, until: Long?) {
         prefs.setFocus(list.id, until ?: 0)
         prefs.focusApplied = list.id
+        FocusHistory.track(ctx, session(prefs))
         Dnd.sync(ctx, prefs)
         setAlarm(ctx, prefs)
     }
@@ -219,7 +221,9 @@ object Focus {
         val lists = lists(prefs)
         if (lists.any { l -> l.schedules.any { it.isOver(now) } })
             write(prefs, lists.map { l -> l.copy(schedules = l.schedules.filterNot { it.isOver(now) }) })
-        val list = session(prefs)?.list
+        val session = session(prefs)
+        val list = session?.list
+        FocusHistory.track(ctx, session)
         Dnd.sync(ctx, prefs)
         setAlarm(ctx, prefs)
         if (list?.id == applied) return false

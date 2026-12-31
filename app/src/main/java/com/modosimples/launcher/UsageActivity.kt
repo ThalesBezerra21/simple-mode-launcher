@@ -11,7 +11,6 @@ import android.text.format.DateUtils
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -20,7 +19,6 @@ import com.modosimples.launcher.Ui.dp
 import com.modosimples.launcher.Ui.padForSystemBars
 import java.text.SimpleDateFormat
 import java.time.LocalDate
-import java.util.Date
 import java.util.Locale
 import kotlin.concurrent.thread
 
@@ -208,7 +206,7 @@ class UsageActivity : ThemedActivity() {
             addView(arrow("›", R.string.usage_next_week, newerDay))
         }
 
-        val scale = scaleFor(week.maxOf { total(it) ?: 0 })
+        val scale = ChartPlot.scaleFor(week.maxOf { total(it) ?: 0 })
         val color = colors[chosen] ?: palette.accent
         val columns = week.map { d ->
             val t = total(d)
@@ -219,19 +217,11 @@ class UsageActivity : ThemedActivity() {
                 if (t != null) setOnClickListener { chooseDay(d) }
             }
         }
-        val labels = LinearLayout(this).apply {
-            setPadding(0, 0, dp(AXIS_DP), 0)
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-            val format = SimpleDateFormat("EEE", Locale.getDefault())
-            for (d in week) addView(Ui.text(context, format.format(Date(noon(d))), 12f, if (d == day) Ui.TEXT else Ui.MUTED, bold = d == day).apply {
-                gravity = Gravity.CENTER
-                maxLines = 1
-                setPadding(0, dp(6), 0, dp(6))
-                // A larger place to tap on days with a short column.
-                if (all[d] != null) setOnClickListener { chooseDay(d) } else alpha = 0.4f
-            }, LinearLayout.LayoutParams(0, WRAP, 1f))
+        val labels = ChartPlot.weekdays(this, week, day) { d ->
+            // A larger place to tap on days with a short column.
+            if (all[d] != null) setOnClickListener { chooseDay(d) } else alpha = 0.4f
         }
-        return card(header, plot(columns, scale, WEEK_DP), labels)
+        return card(header, ChartPlot.plot(this, palette, columns, scale, WEEK_DP), labels)
     }
 
     private fun arrow(symbol: String, description: Int, target: LocalDate?) = Ui.text(this, symbol, 28f, Ui.ACCENT, bold = true).apply {
@@ -262,7 +252,7 @@ class UsageActivity : ThemedActivity() {
         }
 
         // The scale is always the one of the whole day, so an app can be compared with it.
-        val scale = scaleFor(byHour.max()).coerceAtMost(60)
+        val scale = ChartPlot.scaleFor(byHour.max()).coerceAtMost(60)
         val columns = (0 until 24).map { i ->
             // Always in the same order, with the apps without their own color at the top.
             val time = (if (chosen != null) listOf(chosen) else rows).groupBy({ colors[it.pkg] ?: otherColor }, { it.hours[i] })
@@ -274,10 +264,10 @@ class UsageActivity : ThemedActivity() {
                 else importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
         }
-        card.addView(plot(columns, scale, HOURS_DP))
+        card.addView(ChartPlot.plot(this, palette, columns, scale, HOURS_DP))
         // One label every 6 hours, starting at its column.
         card.addView(LinearLayout(this).apply {
-            setPadding(0, dp(4), dp(AXIS_DP), 0)
+            setPadding(0, dp(4), dp(ChartPlot.AXIS_DP), 0)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             for (i in 0 until 24 step 6) addView(Ui.text(context, hourLabel(i), 11f, Ui.MUTED).apply { maxLines = 1 },
                 LinearLayout.LayoutParams(0, WRAP, 1f))
@@ -285,26 +275,6 @@ class UsageActivity : ThemedActivity() {
         if (chosen == null) card.addView(legend(rows, colors))
         card.addView(Ui.text(this, getString(R.string.usage_hint), 13f, Ui.MUTED).apply { setPadding(0, dp(12), 0, 0) })
         return card
-    }
-
-    /** [columns] side by side over the lines of the scale (in minutes), with its values on the right. */
-    private fun plot(columns: List<View>, scale: Int, heightDp: Int): View = FrameLayout(this).apply {
-        val room = ChartColumn.ROOM_DP
-        for (i in 0..1) {
-            // Lines at the top and at the middle of the scale.
-            val top = dp(room) + dp(heightDp) * i / 2
-            addView(View(context).apply { setBackgroundColor(Palette.withAlpha(palette.muted, 60)) },
-                FrameLayout.LayoutParams(MATCH, 1).apply { topMargin = top; marginEnd = dp(AXIS_DP) })
-            val value = scale / (i + 1)
-            addView(Ui.text(context, if (value % 60 == 0) "${value / 60} h" else "$value min", 11f, Ui.MUTED).apply { gravity = Gravity.END; maxLines = 1 },
-                FrameLayout.LayoutParams(dp(AXIS_DP), WRAP, Gravity.END).apply { topMargin = top - dp(7) })
-        }
-        addView(View(context).apply { setBackgroundColor(palette.muted) },
-            FrameLayout.LayoutParams(MATCH, 1).apply { topMargin = dp(room + heightDp); marginEnd = dp(AXIS_DP) })
-        addView(LinearLayout(context).apply {
-            for (c in columns) addView(c, LinearLayout.LayoutParams(0, MATCH, 1f))
-        }, FrameLayout.LayoutParams(MATCH, dp(room + heightDp)).apply { marginEnd = dp(AXIS_DP) })
-        layoutParams = LinearLayout.LayoutParams(MATCH, dp(room + heightDp + 1))
     }
 
     /** What each color of the day's chart means. */
@@ -348,7 +318,7 @@ class UsageActivity : ThemedActivity() {
     }
 
     /** Color of the apps without their own color, and of the days that aren't chosen. */
-    private val otherColor get() = Palette.blend(palette.surface, palette.muted, 0.6f)
+    private val otherColor get() = ChartPlot.quietColor(palette)
 
     private fun oneLine(s: String, sp: Float, color: Int): TextView = Ui.text(this, s, sp, color).apply {
         maxLines = 1
@@ -361,10 +331,8 @@ class UsageActivity : ThemedActivity() {
 
     // ---------- Texts ----------
 
-    private fun duration(ms: Long) = if (ms in 1 until MINUTE) "< 1 min" else Stats.formatDuration(ms)
-
-    /** Midday, so a clock change never lands on another day. */
-    private fun noon(d: LocalDate): Long = Stats.startOf(d) + 12 * 60 * MINUTE
+    private fun duration(ms: Long) = ChartPlot.duration(ms)
+    private fun noon(d: LocalDate) = ChartPlot.noon(d)
 
     /** "Today", "Yesterday" (from the system) or the weekday and the date. */
     private fun dayName(d: LocalDate): String {
@@ -389,17 +357,12 @@ class UsageActivity : ThemedActivity() {
         private const val MINUTE = 60_000L
         private const val WEEK_DP = 76
         private const val HOURS_DP = 120
-        private const val AXIS_DP = 44
-        /** Possible heights of a chart, in minutes; half of each one is a round number too. */
-        private val SCALES = intArrayOf(10, 20, 30, 60, 120, 240, 360, 480, 720, 1440)
 
         // Three colors that stay apart for color-blind people in any combination; the rest is gray.
         private val LIGHT_SERIES = listOf(Color.rgb(37, 125, 224), Color.rgb(244, 114, 48), Color.rgb(0, 184, 148))
         private val DARK_SERIES = listOf(Color.rgb(51, 140, 237), Color.rgb(231, 102, 36), Color.rgb(0, 168, 136))
         private val LIGHT_CHOSEN = Color.rgb(106, 76, 226)
         private val DARK_CHOSEN = Color.rgb(152, 135, 239)
-
-        private fun scaleFor(ms: Long) = SCALES.firstOrNull { it * MINUTE >= ms } ?: SCALES.last()
 
         /** The seven days shown together with [day]: the last ones end [today], the others come right before. */
         private fun weekOf(today: LocalDate, day: LocalDate): List<LocalDate> {

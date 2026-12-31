@@ -3,10 +3,16 @@ package com.modosimples.launcher.screens
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
+import android.view.View
+import android.widget.HorizontalScrollView
+import android.widget.ScrollView
+import android.widget.Switch
+import android.widget.TextView
 import com.modosimples.launcher.AppTest
 import com.modosimples.launcher.AppearanceActivity
 import com.modosimples.launcher.Focus
 import com.modosimples.launcher.FocusActivity
+import com.modosimples.launcher.Fonts
 import com.modosimples.launcher.HomeActivity
 import com.modosimples.launcher.Look
 import com.modosimples.launcher.LookPart
@@ -164,6 +170,86 @@ class AppearanceTest : AppTest() {
         assertEquals(0, prefs.iconSize)
         screen.finish()
         assertNull(shadowOf(screen).resultIntent)
+    }
+
+    // ---------- Fonts ----------
+
+    /** The two font rows: the one of the app names and the one of the whole app. */
+    private val Activity.fontRows: List<HorizontalScrollView>
+        get() = root.all<HorizontalScrollView>().filter { row -> row.texts().count { it == "Aa" } == Fonts.ALL.size }
+
+    /** Views outside of the preview, which draws its apps again. */
+    private val Activity.options: List<View>
+        get() = (root.all<View>() - root.all<SimpleScreenView>().flatMap { views(it) }.toSet())
+
+    /** How each text of the screen is written. */
+    private val Activity.writing: List<List<Any?>>
+        get() = root.all<TextView>().map { listOf(it.text.toString(), it.typeface, it.paint.isFakeBoldText) }
+
+    private val Activity.chosenFonts: List<String>
+        get() = fontRows.map { row ->
+            views(row).mapNotNull { it.contentDescription?.toString() }.single { it.endsWith(string(R.string.selected)) }
+        }
+
+    @Test fun choosingAFontChangesTheScreenWithoutRebuildingIt() {
+        val screen = launch<AppearanceActivity>().get()
+        val before = screen.options
+        // Back to the default at the end: nothing of the previous font may stay.
+        for (font in Fonts.ALL.drop(1) + Fonts.ALL[0]) for (row in 0..1) {
+            screen.fontRows[row].tapDescribed(string(font.name))
+            assertEquals(font.id, if (row == 0) prefs.labelFont else prefs.appFont)
+            assertTrue("${font.id} keeps every view", before == screen.options)
+            assertTrue("chosen: ${screen.chosenFonts}", screen.chosenFonts[row].startsWith(string(font.name)))
+            assertFalse(screen.isDestroyed)
+            assertEquals("${font.id}: same as opening the screen again", launch<AppearanceActivity>().get().writing, screen.writing)
+        }
+    }
+
+    @Test fun appFontRowStaysInPlaceWhenTheTextsChangeHeight() {
+        val screen = launch<AppearanceActivity>().get()
+        fun top() = IntArray(2).also { screen.fontRows[1].getLocationOnScreen(it) }[1]
+        val scroll = screen.root.all<ScrollView>().single()
+        // At the bottom of the screen, not of the page: there the scroll has no room to follow.
+        scroll.scrollTo(0, screen.fontRows[1].bottom - scroll.height)
+        idle()
+        val before = top()
+        for (font in listOf("cursive", "legible", "mono", Fonts.DEFAULT)) {
+            screen.fontRows[1].tapDescribed(string(Fonts.get(font).name))
+            assertEquals(font, before, top())
+        }
+    }
+
+    @Test fun listCanChangeAndUndoTheFontOfTheNames() {
+        val editor = launchListEditor("a").get()
+        ListLook(editor).run {
+            screen.root.tapDescribed(string(R.string.font_serif))
+            screen.root.tap(useDefault)
+            assertFalse(useDefault in screen.root.texts())
+            screen.root.tapDescribed(string(R.string.font_mono))
+            assertTrue(useDefault in screen.root.texts())
+            backToTheEditor()
+        }
+        editor.root.tap(R.string.save)
+        assertEquals(mapOf(LookPart.LABEL_FONT to "mono"), find("a")!!.look)
+        assertEquals("the default look doesn't change", Fonts.DEFAULT, prefs.labelFont)
+    }
+
+    @Test fun surpriseOfTheDayShowsWhatWasDrawnWithoutReopeningTheScreen() {
+        prefs.themeMode = Theme.MODE_WALLPAPER
+        val screen = launch<AppearanceActivity>().get()
+        val preview = screen.root.all<SimpleScreenView>().single()
+        val before = listOf(prefs.wallpaper, prefs.appFont)
+        screen.root.all<Switch>().first { it.text.toString() == string(R.string.daily_shuffle) }.performClick()
+        idle()
+
+        assertTrue(prefs.dailyShuffle)
+        assertTrue("drew something else", before.zip(listOf(prefs.wallpaper, prefs.appFont)).all { (a, b) -> a != b })
+        assertFalse(screen.isDestroyed)
+        assertTrue("same preview", preview === screen.root.all<SimpleScreenView>().single())
+        assertEquals(prefs.wallpaper, screen.shownWallpaper)
+        assertEquals(Theme.refresh(app, prefs), screen.palette)
+        for (chosen in screen.chosenFonts) assertTrue(chosen, chosen.startsWith(string(Fonts.get(prefs.appFont).name)))
+        assertEquals("same as opening the screen again", launch<AppearanceActivity>().get().writing, screen.writing)
     }
 
     // ---------- Theme ----------

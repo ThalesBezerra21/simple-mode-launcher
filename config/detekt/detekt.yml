@@ -1,0 +1,14 @@
+# Only the unused code rules: every rule that isn't listed here is off
+# (the detekt block in the root build.gradle.kts doesn't build upon detekt's default config).
+# What detekt doesn't see: public functions and classes that nothing calls.
+style:
+  UnusedImports:
+    active: true
+  UnusedParameter:
+    active: true
+  UnusedPrivateClass:
+    active: true
+  UnusedPrivateMember:
+    active: true
+  UnusedPrivateProperty:
+    active: true

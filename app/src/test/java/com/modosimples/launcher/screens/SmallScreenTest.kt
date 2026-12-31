@@ -48,6 +48,7 @@ class SmallScreenTest : UsagePhone() {
             assertDraws(launch<UsageActivity>().get().also { waitUntil("usage read") { "…" !in it.root.texts() } })
             Focus.start(app, prefs, list, null)
             assertDraws(launch<HomeActivity>().get())
+            assertDraws(launch<AdminActivity>().get()) // the summary is about the focus list
         }
     }
 
