@@ -36,15 +36,11 @@ import java.util.Date
  * Settings. They open in any mode. With simple mode on, the important changes
  * (apps, PIN, launcher, leaving simple mode…) ask for the PIN; the appearance doesn't.
  */
-class AdminActivity : ThemedActivity() {
+class AdminActivity : PinOnceActivity() {
 
     private lateinit var prefs: Prefs
     private lateinit var scroll: ScrollView
     private lateinit var content: LinearLayout
-
-    /** PIN already entered during this visit to the settings. */
-    private var pinOk = false
-    private var pendingAction: (() -> Unit)? = null
 
     private val handler = Handler(Looper.getMainLooper())
     private val refreshStats = object : Runnable {
@@ -125,38 +121,16 @@ class AdminActivity : ThemedActivity() {
     }
 
     private val locked get() = !prefs.unlocked
-    private val pinLocked get() = prefs.pinLocked
 
     /** An update check finished: shows or removes the new version notice. */
     private val updatesListener: () -> Unit = { if (builtState != screenState()) build() }
-
-    /** Runs the action; in simple mode it asks for the PIN first (once per visit). */
-    private fun protectedAction(action: () -> Unit) {
-        if (!pinLocked || pinOk) {
-            action()
-        } else {
-            pendingAction = action
-            @Suppress("DEPRECATION")
-            startActivityForResult(PinActivity.verify(this), REQ_PIN)
-        }
-    }
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
-        when (requestCode) {
-            REQ_PIN -> {
-                val action = pendingAction
-                pendingAction = null
-                if (resultCode == RESULT_OK) {
-                    pinOk = true
-                    action?.invoke()
-                }
-            }
-            REQ_NEW_PIN -> if (resultCode == RESULT_OK)
-                Toast.makeText(this, getString(R.string.pin_changed), Toast.LENGTH_SHORT).show()
-        }
+        if (requestCode == REQ_NEW_PIN && resultCode == RESULT_OK)
+            Toast.makeText(this, getString(R.string.pin_changed), Toast.LENGTH_SHORT).show()
     }
 
     // ---------- Screen ----------
@@ -237,7 +211,7 @@ class AdminActivity : ThemedActivity() {
         )
         if (!isDefault) note(getString(R.string.not_default_launcher), Ui.DANGER)
 
-        if (pinLocked && !pinOk) {
+        if (asksPin) {
             content.addView(Ui.text(this, "", 13f, Ui.MUTED).apply {
                 text = Ui.withInlineLock(this@AdminActivity, getString(R.string.lock_legend))
                 gravity = Gravity.CENTER
@@ -252,7 +226,7 @@ class AdminActivity : ThemedActivity() {
 
     /** Marks the button with the small lock when it's going to ask for the PIN. */
     private fun Button.withLock(): Button {
-        if (pinLocked && !pinOk) Ui.markLocked(this)
+        if (asksPin) Ui.markLocked(this)
         return this
     }
 
@@ -511,7 +485,7 @@ class AdminActivity : ThemedActivity() {
             maxWidth = dp(150)
             setPadding(dp(12), 0, 0, 0)
         })
-        if (needsPin && pinLocked && !pinOk) addView(ImageView(context).apply {
+        if (needsPin && asksPin) addView(ImageView(context).apply {
             setImageDrawable(Ui.lockIcon(context, 14, Ui.MUTED))
         }, LinearLayout.LayoutParams(dp(14), dp(14)).apply { marginStart = dp(10) })
         addView(Ui.text(context, "›", 22f, Palette.withAlpha(Ui.MUTED, 160)).apply {
@@ -521,7 +495,7 @@ class AdminActivity : ThemedActivity() {
 
     /** Row with a switch; the tap goes through [onToggle] (which may ask for the PIN first). */
     private fun switchRow(title: String, checked: Boolean, onToggle: () -> Unit): View = rowBase(title, onToggle).apply {
-        if (pinLocked && !pinOk) addView(ImageView(context).apply {
+        if (asksPin) addView(ImageView(context).apply {
             setImageDrawable(Ui.lockIcon(context, 14, Ui.MUTED))
         }, LinearLayout.LayoutParams(dp(14), dp(14)).apply { marginEnd = dp(10) })
         addView(Switch(context).apply {
@@ -632,8 +606,7 @@ class AdminActivity : ThemedActivity() {
     companion object {
         /** One statistics computation at a time, off the main thread. */
         private val statsExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
-        private const val REQ_PIN = 1
-        private const val REQ_NEW_PIN = 2
+        private const val REQ_NEW_PIN = 2 // 1 is REQ_PIN, of PinOnceActivity
         private val SIMPLE_COLOR = Color.rgb(76, 141, 255)
         private val NORMAL_COLOR = Color.rgb(255, 159, 10)
     }

@@ -20,13 +20,12 @@ import com.modosimples.launcher.Ui.padForSystemBars
  * New version: the summary of what changed (from the release notes) and the button to download and install.
  * Opened by the notice at the top of the settings. In simple mode, installing asks for the PIN.
  */
-class UpdateActivity : ThemedActivity() {
+class UpdateActivity : PinOnceActivity() {
 
     private lateinit var prefs: Prefs
     private lateinit var button: Button
     private lateinit var status: TextView
     private var release: Updates.Release? = null
-    private var pinOk = false
     private val listener: () -> Unit = { render() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -83,8 +82,6 @@ class UpdateActivity : ThemedActivity() {
         super.onPause()
     }
 
-    private val locked get() = prefs.pinLocked
-
     private fun render() {
         val rel = release ?: return
         when (val s = Updates.state) {
@@ -103,7 +100,7 @@ class UpdateActivity : ThemedActivity() {
             else -> {
                 val size = if (rel.apkBytes > 0) Formatter.formatShortFileSize(this, rel.apkBytes) else null
                 button.text = if (size != null) getString(R.string.update_download_size, size) else getString(R.string.update_download)
-                if (locked && !pinOk) Ui.markLocked(button) else button.setCompoundDrawablesRelative(null, null, null, null)
+                if (asksPin) Ui.markLocked(button) else button.setCompoundDrawablesRelative(null, null, null, null)
                 val failure = (s as? Updates.State.Failed)?.why
                 status.text = when (failure) {
                     Updates.Failure.NETWORK -> getString(R.string.update_failed_network)
@@ -153,36 +150,11 @@ class UpdateActivity : ThemedActivity() {
         }
     }
 
-    private var pendingAction: (() -> Unit)? = null
-
-    /** In simple mode it asks for the PIN first (once per visit). */
-    private fun protectedAction(action: () -> Unit) {
-        if (!locked || pinOk) {
-            action()
-        } else {
-            pendingAction = action
-            @Suppress("DEPRECATION")
-            startActivityForResult(PinActivity.verify(this), REQ_PIN)
-        }
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        @Suppress("DEPRECATION")
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != REQ_PIN) return
-        val action = pendingAction
-        pendingAction = null
-        if (resultCode == RESULT_OK) {
-            pinOk = true
-            render()
-            action?.invoke()
-        }
-    }
+    /** The button isn't locked anymore. */
+    override fun onPinEntered() = render()
 
     companion object {
         /** The PIN was already entered in the settings: doesn't ask again. */
         const val EXTRA_PIN_OK = "pin_ok"
-        private const val REQ_PIN = 1
     }
 }
