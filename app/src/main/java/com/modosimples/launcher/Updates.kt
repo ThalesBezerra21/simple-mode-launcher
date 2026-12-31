@@ -32,12 +32,11 @@ object Updates {
     /** Automatic check at most every 6 hours (the GitHub API allows 60 per hour). */
     private const val CHECK_EVERY_MS = 6 * 60 * 60 * 1000L
     /**
-     * Release asset with the summary in each language: {"en": "...", "pt": "...", ...}. A hotfix also has
-     * [HOTFIX] and [FEATURES], each with its own languages (see [summaryFor]).
+     * Release asset with the summary in each language: {"en": "...", "pt": "...", ...}. In [VERSIONS] it
+     * has those of this and previous versions, for [summaryFor] to choose.
      */
     private const val SUMMARY_ASSET = "in-app-summary.json"
-    private const val HOTFIX = "hotfix"
-    private const val FEATURES = "features"
+    private const val VERSIONS = "versions"
     private const val ACTION_INSTALL_STATUS = "com.modosimples.launcher.INSTALL_STATUS"
 
     /** Published version newer than the installed one. */
@@ -215,17 +214,23 @@ object Updates {
     }
 
     /**
-     * Summary of [release] for whoever has the version [installed]. In a hotfix (X.Y.Z), who already has
-     * X.Y sees what the hotfix fixes; who comes from an older version sees the news of X.Y.0.
+     * What [release] brings to whoever has the version [installed]: the news of each X.Y.0 they don't
+     * have yet, newest first. Hotfixes (X.Y.Z) only show to whoever already has the last X.Y.0.
      */
     fun summaryFor(release: Release, installed: String, locale: Locale = Locale.getDefault()): String {
         val json = try { JSONObject(release.summary) } catch (_: Exception) { return "" }
-        val sameMinor = minor(release.version) == minor(installed)
-        return summaryIn(json.optJSONObject(if (sameMinor) HOTFIX else FEATURES) ?: json, locale)
+        val versions = json.optJSONObject(VERSIONS) ?: return summaryIn(json, locale)
+        val missing = versions.keys().asSequence()
+            .filter { isNewer(it, installed) && !isNewer(it, release.version) }
+            .sortedWith { a, b -> if (isNewer(a, b)) -1 else 1 }.toList()
+        val shown = missing.filter { it.endsWith(".0") }.ifEmpty { missing }
+        val texts = shown.associateWith { summaryIn(versions.getJSONObject(it), locale) }.filterValues { it.isNotEmpty() }
+        return when (texts.size) {
+            0 -> summaryIn(json, locale)
+            1 -> texts.values.single()
+            else -> texts.entries.joinToString("\n\n") { (version, text) -> "$version\n$text" }
+        }
     }
-
-    /** MAJOR.MINOR of a version. */
-    private fun minor(version: String) = version.split('.').take(2)
 
     /**
      * Summary in the device language, from the JSON {"en": "...", "pt": "...", "zh-CN": "..."}:

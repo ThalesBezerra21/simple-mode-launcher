@@ -88,10 +88,15 @@ and what people will notice. Optional ### New features / ### Fixes / ### Other c
 - **In-app summary** is *not* in the release text. It's attached to the release as
   `in-app-summary.json` (`{"en": "...", "pt": "...", ...}`), which the app shows when someone taps
   *New version available*, in the device's language (else English).
-- **In a hotfix** (X.Y.Z), write only what it fixes. The app shows that to whoever already has X.Y, and
-  the *In-app summary* of `release-notes/X.Y.0.md` to whoever comes from an older version. The build
-  puts both in `in-app-summary.json` (`hotfix` and `features`). Apps up to 2.2.0 can't choose, so
-  they show the two together.
+- **Which summary the app shows** depends on the installed version. The build puts the summaries of
+  the last five X.Y.0 versions and of the hotfixes of the current one in `in-app-summary.json`, so
+  write in each file only what that version changes:
+  - whoever is missing one or more X.Y.0 sees the news of each of them, and no hotfixes: from 2.1.1
+    to 2.2.1, the notes of 2.2.0;
+  - whoever already has the last X.Y.0 sees the hotfixes they're missing: from 2.2.0 to 2.2.1, the
+    notes of 2.2.1.
+
+  Apps up to 2.2.0 can't choose: they show the notes of the hotfix and of its X.Y.0 together.
 - HTML comments (`<!-- -->`) are ignored.
 
 To see what will be published:
@@ -229,7 +234,7 @@ The [`lint-checks`](lint-checks) module adds five rules, fatal like the others:
 | `DirectClockRead` | The current time is read with `System.currentTimeMillis()`, `LocalDate.now()` (or any other `java.time` one) or `Date()` outside `Clock` | `Clock.now()`, `today()`, `time()` or `calendar()`, which the tests can set |
 | `DirectIconLoad` | An app icon is read with `AppEntry.icon()` or `LauncherActivityInfo.getIcon/getBadgedIcon` outside `Icons`, `AppCache` and `IconPacks` | `Icons.get(ctx, apps)`: parallel, kept in memory and on disk |
 | `SlowCallOnMainThread` | A function marked `@BackgroundThread` is called straight from a main-thread callback (`onCreate`, `onResume`, `onDraw`, `getView`, `onReceive`, a click, `post`...) | Call it from a background thread and bring the result back with `runOnUiThread` |
-| `ScreenRecreate` | A screen calls `recreate()` outside `ThemedActivity`: closing and opening it again flickers | `reapplyTheme()` or `reapplyFont()`, and update the views that show the change |
+| `ScreenRecreate` | A screen calls `recreate()` outside `ThemedActivity`: closing and opening it again flickers | `reapplyTheme()`, and update the views that show the change; for the app font, open the screen again on top of itself (`AppearanceActivity.openAgain`) |
 | `BlockedPermission` | The manifest declares a permission that makes Play Protect block the install outside the Play Store (accessibility service, notification listener, `READ_SMS`, `RECEIVE_SMS`) or banking apps refuse to open (accessibility, `SYSTEM_ALERT_WINDOW`, screen recording) | Find another way, such as usage access; if there is none, leave the feature out |
 
 Mark with `@BackgroundThread` any new function that makes system calls, reads files or uses the
