@@ -325,7 +325,13 @@ class AppearanceActivity : ThemedActivity() {
         prefs.dailyShuffle = on
         if (on) {
             DailyShuffle.shuffleNow(this, prefs)
-            recreate() // the app font may have changed
+            reapplyTheme() // it may follow the background
+            reapplyFont()
+            // The rows go to what was drawn, instead of staying where they were.
+            wallpaperRow = null
+            fontRows.clear()
+            syncIconPack()
+            build()
         }
     }
 
