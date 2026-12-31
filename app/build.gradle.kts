@@ -210,9 +210,22 @@ object ReleaseNotes {
     /** GitHub release text: only the explanation, in English. */
     fun releaseBody(text: String) = "## What's new\n\n${sections(text)[DETAILS]}\n"
 
-    /** in-app-summary.json asset: {"en": "...", "pt": "...", ...} with each language's Markdown. */
-    fun summaryJson(text: String): String {
-        val map = blocks(sections(text)[SUMMARY].orEmpty()).filter { it.first != null }.associate { it.first!! to it.second }
+    private fun summaries(text: String): Map<String, String> =
+        blocks(sections(text)[SUMMARY].orEmpty()).filter { it.first != null }.associate { it.first!! to it.second }
+
+    /**
+     * in-app-summary.json asset: {"en": "...", "pt": "...", ...} with each language's Markdown. In a
+     * hotfix, [features] is the notes file of X.Y.0: the app picks "hotfix" or "features" by the
+     * installed version (see Updates.summaryFor). Versions up to 2.2.0 don't know them and show the
+     * text of the language itself, so there it has both.
+     */
+    fun summaryJson(text: String, features: String?): String {
+        val own = summaries(text)
+        val map = if (features == null) own else {
+            val base = summaries(features)
+            own.mapValues { (lang, t) -> listOfNotNull(t, base[lang]).joinToString("\n") } +
+                mapOf("hotfix" to own, "features" to base)
+        }
         return groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(map)) + "\n"
     }
 
@@ -236,6 +249,9 @@ object ReleaseNotes {
 
 val releaseNotesDir = rootProject.file("release-notes")
 val currentVersion = android.defaultConfig.versionName!!
+/** Notes of X.Y.0 when the current version is a hotfix (X.Y.Z); null when it isn't. */
+val featuresNotes = currentVersion.takeUnless { it.endsWith(".0") }
+    ?.let { File(releaseNotesDir, it.substringBeforeLast('.') + ".0.md") }
 val versionFile = Regex("""\d+\.\d+\.\d+\.md""")
 val appLanguages = ReleaseNotes.appLanguages(file("src/main/res"))
 
@@ -274,14 +290,16 @@ val releaseNotes by tasks.registering {
     description = "Generates the release text and in-app-summary.json from release-notes/<versionName>.md."
     dependsOn(checkReleaseNotes)
     val source = File(releaseNotesDir, "$currentVersion.md")
+    val features = featuresNotes
     val body = layout.buildDirectory.file("release-notes.md")
     val summary = layout.buildDirectory.file("in-app-summary.json")
     inputs.file(source)
+    features?.let { inputs.file(it) }
     outputs.files(body, summary)
     doLast {
         val text = source.readText()
         body.get().asFile.writeText(ReleaseNotes.releaseBody(text))
-        summary.get().asFile.writeText(ReleaseNotes.summaryJson(text))
+        summary.get().asFile.writeText(ReleaseNotes.summaryJson(text, features?.readText()))
     }
 }
 

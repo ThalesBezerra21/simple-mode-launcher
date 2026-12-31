@@ -31,8 +31,13 @@ object Updates {
     private const val LATEST = "https://api.github.com/repos/$REPO/releases/latest"
     /** Automatic check at most every 6 hours (the GitHub API allows 60 per hour). */
     private const val CHECK_EVERY_MS = 6 * 60 * 60 * 1000L
-    /** Release asset with the summary in each language: {"en": "...", "pt": "...", ...}. */
+    /**
+     * Release asset with the summary in each language: {"en": "...", "pt": "...", ...}. A hotfix also has
+     * [HOTFIX] and [FEATURES], each with its own languages (see [summaryFor]).
+     */
     private const val SUMMARY_ASSET = "in-app-summary.json"
+    private const val HOTFIX = "hotfix"
+    private const val FEATURES = "features"
     private const val ACTION_INSTALL_STATUS = "com.modosimples.launcher.INSTALL_STATUS"
 
     /** Published version newer than the installed one. */
@@ -210,12 +215,24 @@ object Updates {
     }
 
     /**
+     * Summary of [release] for whoever has the version [installed]. In a hotfix (X.Y.Z), who already has
+     * X.Y sees what the hotfix fixes; who comes from an older version sees the news of X.Y.0.
+     */
+    fun summaryFor(release: Release, installed: String, locale: Locale = Locale.getDefault()): String {
+        val json = try { JSONObject(release.summary) } catch (_: Exception) { return "" }
+        val sameMinor = minor(release.version) == minor(installed)
+        return summaryIn(json.optJSONObject(if (sameMinor) HOTFIX else FEATURES) ?: json, locale)
+    }
+
+    /** MAJOR.MINOR of a version. */
+    private fun minor(version: String) = version.split('.').take(2)
+
+    /**
      * Summary in the device language, from the JSON {"en": "...", "pt": "...", "zh-CN": "..."}:
      * the language with the country, otherwise just the language, otherwise English. List items become "•" and
      * simple Markdown markup goes away.
      */
-    fun summaryFor(summaryJson: String, locale: Locale = Locale.getDefault()): String {
-        val json = try { JSONObject(summaryJson) } catch (_: Exception) { return "" }
+    private fun summaryIn(json: JSONObject, locale: Locale): String {
         val texts = json.keys().asSequence().associate { it.lowercase() to json.optString(it).trim() }
             .filterValues { it.isNotEmpty() }
         // Android still calls Indonesian "in" in some places; the notes use "id".

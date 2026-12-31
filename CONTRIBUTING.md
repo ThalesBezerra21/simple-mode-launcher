@@ -88,6 +88,10 @@ and what people will notice. Optional ### New features / ### Fixes / ### Other c
 - **In-app summary** is *not* in the release text. It's attached to the release as
   `in-app-summary.json` (`{"en": "...", "pt": "...", ...}`), which the app shows when someone taps
   *New version available*, in the device's language (else English).
+- **In a hotfix** (X.Y.Z), write only what it fixes. The app shows that to whoever already has X.Y, and
+  the *In-app summary* of `release-notes/X.Y.0.md` to whoever comes from an older version. The build
+  puts both in `in-app-summary.json` (`hotfix` and `features`). Apps up to 2.2.0 can't choose, so
+  they show the two together.
 - HTML comments (`<!-- -->`) are ignored.
 
 To see what will be published:
