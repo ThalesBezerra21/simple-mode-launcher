@@ -253,7 +253,24 @@ Every build of the app fails on code that nothing uses:
 - **Resources**: the `UnusedResources` rule of Android Lint finds strings, colors, drawables and
   so on. Delete an unused string from every `values-xx/` folder.
 
-Neither finds a public function that nothing calls: delete it when you remove its last use.
+Neither finds a public function that nothing calls: delete it when you remove its last use. The
+weekly review below looks for them.
+
+### Code upkeep
+
+Every Monday the [Code upkeep workflow](.github/workflows/code-upkeep.yml) looks at `develop` for
+repeated code and unused public functions, if any Kotlin code changed that week. jscpd and
+[`upkeep.py`](.github/scripts/upkeep.py) list the candidates, Claude reads the code and keeps only
+what could cause a bug, and the result goes into a single issue labeled `code-upkeep`, updated each
+week. It doesn't change code or block PRs.
+
+- Close the issue as **not planned** to never hear about its findings again. To dismiss only one, add
+  it to the accepted list in [`code-upkeep.md`](.github/prompts/code-upkeep.md), which also says what is worth reporting.
+- It needs the `CLAUDE_CODE_OAUTH_TOKEN` secret: run `claude setup-token` on your computer and save
+  the result in *Settings → Secrets and variables → Actions*. Each run spends usage of that Claude plan.
+- To run it right away: *Actions → Code upkeep → Run workflow*.
+- GitHub turns off scheduled workflows after 60 days without activity in the repository; turn it back
+  on in the same place.
 
 The separate [Conventions workflow](.github/workflows/conventions.yml) checks the language, the
 commit messages (see [Language and commits](#language-and-commits)) and that the PR has [tests](#tests).

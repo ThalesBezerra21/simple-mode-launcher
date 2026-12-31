@@ -54,6 +54,10 @@ jobs:
         if: always() && github.event_name == 'pull_request'
         run: python3 .github/scripts/test_conventions.py
 
+      - name: Tests of the code upkeep script
+        if: always() && github.event_name == 'pull_request'
+        run: python3 .github/scripts/test_upkeep.py
+
       # Release (develop → main) and back-merge (main → develop) PRs only carry commits and lines
       # that were already checked in their own PRs.
       - name: Commit messages

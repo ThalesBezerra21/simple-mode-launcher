@@ -1,0 +1,114 @@
+# Every Monday, looks for repeated code and unused public functions on develop, and keeps what's
+# worth fixing in one issue labeled "code-upkeep". It never changes code nor blocks a PR.
+# See "Code upkeep" in CONTRIBUTING.md.
+#
+# Claude only reads: it gets no shell and a read-only token, and answers with JSON. The other job,
+# where no AI runs, turns that into the issue. Don't add triggers that other people can cause (PRs, comments):
+# the job uses the CLAUDE_CODE_OAUTH_TOKEN secret, which spends the owner's Claude plan.
+name: Code upkeep
+
+on:
+  schedule:
+    - cron: "17 11 * * 1" # 08:17 in Brasília; runs on the default branch (develop)
+  workflow_dispatch:
+
+concurrency:
+  group: code-upkeep
+
+permissions: {}
+
+jobs:
+  review:
+    name: Review
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      findings: ${{ steps.claude.outputs.structured_output }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: develop
+          fetch-depth: 0
+          persist-credentials: false
+
+      # 8 days, since scheduled runs can start late.
+      - name: Kotlin changes this week
+        id: changes
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          old=$(git rev-list -1 --first-parent --before="8 days ago" HEAD)
+          if [[ "$EVENT" == "schedule" && -n "$old" ]] && git diff --quiet "$old" HEAD -- '*.kt'; then
+            echo "No Kotlin code changed since $old: nothing to review." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Claude token
+        if: steps.changes.outputs.run == 'true'
+        env:
+          TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [[ -z "$TOKEN" ]]; then
+            echo "::error::The CLAUDE_CODE_OAUTH_TOKEN secret is missing. See \"Code upkeep\" in CONTRIBUTING.md."
+            exit 1
+          fi
+
+      - name: Candidates
+        if: steps.changes.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir upkeep
+          npx --yes --ignore-scripts jscpd@4.2.5 app/src lint-checks/src --format kotlin \
+            --min-tokens 60 --min-lines 6 --reporters json --output upkeep
+          python3 .github/scripts/upkeep.py unused > upkeep/unused.txt
+          python3 .github/scripts/upkeep.py previous > upkeep/previous.md
+          {
+            echo "prompt<<END_OF_PROMPT"
+            cat .github/prompts/code-upkeep.md
+            echo "END_OF_PROMPT"
+          } >> "$GITHUB_OUTPUT"
+        id: candidates
+
+      - name: Claude
+        id: claude
+        if: steps.changes.outputs.run == 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }} # read-only, from the permissions above
+          prompt: ${{ steps.candidates.outputs.prompt }}
+          # dontAsk: whatever isn't allowed here is refused (the action's default could run more).
+          claude_args: |
+            --permission-mode dontAsk
+            --tools "Read,Grep,Glob"
+            --allowedTools "Read,Grep,Glob"
+            --max-turns 60
+            --json-schema '{"type":"object","additionalProperties":false,"required":["findings"],"properties":{"findings":{"type":"array","maxItems":10,"items":{"type":"object","additionalProperties":false,"required":["kind","title","places","why","suggestion"],"properties":{"kind":{"enum":["repeated","unused"]},"title":{"type":"string"},"places":{"type":"array","minItems":1,"items":{"type":"string"}},"why":{"type":"string"},"suggestion":{"type":"string"}}}}}}'
+
+  issue:
+    name: Issue
+    needs: review
+    if: needs.review.outputs.findings != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: develop
+          persist-credentials: false
+
+      - name: Open or update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FINDINGS: ${{ needs.review.outputs.findings }}
+        shell: bash # with pipefail, so that tee doesn't hide an error
+        run: python3 .github/scripts/upkeep.py issue | tee -a "$GITHUB_STEP_SUMMARY"
