@@ -32,11 +32,14 @@ class NormalModeListTest : AppTest() {
     private fun Activity.iconOf(label: String): ColorDrawable? =
         views(pager).first { it.contentDescription == label }.all<ImageView>().single().drawable as ColorDrawable?
 
+    /** No icon is read until the count is down; gives up after a while, so waiting for them fails instead of hanging. */
+    private fun holdIcons() = CountDownLatch(1).also { held ->
+        repeat(2) { Icons.pool.execute { held.await(5, TimeUnit.SECONDS); held.countDown() } }
+    }
+
     @Test fun listDoesNotWaitForTheIcons() {
         installMany()
-        val held = CountDownLatch(1)
-        // Gives up after a while, so that waiting for the icons fails instead of hanging.
-        repeat(2) { Icons.pool.execute { held.await(5, TimeUnit.SECONDS); held.countDown() } }
+        val held = holdIcons()
         val home = launch<HomeActivity>().get()
         assertEquals("the icons are still being read", 1L, held.count)
         held.countDown()
@@ -45,8 +48,7 @@ class NormalModeListTest : AppTest() {
 
     @Test fun iconsReadLaterShowUp() {
         installMany()
-        val held = CountDownLatch(1)
-        repeat(2) { Icons.pool.execute { held.await() } }
+        val held = holdIcons()
         val home = launch<HomeActivity>().get()
         held.countDown()
         waitUntil("icon read") { home.iconOf("App 000")?.color == iconColor("app0") }
