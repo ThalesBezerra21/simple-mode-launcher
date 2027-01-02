@@ -8,7 +8,9 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageInstaller
 import android.os.SystemClock
+import android.view.View
 import android.widget.Button
+import android.widget.ProgressBar
 import com.modosimples.launcher.HomeActivity
 import com.modosimples.launcher.R
 import com.modosimples.launcher.UpdateActivity
@@ -44,7 +46,16 @@ class UpdateInstallTest : UsagePhone() {
         Updates.apkFile(app).apply { parentFile!!.mkdirs(); writeText("apk") }
     }
 
-    @After fun stopInstalling() = Updates.cancel(app)
+    @After fun stopInstalling() {
+        Updates.cancel(app)
+        setState(Updates.State.Idle)
+    }
+
+    /** Puts the download at a given point, without the network. */
+    private fun setState(state: Updates.State) {
+        Updates::class.java.getDeclaredMethod("setState", Updates.State::class.java).apply { isAccessible = true }.invoke(Updates, state)
+        idle()
+    }
 
     /** System app with an icon in the drawer: blocked in simple mode unless it's chosen. */
     private fun installSystemApp(pkg: String) {
@@ -166,6 +177,32 @@ class UpdateInstallTest : UsagePhone() {
         assertEquals(Updates.State.Installing, Updates.state)
         report(PackageInstaller.STATUS_FAILURE)
         assertTrue(Updates.state is Updates.State.Failed)
+    }
+
+    @Test fun barFollowsTheDownload() {
+        val screen = launch<UpdateActivity>().get()
+        val bar = screen.root.all<ProgressBar>().single()
+        assertEquals("nothing is downloading yet", View.GONE, bar.visibility)
+
+        setState(Updates.State.Downloading(0, 8_000_000))
+        assertEquals(View.VISIBLE, bar.visibility)
+        assertFalse(bar.isIndeterminate)
+        assertEquals(0, bar.progress)
+        setState(Updates.State.Downloading(2_000_000, 8_000_000))
+        assertEquals(25, bar.progress * 100 / bar.max)
+        assertTrue(string(R.string.update_downloading, 25) in screen.root.texts())
+
+        setState(Updates.State.Installing)
+        assertEquals("the download ended", View.GONE, bar.visibility)
+        setState(Updates.State.Downloading(0, 8_000_000))
+        setState(Updates.State.Failed(Updates.Failure.NETWORK))
+        assertEquals("the download failed", View.GONE, bar.visibility)
+    }
+
+    @Test fun barOfADownloadOfUnknownSizeShowsNoProgress() {
+        val screen = launch<UpdateActivity>().get()
+        setState(Updates.State.Downloading(2_000_000, 0))
+        assertTrue(screen.root.all<ProgressBar>().single().isIndeterminate)
     }
 
     private companion object {
