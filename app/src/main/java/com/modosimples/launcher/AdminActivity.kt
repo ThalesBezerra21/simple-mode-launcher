@@ -232,11 +232,12 @@ class AdminActivity : PinOnceActivity() {
 
     private fun statusLine(): View {
         prefs.focus?.let {
-            return Ui.text(this, getString(R.string.focus_active, it.list.name) + "  ·  " + Focus.untilText(this, it), 15f, Ui.MUTED)
+            return Ui.text(this, getString(R.string.focus_active, it.list.name) + "  ·  " + Focus.untilText(this, it.until), 15f, Ui.MUTED)
                 .apply { setPadding(0, dp(4), 0, 0) }
         }
         val since = DateFormat.getTimeFormat(this).format(Date(prefs.modeSince))
         val label = getString(if (locked) R.string.simple_mode_active else R.string.normal_mode_active)
+        val until = prefs.normalUntil?.let { "  ·  " + Focus.untilText(this, it) }.orEmpty()
         val color = if (locked) SIMPLE_COLOR else NORMAL_COLOR
         return LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -245,7 +246,7 @@ class AdminActivity : PinOnceActivity() {
             addView(View(context).apply {
                 background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(color) }
             }, LinearLayout.LayoutParams(dp(8), dp(8)).apply { marginEnd = dp(8) })
-            addView(Ui.text(context, getString(R.string.status_since, label, since), 15f, Ui.MUTED))
+            addView(Ui.text(context, getString(R.string.status_since, label, since) + until, 15f, Ui.MUTED))
         }
     }
 
@@ -549,10 +550,15 @@ class AdminActivity : PinOnceActivity() {
         finish()
     }
 
-    private fun exitSimpleMode() = protectedAction {
+    /** The PIN comes last: the time may be chosen by anyone. */
+    private fun exitSimpleMode() {
+        DurationDialog.show(this, getString(R.string.normal_mode)) { until -> protectedAction { exitSimpleMode(until) } }
+    }
+
+    private fun exitSimpleMode(until: Long?) {
         Stats.countExit(this)
         Focus.stop(this, prefs, all = true)
-        prefs.unlocked = true
+        prefs.unlock(until)
         // HomeActivity ends the full lock and opens normal mode.
         startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         finish()

@@ -24,7 +24,7 @@ import com.modosimples.launcher.Ui.dp
 
 /**
  * Home screen. In simple mode it shows only the chosen apps, in large tiles.
- * To leave: touch and hold the lock and enter the PIN.
+ * To leave: touch and hold the lock, choose for how long and enter the PIN.
  * In focus mode it shows the apps of the focus list, whatever the mode underneath.
  * In normal mode, forwards to the chosen launcher (or shows all apps).
  */
@@ -33,7 +33,7 @@ class HomeActivity : Activity() {
     private lateinit var prefs: Prefs
     private lateinit var screen: SimpleScreenView
 
-    /** App menu action waiting for the PIN. */
+    /** App menu action, or leaving simple mode, waiting for the PIN. */
     private var pendingAction: (() -> Unit)? = null
     /** true right after opening a system screen allowed under full lock. */
     private var openingExternal = false
@@ -137,8 +137,7 @@ class HomeActivity : Activity() {
                 Toast.makeText(this@HomeActivity, getString(R.string.exit_hold_toast), Toast.LENGTH_SHORT).show()
             }
             setOnLongClickListener {
-                @Suppress("DEPRECATION")
-                startActivityForResult(PinActivity.verify(this@HomeActivity), REQ_UNLOCK)
+                chooseNormalTime()
                 true
             }
         }
@@ -160,12 +159,29 @@ class HomeActivity : Activity() {
         if (blockedPackage != null) showBlockedPopup() else checkUsageAccess()
     }
 
+    /** Leaves simple mode: first for how long, then the PIN. */
+    private fun chooseNormalTime() {
+        menu?.dismiss()
+        Theme.refresh(this)
+        // This screen is always dark underneath; the dialog follows the app theme, as in the settings.
+        val ui = ContextThemeWrapper(this, if (Theme.current.light) R.style.AppTheme_Light else R.style.AppTheme)
+        Fonts.applyTo(ui.theme, prefs.appFont)
+        val dialog = DurationDialog.show(ui, getString(R.string.normal_mode)) { until ->
+            withPin(true) {
+                Stats.countExit(this)
+                prefs.unlock(until) // onResume takes care of the rest
+            }
+        }
+        dialog.setOnDismissListener { if (menu === dialog) menu = null }
+        menu = dialog
+    }
+
     // ---------- Focus mode ----------
 
     private fun showFocusText(focus: FocusSession?) {
         screen.focusText.visibility = if (focus != null) View.VISIBLE else View.GONE
         if (focus == null) return
-        val until = Focus.untilText(this, focus)
+        val until = Focus.untilText(this, focus.until)
         screen.focusText.text = if (focus.until == null) getString(R.string.focus_active, focus.list.name)
         else getString(R.string.focus_active, focus.list.name) + "\n" + until
     }
@@ -433,10 +449,6 @@ class HomeActivity : Activity() {
                 prefs.unlocked = true
                 startActivity(Intent(this, AdminActivity::class.java))
             }
-            REQ_UNLOCK -> {
-                Stats.countExit(this)
-                prefs.unlocked = true // onResume takes care of the rest
-            }
             REQ_END_FOCUS -> Focus.stop(this, prefs) // onResume shows the mode underneath
             REQ_APP_ACTION -> {
                 val action = pendingAction
@@ -561,9 +573,8 @@ class HomeActivity : Activity() {
         /** Package the protection closed (for the notice on the simple screen). */
         const val EXTRA_BLOCKED = "blocked"
         private const val REQ_SETUP = 1
-        private const val REQ_UNLOCK = 2
-        private const val REQ_APP_ACTION = 3
-        private const val REQ_END_FOCUS = 4
+        private const val REQ_APP_ACTION = 2
+        private const val REQ_END_FOCUS = 3
         /** "Not now": asks again after a day. */
         private const val SNOOZE_MS = 24L * 3600_000L
     }

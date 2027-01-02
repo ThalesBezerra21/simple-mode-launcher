@@ -21,7 +21,8 @@ import android.os.Looper
  *
  * - Normal mode: shows a "Back to simple mode" notification and, if the option is on, goes back to
  *   simple mode as soon as the screen turns off. (A regular receiver isn't enough: Android freezes
- *   the launcher process while another launcher is in use.)
+ *   the launcher process while another launcher is in use.) It also goes back when the time chosen
+ *   for normal mode is up.
  * - Focus mode: shows the permanent notification that ends it, and ends it when the time is up.
  *
  * It's a single service because Android doesn't let an app start another foreground service from
@@ -73,7 +74,7 @@ class NormalModeService : Service() {
         val focus = prefs.focus
         when {
             focus != null -> show(FOCUS_ID, focus) { focusNotification(focus) }
-            prefs.unlocked -> show(NORMAL_ID, NORMAL_ID) { normalNotification() }
+            prefs.unlocked -> show(NORMAL_ID, prefs.normalUntil) { normalNotification(prefs.normalUntil) }
             else -> stopSelf()
         }
     }
@@ -86,7 +87,7 @@ class NormalModeService : Service() {
     private var shown: Any? = null
 
     /** Posts the notification [id], built by [build], unless the one on screen already shows [state]. */
-    private fun show(id: Int, state: Any, build: () -> Notification) {
+    private fun show(id: Int, state: Any?, build: () -> Notification) {
         val key = listOf(id, state, resources.configuration.locales)
         if (key == shown) return
         val notification = build()
@@ -112,19 +113,25 @@ class NormalModeService : Service() {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
     )
 
-    private fun normalNotification() = builder(NORMAL_CHANNEL, getString(R.string.normal_mode))
+    private fun normalNotification(until: Long?) = builder(NORMAL_CHANNEL, getString(R.string.normal_mode))
         .setSmallIcon(R.drawable.ic_launcher_foreground)
         .setContentTitle(getString(R.string.normal_mode_active))
-        .setContentText(getString(R.string.tap_to_return))
+        .setContentText(listOfNotNull(until?.let { Focus.untilText(this, it) }, getString(R.string.tap_to_return)).joinToString("  ·  "))
         .setContentIntent(openHome(0, HomeActivity.EXTRA_LOCK))
+        .countDown(until)
         .build()
+
+    /** Shows the time left, if there's an end. */
+    private fun Notification.Builder.countDown(until: Long?) =
+        if (until == null) setShowWhen(false)
+        else setWhen(until).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
 
     /** Stays while focus mode is on: tap opens the home screen, the button ends it. */
     private fun focusNotification(focus: FocusSession): Notification {
         val b = builder(FOCUS_CHANNEL, getString(R.string.focus_mode))
             .setSmallIcon(R.drawable.ic_focus)
             .setContentTitle(getString(R.string.focus_active, focus.list.name))
-            .setContentText(Focus.untilText(this, focus))
+            .setContentText(Focus.untilText(this, focus.until))
             .setContentIntent(openHome(1))
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setCategory(Notification.CATEGORY_STATUS)
@@ -136,11 +143,7 @@ class NormalModeService : Service() {
             .setDeleteIntent(PendingIntent.getService(this, 0,
                 Intent(this, NormalModeService::class.java).putExtra(EXTRA_REPOST, true),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
-        if (focus.until != null) {
-            b.setWhen(focus.until).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
-        } else {
-            b.setShowWhen(false)
-        }
+        b.countDown(focus.until)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
         }
