@@ -60,6 +60,8 @@ abstract class AppTest {
         prefs.focusHelpSeen = true
         allowDnd(true)
         ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        // Never looks for updates by itself: the real answer from GitHub would replace the version a test saved.
+        app.getSharedPreferences("updates", 0).edit().putLong("last_check", Long.MAX_VALUE).commit()
     }
 
     @After
