@@ -2,14 +2,17 @@ package com.modosimples.launcher
 
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.text.format.Formatter
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -24,6 +27,7 @@ class UpdateActivity : PinOnceActivity() {
 
     private lateinit var prefs: Prefs
     private lateinit var button: Button
+    private lateinit var progress: ProgressBar
     private lateinit var status: TextView
     private var release: Updates.Release? = null
     private val listener: () -> Unit = { render() }
@@ -57,6 +61,15 @@ class UpdateActivity : PinOnceActivity() {
             (layoutParams as LinearLayout.LayoutParams).topMargin = dp(24)
         }
         content.addView(button)
+        progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            progressTintList = ColorStateList.valueOf(Ui.ACCENT)
+            progressBackgroundTintList = ColorStateList.valueOf(Ui.MUTED)
+            indeterminateTintList = ColorStateList.valueOf(Ui.ACCENT)
+            visibility = View.GONE
+        }
+        content.addView(progress, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            .apply { topMargin = dp(12) })
         status = Ui.text(this, "", 15f, Ui.MUTED).apply {
             gravity = Gravity.CENTER
             setPadding(dp(4), dp(12), dp(4), 0)
@@ -84,9 +97,12 @@ class UpdateActivity : PinOnceActivity() {
 
     private fun render() {
         val rel = release ?: return
+        progress.visibility = if (Updates.state is Updates.State.Downloading) View.VISIBLE else View.GONE
         when (val s = Updates.state) {
             is Updates.State.Downloading -> {
                 val pct = if (s.total > 0) (s.done * 100 / s.total).toInt() else 0
+                progress.isIndeterminate = s.total <= 0
+                progress.progress = pct
                 button.text = getString(R.string.cancel)
                 status.text = getString(R.string.update_downloading, pct)
                 status.setTextColor(Ui.MUTED)
