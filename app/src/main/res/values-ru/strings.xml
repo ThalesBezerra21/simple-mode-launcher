@@ -172,9 +172,9 @@
         <item quantity="other">Сегодня простой режим отключали %d раза.</item>
     </plurals>
     <string name="stats_desc_no_access">Время использования недоступно: доступ к данным об использовании не разрешён.</string>
-    <string name="stats_desc_times">Время в простом режиме: %1$s. Время в обычном режиме: %2$s.</string>
     <string name="usage_header">ВРЕМЯ ИСПОЛЬЗОВАНИЯ</string>
     <string name="usage_by_app">Посмотреть по дням и приложениям</string>
+    <string name="usage_by_mode">По режимам</string>
     <string name="usage_title">Время использования</string>
     <string name="usage_empty">В этот день не использовалось.</string>
     <string name="usage_hint">Нажмите на день, час или приложение, чтобы увидеть только его.</string>

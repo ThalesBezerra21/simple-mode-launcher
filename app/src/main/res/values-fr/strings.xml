@@ -169,9 +169,9 @@
         <item quantity="other">Aujourd\'hui : le mode simple a été désactivé %d fois.</item>
     </plurals>
     <string name="stats_desc_no_access">Temps d\'utilisation indisponible : l\'accès aux données d\'utilisation n\'a pas été autorisé.</string>
-    <string name="stats_desc_times">Temps d\'utilisation en mode simple : %1$s. Temps d\'utilisation en mode normal : %2$s.</string>
     <string name="usage_header">TEMPS D\'UTILISATION</string>
     <string name="usage_by_app">Voir par jour et application</string>
+    <string name="usage_by_mode">Par mode</string>
     <string name="usage_title">Temps d\'utilisation</string>
     <string name="usage_empty">Aucune utilisation ce jour-là.</string>
     <string name="usage_hint">Touchez un jour, une heure ou une application pour ne voir que cela.</string>
