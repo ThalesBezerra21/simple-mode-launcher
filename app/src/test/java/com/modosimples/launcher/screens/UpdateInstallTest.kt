@@ -25,8 +25,8 @@ import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 
 /**
- * Installing an update in simple mode. After the confirmation, Play Protect may check the app on a
- * screen of its own, which belongs to the Play Store.
+ * Installing an update in simple mode. After the confirmation, a system app (Play Protect or the
+ * manufacturer's) may check the update on a screen of its own.
  */
 class UpdateInstallTest : UsagePhone() {
 
@@ -37,7 +37,8 @@ class UpdateInstallTest : UsagePhone() {
         // The simulated installer answers right away; here only [report] does.
         shadowOf(app).registeredReceivers.map { it.broadcastReceiver }.filterIsInstance<Updates.InstallReceiver>()
             .forEach { app.unregisterReceiver(it) }
-        installSystemApp(PLAY_STORE)
+        installSystemApp(CHECKER)
+        checksInstalls(CHECKER)
         installSystemApp(OTHER_STORE)
         app.getSharedPreferences("updates", 0).edit().putString("version", "99.0.0").putString("apk_url", "https://example.com/a.apk").commit()
         Updates.apkFile(app).apply { parentFile!!.mkdirs(); writeText("apk") }
@@ -57,6 +58,16 @@ class UpdateInstallTest : UsagePhone() {
             addIntentFilterForActivity(launcher, IntentFilter(Intent.ACTION_MAIN).apply {
                 addCategory(Intent.CATEGORY_LAUNCHER)
                 addCategory(Intent.CATEGORY_INFO)
+            })
+        }
+    }
+
+    private fun checksInstalls(pkg: String) {
+        val receiver = ComponentName(pkg, "$pkg.Check")
+        shadowOf(app.packageManager).run {
+            addReceiverIfNotPresent(receiver)
+            addIntentFilterForReceiver(receiver, IntentFilter(Intent.ACTION_PACKAGE_NEEDS_VERIFICATION).apply {
+                addDataType("application/vnd.android.package-archive")
             })
         }
     }
@@ -95,10 +106,10 @@ class UpdateInstallTest : UsagePhone() {
 
     private val Activity.button get() = root.all<Button>().first()
 
-    @Test fun playProtectCanCheckTheUpdate() {
-        assertTrue("the Play Store isn't in simple mode", isClosed(PLAY_STORE))
+    @Test fun systemAppCanCheckTheUpdate() {
+        assertTrue("it isn't in simple mode", isClosed(CHECKER))
         install()
-        assertFalse(isClosed(PLAY_STORE))
+        assertFalse(isClosed(CHECKER))
         assertTrue("only what Android needs to install", isClosed(OTHER_STORE))
     }
 
@@ -117,18 +128,18 @@ class UpdateInstallTest : UsagePhone() {
         assertEquals(Updates.State.Idle, Updates.state)
     }
 
-    @Test fun playStoreIsBlockedAgainWhenTheInstallEnds() {
+    @Test fun checkerIsBlockedAgainWhenTheInstallEnds() {
         install()
         report(PackageInstaller.STATUS_FAILURE_ABORTED)
-        assertTrue(isClosed(PLAY_STORE))
+        assertTrue(isClosed(CHECKER))
     }
 
-    @Test fun playStoreIsBlockedAgainAfterTenMinutesWithoutAnAnswer() {
+    @Test fun checkerIsBlockedAgainAfterTenMinutesWithoutAnAnswer() {
         install()
         SystemClock.setCurrentTimeMillis(SystemClock.elapsedRealtime() + 9 * MINUTE)
-        assertFalse(isClosed(PLAY_STORE))
+        assertFalse(isClosed(CHECKER))
         SystemClock.setCurrentTimeMillis(SystemClock.elapsedRealtime() + MINUTE)
-        assertTrue(isClosed(PLAY_STORE))
+        assertTrue(isClosed(CHECKER))
     }
 
     @Test fun installWithoutAnAnswerCanBeCanceledAndTriedAgain() {
@@ -140,7 +151,7 @@ class UpdateInstallTest : UsagePhone() {
         idle()
         assertEquals(Updates.State.Idle, Updates.state)
         assertTrue("nothing left waiting in Android", installer.mySessions.isEmpty())
-        assertTrue(isClosed(PLAY_STORE))
+        assertTrue(isClosed(CHECKER))
 
         install()
         assertEquals(Updates.State.Installing, Updates.state)
@@ -158,7 +169,7 @@ class UpdateInstallTest : UsagePhone() {
     }
 
     private companion object {
-        const val PLAY_STORE = "com.android.vending"
+        const val CHECKER = "install.checker"
         const val OTHER_STORE = "other.store"
     }
 }
