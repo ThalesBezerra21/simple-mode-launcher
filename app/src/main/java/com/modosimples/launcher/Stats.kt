@@ -22,14 +22,20 @@ import java.util.Locale
  */
 object Stats {
 
-    /** [hasAccess] = false when the permission is missing; the times then stay at zero. */
+    /**
+     * [simpleMs] and [normalMs] are the times outside focus mode.
+     * [hasAccess] = false when the permission is missing; the times then stay at zero.
+     */
     data class Day(
         val simpleMs: Long, val normalMs: Long, val exits: Int, val hasAccess: Boolean,
         /** true = times still being computed ([quick]); only the exits are valid. */
         val loading: Boolean = false,
         /** Usage time while each focus list was on, by the id of the list; only of the lists that were on today. */
         val focusMs: Map<String, Long> = emptyMap(),
-    )
+    ) {
+        val focusTotalMs get() = focusMs.values.sum()
+        val totalMs get() = simpleMs + normalMs + focusTotalMs
+    }
 
     /**
      * Instant version of [today]: exits and permission, without the times (which read the system
@@ -222,21 +228,22 @@ object Stats {
         var simple = 0L
         var normal = 0L
         val uses = activeIntervals(readEvents(ctx, dayStart, now), dayStart, now)
+        val focus = Focus.lists(prefs).associate { it.id to FocusHistory.on(ctx, it.id, Clock.today()) }.filterValues { it.isNotEmpty() }
+        val focusTimes = focus.values.flatten()
         for (r in uses) {
-            // Splits the usage interval across the periods of each mode.
+            // Splits the usage interval across the periods of each mode. Focus mode has its own time.
             var t = r.first
             while (t <= r.last) {
                 val idx = log.indexOfLast { it.at <= t }
                 val isNormal = if (idx >= 0) log[idx].normal else !log.first().normal
                 val next = log.getOrNull(idx + 1)?.at ?: Long.MAX_VALUE
                 val end = minOf(r.last + 1, next)
-                if (isNormal) normal += end - t else simple += end - t
+                val outsideFocus = end - t - overlap(listOf(t until end), focusTimes)
+                if (isNormal) normal += outsideFocus else simple += outsideFocus
                 t = end
             }
         }
-        val focus = Focus.lists(prefs).associate { it.id to FocusHistory.on(ctx, it.id, Clock.today()) }
-            .filterValues { it.isNotEmpty() }.mapValues { (_, times) -> overlap(uses, times) }
-        return Day(simple, normal, exits, hasAccess = true, focusMs = focus)
+        return Day(simple, normal, exits, hasAccess = true, focusMs = focus.mapValues { (_, times) -> overlap(uses, times) })
     }
 
     /** How much of [uses] is within [times]. */

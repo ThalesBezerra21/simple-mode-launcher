@@ -75,36 +75,45 @@ class FocusSummaryTest : UsagePhone() {
         assertFalse(screen.isAboutFocus())
     }
 
-    private val focusHeader get() = app.getString(R.string.focus_use_today).uppercase()
-    private fun Activity.timeOf(list: String) = root.texts().let { it[it.indexOf(list) + 1] }
+    private fun Activity.timeOf(name: String) = root.texts().let { it[it.indexOf(name) + 1] }
+    /** Widths of the colored parts of the bar of the modes. */
+    private fun Activity.bar() = root.all<LinearLayout>().first { it.clipToOutline && it.height == (8 * resources.displayMetrics.density).toInt() }
+        .let { bar -> (0 until bar.childCount).map { bar.getChildAt(it).width.toDouble() / bar.width } }
 
-    @Test fun summaryOfTheDayShowsThePhoneUseDuringEachList() {
+    /** 65 min of use: 40 in normal mode and 25 with "Work" on. */
+    @Test fun summaryOfTheDaySplitsTheTotalBetweenTheModes() {
         Focus.start(app, prefs, find("rest")!!, null)
         setTime(WEDNESDAY, 21, 10)
         Focus.stop(app, prefs)
         val screen = settings()
-        assertTrue(focusHeader in screen.root.texts())
-        assertEquals("only the use while it was on", "25 min", screen.timeOf("Work"))
+        assertEquals("the total", "1 h 05 min", screen.timeOf(string(R.string.usage_header)))
+        assertEquals("0 min", screen.timeOf(string(R.string.simple_mode)))
+        assertEquals("40 min", screen.timeOf(string(R.string.normal_mode)))
+        assertEquals("25 min", screen.timeOf(string(R.string.focus_mode)))
+        assertEquals("25 min", screen.timeOf("Work"))
         assertEquals("on, but the phone wasn't used", "0 min", screen.timeOf("Rest"))
-        assertTrue("read aloud too", screen.root.all<LinearLayout>().any {
-            "${string(R.string.focus_use_today)}: Work, 25 min; Rest, 0 min." in it.contentDescription?.toString().orEmpty()
-        })
+        val (normal, focus) = screen.bar().also { assertEquals(2, it.size) }
+        assertEquals(40 / 65.0, normal, 0.01)
+        assertEquals(25 / 65.0, focus, 0.01)
+        val description = screen.root.all<LinearLayout>().mapNotNull { it.contentDescription?.toString() }.first { "Work" in it }
+        assertTrue(description, "${string(R.string.usage_title)}: 1 h 05 min." in description)
+        assertTrue(description, "${string(R.string.focus_mode)}: 25 min. Work, 25 min; Rest, 0 min." in description)
     }
 
-    @Test fun withoutUsageAccessTheDayHasNoUseByList() {
+    @Test fun withoutUsageAccessTheDayHasNoTimes() {
         Focus.stop(app, prefs)
         allowUsageAccess(false)
         val texts = settings().root.texts()
         assertTrue(string(R.string.allow_usage_access) in texts)
-        assertFalse(focusHeader in texts)
+        assertFalse("Work" in texts)
     }
 
-    @Test fun listThatWasNotOnTodayIsNotInTheSummary() {
+    @Test fun dayWithoutFocusHasOnlyTheOtherModes() {
         Focus.stop(app, prefs)
-        assertFalse("Rest" in settings().root.texts())
+        assertFalse("wasn't on today", "Rest" in settings().root.texts())
         Focus.delete(app, prefs, "work")
         val texts = settings().root.texts()
-        assertTrue(string(R.string.usage_header) in texts)
-        assertFalse("no list, no section", focusHeader in texts)
+        assertTrue(string(R.string.normal_mode) in texts)
+        assertFalse(string(R.string.focus_mode) in texts)
     }
 }

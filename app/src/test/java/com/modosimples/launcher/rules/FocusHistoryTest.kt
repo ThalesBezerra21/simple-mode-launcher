@@ -146,6 +146,21 @@ class FocusHistoryTest : UsagePhone() {
         setTime(WEDNESDAY, 21)
         val day = Stats.today(app, prefs)
         assertEquals(mapOf("a" to 20L, "b" to 20L), day.focusMs.mapValues { Math.round(it.value / MINUTE.toDouble()) })
-        assertEquals("still part of the total", 50L, Math.round((day.simpleMs + day.normalMs) / MINUTE.toDouble()))
+        assertEquals("the use outside focus mode", 10L, Math.round((day.simpleMs + day.normalMs) / MINUTE.toDouble()))
+        assertEquals(50L, Math.round(day.totalMs / MINUTE.toDouble()))
+    }
+
+    @Test fun focusTimeIsTakenFromTheModeItWasOnIn() {
+        saveList("a")
+        prefs.unlocked = true
+        setTime(WEDNESDAY, 12)
+        prefs.unlocked = false
+        use(9 * 60, "chat" to 30)
+        use(13 * 60, "chat" to 30)
+        startAt(13, "a")
+        stopAt(13, 10)
+        setTime(WEDNESDAY, 21)
+        val day = Stats.today(app, prefs)
+        assertEquals(listOf(30L, 20L, 10L), listOf(day.normalMs, day.simpleMs, day.focusTotalMs).map { Math.round(it / MINUTE.toDouble()) })
     }
 }

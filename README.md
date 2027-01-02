@@ -95,8 +95,8 @@ hour to see only its apps, or an app to see only that app in both charts. The ar
 four weeks. Android itself forgets these events after a few days, so the app saves the totals of
 each day, only on the phone.
 
-When focus mode was on today, the same summary also shows how long the phone was used while each
-focus list was on. That time is part of the usage time of the modes above it.
+The summary highlights the total and splits it between simple mode, normal mode and, on the days it
+was on, focus mode, with the time of each list. The use during focus mode counts only as focus mode.
 
 During focus mode the summary is about the list in use: how long it has been on today, in each of
 the last seven days and in all of them, and how long the phone was used today while it was on. Only
