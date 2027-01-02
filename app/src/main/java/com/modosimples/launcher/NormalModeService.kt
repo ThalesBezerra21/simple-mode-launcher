@@ -21,8 +21,8 @@ import android.os.Looper
  *
  * - Normal mode: shows a "Back to simple mode" notification and, if the option is on, goes back to
  *   simple mode as soon as the screen turns off. (A regular receiver isn't enough: Android freezes
- *   the launcher process while another launcher is in use.) It also goes back when the time chosen
- *   for normal mode is up.
+ *   the launcher process while another launcher is in use.) With a time chosen for normal mode, it
+ *   goes back when that time is up instead.
  * - Focus mode: shows the permanent notification that ends it, and ends it when the time is up.
  *
  * It's a single service because Android doesn't let an app start another foreground service from
@@ -36,7 +36,9 @@ class NormalModeService : Service() {
 
     private val screen = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action == Intent.ACTION_SCREEN_OFF && prefs.autoLockOnScreenOff && prefs.unlocked) {
+            // A time chosen for normal mode comes before the option: it stays on until then.
+            if (intent.action == Intent.ACTION_SCREEN_OFF && prefs.autoLockOnScreenOff && prefs.unlocked &&
+                prefs.normalUntil == null) {
                 prefs.unlocked = false
                 // In focus mode the screen stays as it is; simple mode comes when it ends.
                 if (prefs.focus == null) goHome(this@NormalModeService)

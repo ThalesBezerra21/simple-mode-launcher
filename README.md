@@ -102,8 +102,8 @@ the last one needs usage access. The app counts these times since the version th
 In normal mode there is a "Tap to return to simple mode" notification, and the app also returns
 to simple mode on its own when the screen turns off (this can be turned off in the settings).
 Leaving simple mode asks for how long, with the same options as focus mode: when the time is up,
-simple mode comes back by itself, even in the middle of an app. If the screen turns off first, the
-setting above still applies.
+simple mode comes back by itself, even in the middle of an app. Until then, turning the screen off
+doesn't end normal mode; the setting above applies only to "Until I turn it off".
 If no launcher is chosen for normal mode, the app shows a list of all apps with a search bar at
 the top (accent-insensitive; "Go" on the keyboard opens the first result).
 The "Simple Mode" icon in the app drawer opens the settings.

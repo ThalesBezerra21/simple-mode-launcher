@@ -1,6 +1,7 @@
 package com.modosimples.launcher.rules
 
 import android.app.Notification
+import android.content.Intent
 import com.modosimples.launcher.AppTest
 import com.modosimples.launcher.Clock
 import com.modosimples.launcher.Focus
@@ -48,6 +49,20 @@ class NormalModeTimeTest : AppTest() {
         assertTrue("asks for the PIN again", prefs.pinLocked)
         Focus.sync(app, prefs)
         assertEquals("counts only until the planned end", millis(WEDNESDAY, 9), prefs.modeSince)
+    }
+
+    @Test fun screenOffDoesNotEndItBeforeTheChosenTime() {
+        assertTrue(prefs.autoLockOnScreenOff)
+        prefs.unlock(Clock.now() + HOUR)
+        startService()
+        passTime(HOUR / 2)
+        app.sendBroadcast(Intent(Intent.ACTION_SCREEN_OFF))
+        idle()
+        assertTrue(prefs.unlocked)
+        assertNull(shadowOf(app).nextStartedActivity)
+        passTime(HOUR / 2)
+        assertFalse(prefs.unlocked)
+        assertTrue(homeOpened())
     }
 
     @Test fun withoutATimeStaysOn() {
