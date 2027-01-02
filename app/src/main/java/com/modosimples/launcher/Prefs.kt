@@ -17,19 +17,45 @@ class Prefs(ctx: Context) : ScreenLook {
         set(v) = sp.edit().putString(KEY_APPS, v.joinToString(",")).apply()
 
     /**
-     * true = normal mode unlocked; false = simple mode.
-     * Saved with commit() on purpose: the mode change can't be lost if the process dies right after.
+     * true = normal mode unlocked; false = simple mode, also when the time chosen in [unlock] is up.
+     * Setting it takes that time away: normal mode then stays until it's turned off.
      */
-    @set:android.annotation.SuppressLint("ApplySharedPref")
     var unlocked: Boolean
-        get() = sp.getBoolean(KEY_UNLOCKED, false)
-        set(v) {
-            val old = unlocked
-            if (old == v) return
-            val now = Clock.now()
-            Stats.logModeChange(app, normal = v, at = now)
-            sp.edit().putBoolean(KEY_UNLOCKED, v).putLong(KEY_MODE_SINCE, now).commit()
+        get() = sp.getBoolean(KEY_UNLOCKED, false) && !normalIsOver()
+        set(v) = setMode(normal = v, until = null)
+
+    /** End of the normal mode in use, or null = until it's turned off (or simple mode is on). */
+    val normalUntil: Long? get() = sp.getLong(KEY_NORMAL_UNTIL, 0).takeIf { it != 0L }
+
+    private fun normalIsOver() = normalUntil?.let { Clock.now() >= it } == true
+
+    /** Turns normal mode on. [until] null = until it's turned off; if it passed while the PIN was typed, does nothing. */
+    fun unlock(until: Long?) {
+        if (until == null || until > Clock.now()) setMode(normal = true, until)
+    }
+
+    /** Records the return to simple mode, at the planned time, if the one of normal mode is up. */
+    fun endNormalIfOver(): Boolean {
+        if (!normalIsOver()) return false
+        saveMode(normal = false, until = null, at = normalUntil!!)
+        return true
+    }
+
+    private fun setMode(normal: Boolean, until: Long?) {
+        endNormalIfOver()
+        if (unlocked != normal || normalUntil != until) saveMode(normal, until, Clock.now())
+    }
+
+    /** Saved with commit() on purpose: the mode change can't be lost if the process dies right after. */
+    @android.annotation.SuppressLint("ApplySharedPref")
+    private fun saveMode(normal: Boolean, until: Long?, at: Long) {
+        val edit = sp.edit().putLong(KEY_NORMAL_UNTIL, until ?: 0)
+        if (sp.getBoolean(KEY_UNLOCKED, false) != normal) {
+            Stats.logModeChange(app, normal, at)
+            edit.putBoolean(KEY_UNLOCKED, normal).putLong(KEY_MODE_SINCE, at)
         }
+        edit.commit()
+    }
 
     // ---------- Focus mode (see [Focus]) ----------
 
@@ -218,6 +244,7 @@ class Prefs(ctx: Context) : ScreenLook {
     companion object {
         private const val KEY_APPS = "allowed_apps"
         private const val KEY_UNLOCKED = "unlocked"
+        private const val KEY_NORMAL_UNTIL = "normal_until"
         private const val KEY_MODE_SINCE = "mode_since"
         private const val KEY_NORMAL_LAUNCHER = "normal_launcher"
         private const val KEY_FOCUS_LISTS = "focus_lists"

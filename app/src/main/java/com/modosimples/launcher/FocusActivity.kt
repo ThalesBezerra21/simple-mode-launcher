@@ -1,16 +1,10 @@
 package com.modosimples.launcher
 
-import android.app.AlertDialog
 import android.app.Dialog
-import android.app.TimePickerDialog
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.Drawable
-import android.icu.text.MeasureFormat
-import android.icu.util.Measure
-import android.icu.util.MeasureUnit
 import android.os.Bundle
-import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -19,8 +13,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import com.modosimples.launcher.Ui.dp
 import com.modosimples.launcher.Ui.padForSystemBars
-import java.util.Calendar
-import java.util.Locale
 
 /** Focus mode: tap a list to start it; create, edit and delete lists (see [Focus]). */
 class FocusActivity : ThemedActivity() {
@@ -138,7 +130,7 @@ class FocusActivity : ThemedActivity() {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(20), dp(18), dp(20), dp(18))
         addView(Ui.text(context, getString(R.string.focus_active, focus.list.name), 20f, bold = true))
-        addView(Ui.text(context, Focus.untilText(context, focus), 16f, Ui.MUTED).apply { setPadding(0, dp(2), 0, dp(4)) })
+        addView(Ui.text(context, Focus.untilText(context, focus.until), 16f, Ui.MUTED).apply { setPadding(0, dp(2), 0, dp(4)) })
         addView(Ui.button(context, getString(R.string.focus_end), Ui.ACCENT) {
             val action = {
                 Focus.stop(this@FocusActivity, prefs)
@@ -155,7 +147,7 @@ class FocusActivity : ThemedActivity() {
     private fun listRow(list: FocusList, count: Int, icons: List<Drawable>): View = card().apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        setOnClickListener { chooseDuration(list) }
+        setOnClickListener { DurationDialog.show(context, list.name) { start(list, it) } }
         addView(LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             addView(LinearLayout(context).apply {
@@ -233,37 +225,6 @@ class FocusActivity : ThemedActivity() {
 
     // ---------- Start ----------
 
-    private fun chooseDuration(list: FocusList) {
-        val format = MeasureFormat.getInstance(Locale.getDefault(), MeasureFormat.FormatWidth.WIDE)
-        val labels = MINUTES.map {
-            format.format(if (it < 60) Measure(it, MeasureUnit.MINUTE) else Measure(it / 60, MeasureUnit.HOUR))
-        } + getString(R.string.focus_choose_time) + getString(R.string.focus_until_off)
-        AlertDialog.Builder(this)
-            .setTitle(getString(R.string.focus_how_long, list.name))
-            .setItems(labels.toTypedArray()) { _, which ->
-                when (which) {
-                    in MINUTES.indices -> start(list, Clock.now() + MINUTES[which] * 60_000L)
-                    MINUTES.size -> chooseEndTime(list)
-                    else -> start(list, null)
-                }
-            }
-            .setNegativeButton(getString(R.string.cancel), null)
-            .show()
-    }
-
-    private fun chooseEndTime(list: FocusList) {
-        val suggestion = Clock.calendar().apply { add(Calendar.HOUR_OF_DAY, 1) }
-        TimePickerDialog(this, { _, hour, minute ->
-            val end = Clock.calendar().apply {
-                set(Calendar.HOUR_OF_DAY, hour); set(Calendar.MINUTE, minute)
-                set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
-                // A time that has already passed today means tomorrow.
-                if (timeInMillis <= Clock.now()) add(Calendar.DAY_OF_YEAR, 1)
-            }
-            start(list, end.timeInMillis)
-        }, suggestion.get(Calendar.HOUR_OF_DAY), suggestion.get(Calendar.MINUTE), DateFormat.is24HourFormat(this)).show()
-    }
-
     /** The PIN comes last, right before starting: simple mode may come back with the dialogs open. */
     private fun start(list: FocusList, until: Long?) {
         // With full lock on, the system screen can't open: starts without it.
@@ -312,7 +273,6 @@ class FocusActivity : ThemedActivity() {
     }
 
     companion object {
-        private val MINUTES = listOf(15, 30, 60, 120, 240)
         private const val MAX_ICONS = 6
         private const val REQ_PIN = 1
     }
