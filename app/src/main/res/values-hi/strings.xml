@@ -256,6 +256,7 @@
     <string name="focus_until">%1$s तक</string>
     <string name="focus_active">फ़ोकस: %1$s</string>
     <string name="focus_active_today">आज चालू रही</string>
+    <string name="focus_time_header">फ़ोकस चालू रहने का समय</string>
     <string name="focus_use_today">आज फ़ोकस के दौरान फ़ोन का इस्तेमाल</string>
     <string name="last_7_days">पिछले 7 दिन</string>
     <string name="focus_end">फ़ोकस मोड बंद करें</string>

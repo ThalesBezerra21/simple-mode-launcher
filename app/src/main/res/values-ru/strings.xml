@@ -262,6 +262,7 @@
     <string name="focus_until">До %1$s</string>
     <string name="focus_active">Фокусировка: %1$s</string>
     <string name="focus_active_today">Включён сегодня</string>
+    <string name="focus_time_header">ВРЕМЯ АКТИВНОЙ ФОКУСИРОВКИ</string>
     <string name="focus_use_today">Использование телефона в фокусе сегодня</string>
     <string name="last_7_days">Последние 7 дней</string>
     <string name="focus_end">Завершить фокусировку</string>

@@ -1,6 +1,7 @@
 package com.modosimples.launcher.screens
 
 import android.app.Activity
+import android.widget.LinearLayout
 import com.modosimples.launcher.AdminActivity
 import com.modosimples.launcher.ChartColumn
 import com.modosimples.launcher.Focus
@@ -72,5 +73,36 @@ class FocusSummaryTest : UsagePhone() {
         passTime(31_000) // the open screen updates the numbers by itself
         waitUntil("summary of the day") { string(R.string.usage_header) in screen.root.texts() }
         assertFalse(screen.isAboutFocus())
+    }
+
+    private fun Activity.timeOf(list: String) = root.texts().let { it[it.indexOf(list) + 1] }
+
+    @Test fun summaryOfTheDayShowsHowLongEachListWasOn() {
+        Focus.start(app, prefs, find("rest")!!, null)
+        setTime(WEDNESDAY, 21, 10)
+        Focus.stop(app, prefs)
+        val screen = settings()
+        assertTrue(string(R.string.focus_time_header) in screen.root.texts())
+        assertEquals("2 h 00 min", screen.timeOf("Work"))
+        assertEquals("10 min", screen.timeOf("Rest"))
+        assertTrue("read aloud too", screen.root.all<LinearLayout>().any {
+            "${string(R.string.focus_active, "Work")}, 2 h 00 min." in it.contentDescription?.toString().orEmpty()
+        })
+    }
+
+    @Test fun listTimesDoNotNeedUsageAccess() {
+        Focus.stop(app, prefs)
+        allowUsageAccess(false)
+        val screen = settings()
+        assertTrue(string(R.string.allow_usage_access) in screen.root.texts())
+        assertEquals("2 h 00 min", screen.timeOf("Work"))
+    }
+
+    @Test fun dayWithoutFocusHasNoListTimes() {
+        Focus.stop(app, prefs)
+        Focus.delete(app, prefs, "work")
+        val texts = settings().root.texts()
+        assertTrue(string(R.string.usage_header) in texts)
+        assertFalse(string(R.string.focus_time_header) in texts)
     }
 }

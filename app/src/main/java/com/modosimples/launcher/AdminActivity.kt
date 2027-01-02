@@ -329,11 +329,7 @@ class AdminActivity : PinOnceActivity() {
             getString(R.string.last_7_days) to ChartPlot.duration(week.values.sum()),
             (getString(R.string.focus_use_today) to (use?.let { ChartPlot.duration(it) } ?: "…")).takeIf { hasAccess },
         )
-        for ((label, value) in rows) card.addView(LinearLayout(this).apply {
-            setPadding(0, dp(8), 0, 0)
-            addView(Ui.text(context, label, 15f, Ui.MUTED), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(Ui.text(context, value, 15f, Ui.TEXT, bold = true).apply { setPadding(dp(12), 0, 0, 0) })
-        })
+        for ((label, value) in rows) card.addView(valueRow(label, value))
         card.contentDescription = (listOf(getString(R.string.focus_active, list.name), getString(R.string.focus_active_today) + ", " + active) +
             rows.filter { it.second != "…" }.map { (label, value) -> "$label, $value" }).joinToString(". ")
         if (hasAccess) linkToUsage(card) else {
@@ -341,6 +337,23 @@ class AdminActivity : PinOnceActivity() {
             askForUsageAccess(card)
         }
         return card
+    }
+
+    private fun valueRow(label: String, value: String) = LinearLayout(this).apply {
+        setPadding(0, dp(8), 0, 0)
+        addView(Ui.text(context, label, 15f, Ui.MUTED), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        addView(Ui.text(context, value, 15f, Ui.TEXT, bold = true).apply { setPadding(dp(12), 0, 0, 0) })
+    }
+
+    /** How long each focus list was on today, if any was. Needs no usage access. Returns the description for the card. */
+    private fun addFocusTimes(card: LinearLayout): String {
+        val times = FocusHistory.today(this, Focus.lists(prefs))
+        if (times.isEmpty()) return ""
+        card.addView(heading(Ui.text(this, getString(R.string.focus_time_header), 12f, Ui.MUTED, bold = true))
+            .apply { setPadding(0, dp(18), 0, 0) })
+        val rows = times.map { (list, ms) -> list.name to ChartPlot.duration(ms) }
+        for ((name, time) in rows) card.addView(valueRow(name, time))
+        return rows.joinToString("") { (name, time) -> " " + getString(R.string.focus_active, name) + ", $time." }
     }
 
     /** Without the permission there's no way to know when the screen was in use. */
@@ -383,7 +396,7 @@ class AdminActivity : PinOnceActivity() {
         if (!day.hasAccess) {
             askForUsageAccess(card)
             card.contentDescription = resources.getQuantityString(R.plurals.stats_desc_exits, day.exits, day.exits) + " " +
-                getString(R.string.stats_desc_no_access)
+                getString(R.string.stats_desc_no_access) + addFocusTimes(card)
             return card
         }
 
@@ -415,6 +428,7 @@ class AdminActivity : PinOnceActivity() {
         card.contentDescription = resources.getQuantityString(R.plurals.stats_desc_exits, day.exits, day.exits) +
             if (day.loading) "" else " " +
                 getString(R.string.stats_desc_times, Stats.formatDuration(day.simpleMs), Stats.formatDuration(day.normalMs))
+        card.contentDescription = "${card.contentDescription}" + addFocusTimes(card)
         linkToUsage(card)
         return card
     }

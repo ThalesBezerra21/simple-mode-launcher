@@ -253,6 +253,7 @@
     <string name="focus_until">%1$sまで</string>
     <string name="focus_active">集中：%1$s</string>
     <string name="focus_active_today">今日オンだった時間</string>
+    <string name="focus_time_header">集中モードがオンだった時間</string>
     <string name="focus_use_today">今日の集中中のスマホ使用時間</string>
     <string name="last_7_days">過去7日間</string>
     <string name="focus_end">集中モードを終了</string>

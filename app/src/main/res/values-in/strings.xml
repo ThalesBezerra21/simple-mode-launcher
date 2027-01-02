@@ -253,6 +253,7 @@
     <string name="focus_until">Sampai %1$s</string>
     <string name="focus_active">Fokus: %1$s</string>
     <string name="focus_active_today">Aktif hari ini</string>
+    <string name="focus_time_header">WAKTU FOKUS AKTIF</string>
     <string name="focus_use_today">Penggunaan ponsel saat fokus hari ini</string>
     <string name="last_7_days">7 hari terakhir</string>
     <string name="focus_end">Akhiri mode fokus</string>

@@ -46,6 +46,17 @@ class FocusHistoryTest : UsagePhone() {
         assertEquals(15, today("b"))
     }
 
+    @Test fun listsOfTheDayStartWithTheLongestAndSkipTheUnused() {
+        val lists = listOf("unused", "yesterday", "short", "long").map { saveList(it) }
+        startAt(9, "yesterday", day = daysAgo(1))
+        stopAt(10, day = daysAgo(1))
+        startAt(9, "short")
+        startAt(10, "long")
+        stopAt(12)
+        assertEquals(listOf("long" to 120 * MINUTE, "short" to 60 * MINUTE),
+            FocusHistory.today(app, lists).map { (list, ms) -> list.id to ms })
+    }
+
     @Test fun nightIsSplitBetweenTheTwoDays() {
         saveList("a", schedule(22, 6, 2))
         setTime(WEDNESDAY.minusDays(1), 22)
