@@ -13,7 +13,7 @@ name: Conventions
 on:
   pull_request:
     branches: [develop, main]
-    types: [opened, edited, reopened, synchronize]
+    types: [opened, edited, reopened, synchronize, ready_for_review]
   push:
     branches: [main]
 
@@ -53,6 +53,10 @@ jobs:
       - name: Tests of this script
         if: always() && github.event_name == 'pull_request'
         run: python3 .github/scripts/test_conventions.py
+
+      - name: Tests of the code upkeep script
+        if: always() && github.event_name == 'pull_request'
+        run: python3 .github/scripts/test_upkeep.py
 
       # Release (develop → main) and back-merge (main → develop) PRs only carry commits and lines
       # that were already checked in their own PRs.

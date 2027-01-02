@@ -253,7 +253,27 @@ Every build of the app fails on code that nothing uses:
 - **Resources**: the `UnusedResources` rule of Android Lint finds strings, colors, drawables and
   so on. Delete an unused string from every `values-xx/` folder.
 
-Neither finds a public function that nothing calls: delete it when you remove its last use.
+Neither finds a public function that nothing calls: delete it when you remove its last use. The
+weekly review below looks for them.
+
+### Code upkeep
+
+Every Monday the [Code upkeep workflow](.github/workflows/code-upkeep.yml) looks at `develop` for
+repeated code and unused public functions, if any Kotlin code changed that week, and opens a draft PR
+labeled `code-upkeep` with the fix of the one most worth fixing. jscpd and
+[`upkeep.py`](.github/scripts/upkeep.py) list the candidates, and Claude decides and edits the code, without
+a shell. The PR is only opened if the build, lint and all the tests pass; Claude gets one more try when they
+don't, and after that the run fails.
+
+- Review it like any other PR. **Ready for review** runs the CI, which GitHub doesn't do for PRs opened by a workflow.
+- Close it without merging to never get that proposal again. There's no new PR while one is open.
+- What is worth fixing, and what is accepted as it is, is in [`code-upkeep.md`](.github/prompts/code-upkeep.md).
+- It needs the `CLAUDE_CODE_OAUTH_TOKEN` secret: run `claude setup-token` on your computer and save
+  the result in *Settings → Secrets and variables → Actions*. Each run spends usage of that Claude plan.
+- It also needs *Allow GitHub Actions to create and approve pull requests*, in *Settings → Actions → General*.
+- To run it right away: *Actions → Code upkeep → Run workflow*.
+- GitHub turns off scheduled workflows after 60 days without activity in the repository; turn it back
+  on in the same place.
 
 The separate [Conventions workflow](.github/workflows/conventions.yml) checks the language, the
 commit messages (see [Language and commits](#language-and-commits)) and that the PR has [tests](#tests).

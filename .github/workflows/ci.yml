@@ -8,6 +8,8 @@ name: CI
 on:
   pull_request:
     branches: [develop, main]
+    # ready_for_review: the draft PRs of the Code upkeep workflow don't trigger CI when they're opened.
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [develop, main]
 
