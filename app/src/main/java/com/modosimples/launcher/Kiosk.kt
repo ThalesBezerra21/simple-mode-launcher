@@ -52,6 +52,7 @@ object Kiosk {
         packages += prefs.activeApps.filter { Apps.isPersonalKey(it) }
         // Default dialer: needed for incoming calls to show up.
         ctx.getSystemService(TelecomManager::class.java)?.defaultDialerPackage?.let { packages += it }
+        packages += Guard.GOOGLE_APPS
         packages += extraPackages
         // The home screen calls this every time it goes back home: only talks to the system if something changed.
         if (packages == appliedPackages) return

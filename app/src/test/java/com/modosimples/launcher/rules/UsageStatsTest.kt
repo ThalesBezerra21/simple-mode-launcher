@@ -18,7 +18,7 @@ class UsageStatsTest : UsagePhone() {
 
     /** The screen by app must add up to the total shown in the settings. */
     private fun assertAddsUpToTheTotal() {
-        val total = Stats.today(app, prefs).let { it.simpleMs + it.normalMs }
+        val total = Stats.today(app, prefs).modes.totalMs
         val byApp = Stats.todayByApp(app).values.sumOf { it.sum() }
         assertEquals(total.toDouble(), byApp.toDouble(), 2000.0)
     }

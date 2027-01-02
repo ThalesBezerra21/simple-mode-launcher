@@ -1,9 +1,11 @@
 package com.modosimples.launcher.rules
 
 import android.app.usage.UsageEvents
+import com.modosimples.launcher.Focus
 import com.modosimples.launcher.UsageHistory
 import com.modosimples.launcher.UsagePhone
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -67,6 +69,59 @@ class UsageHistoryTest : UsagePhone() {
         historyReadUntil(daysAgo(-400))
         UsageHistory.sync(app)
         assertEquals(2, saved().size)
+    }
+
+    /** Minutes in simple mode, in normal mode and with each focus list on. */
+    private fun modes(day: LocalDate) = UsageHistory.loadModes(app)[day]?.let { t ->
+        (listOf("simple" to t.simpleMs, "normal" to t.normalMs) + t.focusMs.toList()).associate { (k, ms) -> k to Math.round(ms / MINUTE.toDouble()) }
+    }
+
+    /** The set up of the tests changes the mode today, after the days these tests go back to. */
+    private fun forgetModeChanges() = app.getSharedPreferences("stats", 0).edit().remove("mode_log").commit()
+
+    @Test fun savesTheTimeInEachModeOfTheFinishedDays() {
+        saveList("gym")
+        saveList("unused")
+        forgetModeChanges()
+        setTime(daysAgo(3), 8)
+        prefs.unlocked = false
+        setTime(daysAgo(2), 12)
+        prefs.unlocked = true
+        setTime(daysAgo(1), 10)
+        Focus.start(app, prefs, find("gym")!!, millis(daysAgo(1), 11))
+        setTime(WEDNESDAY, 21)
+        for (day in 5 downTo 2) event(UsageEvents.Event.USER_INTERACTION, -day * 24 * 60)
+        use(-4 * 24 * 60 + 600, "a" to 5)
+        use(-2 * 24 * 60 + 11 * 60 + 30, "a" to 50)
+        use(-24 * 60 + 10 * 60 + 45, "a" to 40)
+        UsageHistory.sync(app)
+        assertEquals(mapOf("simple" to 30L, "normal" to 20L), modes(daysAgo(2)))
+        assertEquals(mapOf("simple" to 0L, "normal" to 25L, "gym" to 15L), modes(daysAgo(1)))
+        assertEquals("the apps are still saved", 5, minutes(daysAgo(4), "a"))
+        assertNull("the mode of that day isn't known", modes(daysAgo(4)))
+    }
+
+    @Test fun modeChangesAreKeptUntilTheDaysAreSaved() {
+        forgetModeChanges()
+        setTime(daysAgo(8), 8)
+        prefs.unlocked = false
+        setTime(daysAgo(5), 12)
+        prefs.unlocked = true
+        setTime(daysAgo(1), 12)
+        prefs.unlocked = false
+        setTime(WEDNESDAY, 21)
+        event(UsageEvents.Event.USER_INTERACTION, -6 * 24 * 60)
+        use(-5 * 24 * 60 + 11 * 60 + 30, "a" to 50)
+        UsageHistory.sync(app)
+        assertEquals(mapOf("simple" to 30L, "normal" to 20L), modes(daysAgo(5)))
+    }
+
+    @Test fun deletesOldAndBrokenModes() {
+        val folder = File(app.filesDir, "usage_modes").apply { mkdirs() }
+        for (day in listOf(0, 1, 27, 28)) File(folder, daysAgo(day).toString()).writeText("60000\n0")
+        File(folder, daysAgo(20).toString()).writeText("rubbish")
+        UsageHistory.sync(app)
+        assertEquals(setOf(daysAgo(1), daysAgo(27)), UsageHistory.loadModes(app).keys)
     }
 
     @Test fun useAcrossMidnightIsSplitBetweenTheDays() {

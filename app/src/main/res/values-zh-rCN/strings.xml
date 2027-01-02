@@ -163,9 +163,9 @@
         <item quantity="other">今天：简易模式被关闭了 %d 次。</item>
     </plurals>
     <string name="stats_desc_no_access">使用时长不可用：未允许访问使用情况数据。</string>
-    <string name="stats_desc_times">简易模式使用时长：%1$s。普通模式使用时长：%2$s。</string>
     <string name="usage_header">使用时长</string>
     <string name="usage_by_app">按日期和应用查看</string>
+    <string name="usage_by_mode">按模式</string>
     <string name="usage_title">使用时长</string>
     <string name="usage_empty">这一天没有使用记录。</string>
     <string name="usage_hint">点按某一天、某个小时或某个应用，即可只查看该项。</string>

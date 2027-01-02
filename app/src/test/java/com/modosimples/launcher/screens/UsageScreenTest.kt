@@ -5,14 +5,17 @@ import android.view.View
 import android.widget.TextView
 import com.modosimples.launcher.AdminActivity
 import com.modosimples.launcher.ChartColumn
+import com.modosimples.launcher.Focus
 import com.modosimples.launcher.R
 import com.modosimples.launcher.UsageActivity
 import com.modosimples.launcher.UsagePhone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.io.File
 
 /** Usage time screen: by day, hour and app. It's Wednesday, 21:00. */
 class UsageScreenTest : UsagePhone() {
@@ -103,6 +106,37 @@ class UsageScreenTest : UsagePhone() {
         screen.root.tapDescribed("Video")
         assertEquals(listOf("Chat, 5 min"), screen.apps())
     }
+
+    // ---------- Modes ----------
+
+    private fun Activity.modes() = views(root).mapNotNull { it.contentDescription?.toString() }.firstOrNull { it.startsWith(string(R.string.usage_by_mode)) }
+
+    private fun saveModes(daysAgo: Int, vararg lines: String) =
+        File(File(app.filesDir, "usage_modes").apply { mkdirs() }, daysAgo(daysAgo).toString()).writeText(lines.joinToString("\n"))
+
+    @Test fun showsTheModesOfTheChosenDay() {
+        useToday()
+        saveDay(1, "chat" to 30)
+        saveDay(2, "chat" to 5)
+        saveList("gym", name = "Gym")
+        saveModes(1, "${5 * MINUTE}", "0", "${15 * MINUTE}\tgym", "${10 * MINUTE}\tdeleted")
+        setTime(WEDNESDAY, 19)
+        Focus.start(app, prefs, find("gym")!!, null)
+        setTime(WEDNESDAY, 20)
+        Focus.stop(app, prefs)
+        setTime(WEDNESDAY, 21)
+        val screen = open()
+        val today = "By mode · Today. Simple mode, 0 min; Normal mode, 1 h 16 min; Gym, 1 h 00 min."
+        assertEquals(today, screen.modes())
+        screen.root.tapDescribed("Chat")
+        assertEquals("still about the whole day", today, screen.modes())
+        screen.root.tapDescribed("Yesterday")
+        assertEquals("By mode · Yesterday. Simple mode, 5 min; Normal mode, 0 min; Gym, 15 min; Focus mode, 10 min.", screen.modes())
+        screen.root.tapDescribed("Monday")
+        assertNull("saved by an older version", screen.modes())
+    }
+
+    @Test fun dayWithoutUseHasNoModes() = assertNull(open().modes())
 
     // ---------- Card in the settings ----------
 
