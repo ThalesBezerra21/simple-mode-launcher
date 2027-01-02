@@ -15,7 +15,7 @@ abstract class PinOnceActivity : ThemedActivity() {
     /** A protected action would ask for the PIN now. */
     protected val asksPin: Boolean get() = !pinOk && Prefs(this).pinLocked
 
-    /** The PIN was just entered; the action that asked for it runs after this. */
+    /** The PIN was just entered; the action that asked for it runs after onResume. */
     protected open fun onPinEntered() {}
 
     /** Runs the action; in simple mode it asks for the PIN first (once per visit). */
@@ -36,7 +36,9 @@ abstract class PinOnceActivity : ThemedActivity() {
         if (resultCode != RESULT_OK) return
         pinOk = true
         onPinEntered()
-        action?.invoke()
+        // After onResume, which comes right after this: it undoes what [Kiosk.openOutside] allows. It also
+        // recreates the screen if the theme changed meanwhile; then the action is left out.
+        if (action != null) window.decorView.post { if (!isDestroyed) action() }
     }
 
     protected companion object {
