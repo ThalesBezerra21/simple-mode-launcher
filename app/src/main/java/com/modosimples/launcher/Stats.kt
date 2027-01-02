@@ -27,6 +27,8 @@ object Stats {
         val simpleMs: Long, val normalMs: Long, val exits: Int, val hasAccess: Boolean,
         /** true = times still being computed ([quick]); only the exits are valid. */
         val loading: Boolean = false,
+        /** Usage time while each focus list was on, by the id of the list; only of the lists that were on today. */
+        val focusMs: Map<String, Long> = emptyMap(),
     )
 
     /**
@@ -219,7 +221,8 @@ object Stats {
         val dayStart = startOfDay(now)
         var simple = 0L
         var normal = 0L
-        for (r in activeIntervals(readEvents(ctx, dayStart, now), dayStart, now)) {
+        val uses = activeIntervals(readEvents(ctx, dayStart, now), dayStart, now)
+        for (r in uses) {
             // Splits the usage interval across the periods of each mode.
             var t = r.first
             while (t <= r.last) {
@@ -231,7 +234,14 @@ object Stats {
                 t = end
             }
         }
-        return Day(simple, normal, exits, hasAccess = true)
+        val focus = Focus.lists(prefs).associate { it.id to FocusHistory.on(ctx, it.id, Clock.today()) }
+            .filterValues { it.isNotEmpty() }.mapValues { (_, times) -> overlap(uses, times) }
+        return Day(simple, normal, exits, hasAccess = true, focusMs = focus)
+    }
+
+    /** How much of [uses] is within [times]. */
+    private fun overlap(uses: List<LongRange>, times: List<LongRange>): Long = uses.sumOf { use ->
+        times.sumOf { (minOf(use.last, it.last) + 1 - maxOf(use.first, it.first)).coerceAtLeast(0) }
     }
 
     /** How long the phone was in use today during [times], or null without usage access. Slow, like [today]. */
@@ -241,9 +251,7 @@ object Stats {
         if (times.isEmpty()) return 0
         val now = Clock.now()
         val from = startOfDay(now)
-        return activeIntervals(readEvents(ctx, from, now), from, now).sumOf { use ->
-            times.sumOf { (minOf(use.last, it.last) + 1 - maxOf(use.first, it.first)).coerceAtLeast(0) }
-        }
+        return overlap(activeIntervals(readEvents(ctx, from, now), from, now), times)
     }
 
     /** From [at] on, [pkg] is the app on the screen (null = unknown, e.g. an app of the work profile). */

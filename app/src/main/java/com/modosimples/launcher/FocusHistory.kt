@@ -62,18 +62,10 @@ object FocusHistory {
             .map { maxOf(it.start, from) until minOf(it.end, to) }.filterNot { it.isEmpty() }
     }
 
-    private fun total(ctx: Context, listId: String, day: LocalDate) = on(ctx, listId, day).sumOf { it.last + 1 - it.first }
-
-    /** How long each of the [lists] was on today, the longest first, without the ones that weren't. */
-    fun today(ctx: Context, lists: List<FocusList>): List<Pair<FocusList, Long>> {
-        val today = Clock.today()
-        return lists.map { it to total(ctx, it.id, today) }.filter { it.second > 0 }.sortedByDescending { it.second }
-    }
-
     /** How long the list was on in each of the last seven days; the last one is today. */
     fun week(ctx: Context, listId: String): Map<LocalDate, Long> {
         val today = Clock.today()
         return (6L downTo 0L).map { today.minusDays(it) }
-            .associateWith { total(ctx, listId, it) }
+            .associateWith { day -> on(ctx, listId, day).sumOf { it.last + 1 - it.first } }
     }
 }

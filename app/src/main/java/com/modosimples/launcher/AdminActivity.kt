@@ -345,15 +345,17 @@ class AdminActivity : PinOnceActivity() {
         addView(Ui.text(context, value, 15f, Ui.TEXT, bold = true).apply { setPadding(dp(12), 0, 0, 0) })
     }
 
-    /** How long each focus list was on today, if any was. Needs no usage access. Returns the description for the card. */
-    private fun addFocusTimes(card: LinearLayout): String {
-        val times = FocusHistory.today(this, Focus.lists(prefs))
-        if (times.isEmpty()) return ""
-        card.addView(heading(Ui.text(this, getString(R.string.focus_time_header), 12f, Ui.MUTED, bold = true))
-            .apply { setPadding(0, dp(18), 0, 0) })
-        val rows = times.map { (list, ms) -> list.name to ChartPlot.duration(ms) }
-        for ((name, time) in rows) card.addView(valueRow(name, time))
-        return rows.joinToString("") { (name, time) -> " " + getString(R.string.focus_active, name) + ", $time." }
+    /** How long the phone was used during each focus list that was on today, if any was. Returns the description for the card. */
+    private fun addFocusUse(card: LinearLayout, day: Stats.Day): String {
+        val lists = Focus.lists(prefs).filter { FocusHistory.on(this, it.id, Clock.today()).isNotEmpty() }
+        if (lists.isEmpty()) return ""
+        val title = getString(R.string.focus_use_today)
+        card.addView(heading(Ui.text(this, title.uppercase(), 12f, Ui.MUTED, bold = true)).apply { setPadding(0, dp(18), 0, 0) })
+        // Without a time yet: still computing, or the list started after the last numbers.
+        val rows = lists.map { it.name to day.focusMs[it.id]?.let(ChartPlot::duration) }
+        for ((name, use) in rows) card.addView(valueRow(name, use ?: "…"))
+        val known = rows.filter { it.second != null }
+        return if (known.isEmpty()) "" else " $title: " + known.joinToString("; ") { (name, use) -> "$name, $use" } + "."
     }
 
     /** Without the permission there's no way to know when the screen was in use. */
@@ -396,7 +398,7 @@ class AdminActivity : PinOnceActivity() {
         if (!day.hasAccess) {
             askForUsageAccess(card)
             card.contentDescription = resources.getQuantityString(R.plurals.stats_desc_exits, day.exits, day.exits) + " " +
-                getString(R.string.stats_desc_no_access) + addFocusTimes(card)
+                getString(R.string.stats_desc_no_access)
             return card
         }
 
@@ -428,7 +430,7 @@ class AdminActivity : PinOnceActivity() {
         card.contentDescription = resources.getQuantityString(R.plurals.stats_desc_exits, day.exits, day.exits) +
             if (day.loading) "" else " " +
                 getString(R.string.stats_desc_times, Stats.formatDuration(day.simpleMs), Stats.formatDuration(day.normalMs))
-        card.contentDescription = "${card.contentDescription}" + addFocusTimes(card)
+        card.contentDescription = "${card.contentDescription}" + addFocusUse(card, day)
         linkToUsage(card)
         return card
     }

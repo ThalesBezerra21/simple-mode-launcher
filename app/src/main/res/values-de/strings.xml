@@ -256,7 +256,6 @@
     <string name="focus_until">Bis %1$s</string>
     <string name="focus_active">Fokus: %1$s</string>
     <string name="focus_active_today">Heute aktiv</string>
-    <string name="focus_time_header">AKTIVE FOKUSZEIT</string>
     <string name="focus_use_today">Handynutzung im Fokus heute</string>
     <string name="last_7_days">Letzte 7 Tage</string>
     <string name="focus_end">Fokusmodus beenden</string>

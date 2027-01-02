@@ -46,17 +46,6 @@ class FocusHistoryTest : UsagePhone() {
         assertEquals(15, today("b"))
     }
 
-    @Test fun listsOfTheDayStartWithTheLongestAndSkipTheUnused() {
-        val lists = listOf("unused", "yesterday", "short", "long").map { saveList(it) }
-        startAt(9, "yesterday", day = daysAgo(1))
-        stopAt(10, day = daysAgo(1))
-        startAt(9, "short")
-        startAt(10, "long")
-        stopAt(12)
-        assertEquals(listOf("long" to 120 * MINUTE, "short" to 60 * MINUTE),
-            FocusHistory.today(app, lists).map { (list, ms) -> list.id to ms })
-    }
-
     @Test fun nightIsSplitBetweenTheTwoDays() {
         saveList("a", schedule(22, 6, 2))
         setTime(WEDNESDAY.minusDays(1), 22)
@@ -141,5 +130,22 @@ class FocusHistoryTest : UsagePhone() {
         assertEquals(0L, Stats.usedToday(app, emptyList()))
         allowUsageAccess(false)
         assertNull(Stats.usedToday(app, times))
+    }
+
+    @Test fun numbersOfTheDayHaveThePhoneUseDuringEachList() {
+        listOf("a", "b", "unused", "yesterday").forEach { saveList(it) }
+        use(9 * 60 + 50, "chat" to 20)
+        use(11 * 60 + 50, "chat" to 30)
+        startAt(9, "yesterday", day = daysAgo(1))
+        stopAt(10, day = daysAgo(1))
+        startAt(10, "a")
+        startAt(12, "b")
+        stopAt(13)
+        startAt(14, "a")
+        stopAt(15)
+        setTime(WEDNESDAY, 21)
+        val day = Stats.today(app, prefs)
+        assertEquals(mapOf("a" to 20L, "b" to 20L), day.focusMs.mapValues { Math.round(it.value / MINUTE.toDouble()) })
+        assertEquals("still part of the total", 50L, Math.round((day.simpleMs + day.normalMs) / MINUTE.toDouble()))
     }
 }

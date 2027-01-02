@@ -259,7 +259,6 @@
     <string name="focus_until">Fino alle %1$s</string>
     <string name="focus_active">Concentrazione: %1$s</string>
     <string name="focus_active_today">Attiva oggi</string>
-    <string name="focus_time_header">TEMPO DI CONCENTRAZIONE ATTIVA</string>
     <string name="focus_use_today">Uso del telefono in concentrazione oggi</string>
     <string name="last_7_days">Ultimi 7 giorni</string>
     <string name="focus_end">Termina modalità concentrazione</string>

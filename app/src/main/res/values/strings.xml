@@ -256,7 +256,6 @@
     <string name="focus_until">Until %1$s</string>
     <string name="focus_active">Focus: %1$s</string>
     <string name="focus_active_today">Active today</string>
-    <string name="focus_time_header">ACTIVE FOCUS TIME</string>
     <string name="focus_use_today">Phone used during focus today</string>
     <string name="last_7_days">Last 7 days</string>
     <string name="focus_end">End focus mode</string>

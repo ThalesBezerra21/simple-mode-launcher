@@ -75,34 +75,36 @@ class FocusSummaryTest : UsagePhone() {
         assertFalse(screen.isAboutFocus())
     }
 
+    private val focusHeader get() = app.getString(R.string.focus_use_today).uppercase()
     private fun Activity.timeOf(list: String) = root.texts().let { it[it.indexOf(list) + 1] }
 
-    @Test fun summaryOfTheDayShowsHowLongEachListWasOn() {
+    @Test fun summaryOfTheDayShowsThePhoneUseDuringEachList() {
         Focus.start(app, prefs, find("rest")!!, null)
         setTime(WEDNESDAY, 21, 10)
         Focus.stop(app, prefs)
         val screen = settings()
-        assertTrue(string(R.string.focus_time_header) in screen.root.texts())
-        assertEquals("2 h 00 min", screen.timeOf("Work"))
-        assertEquals("10 min", screen.timeOf("Rest"))
+        assertTrue(focusHeader in screen.root.texts())
+        assertEquals("only the use while it was on", "25 min", screen.timeOf("Work"))
+        assertEquals("on, but the phone wasn't used", "0 min", screen.timeOf("Rest"))
         assertTrue("read aloud too", screen.root.all<LinearLayout>().any {
-            "${string(R.string.focus_active, "Work")}, 2 h 00 min." in it.contentDescription?.toString().orEmpty()
+            "${string(R.string.focus_use_today)}: Work, 25 min; Rest, 0 min." in it.contentDescription?.toString().orEmpty()
         })
     }
 
-    @Test fun listTimesDoNotNeedUsageAccess() {
+    @Test fun withoutUsageAccessTheDayHasNoUseByList() {
         Focus.stop(app, prefs)
         allowUsageAccess(false)
-        val screen = settings()
-        assertTrue(string(R.string.allow_usage_access) in screen.root.texts())
-        assertEquals("2 h 00 min", screen.timeOf("Work"))
+        val texts = settings().root.texts()
+        assertTrue(string(R.string.allow_usage_access) in texts)
+        assertFalse(focusHeader in texts)
     }
 
-    @Test fun dayWithoutFocusHasNoListTimes() {
+    @Test fun listThatWasNotOnTodayIsNotInTheSummary() {
         Focus.stop(app, prefs)
+        assertFalse("Rest" in settings().root.texts())
         Focus.delete(app, prefs, "work")
         val texts = settings().root.texts()
         assertTrue(string(R.string.usage_header) in texts)
-        assertFalse(string(R.string.focus_time_header) in texts)
+        assertFalse("no list, no section", focusHeader in texts)
     }
 }

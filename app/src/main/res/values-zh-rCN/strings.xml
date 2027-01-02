@@ -253,7 +253,6 @@
     <string name="focus_until">直到 %1$s</string>
     <string name="focus_active">专注：%1$s</string>
     <string name="focus_active_today">今天开启时长</string>
-    <string name="focus_time_header">专注模式开启时长</string>
     <string name="focus_use_today">今天专注期间的手机使用时长</string>
     <string name="last_7_days">最近 7 天</string>
     <string name="focus_end">结束专注模式</string>
