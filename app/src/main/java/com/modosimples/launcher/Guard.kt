@@ -18,6 +18,13 @@ object Guard {
         "com.google.android.permissioncontroller",
     )
 
+    /**
+     * The Play Store and the Google app, which allowed apps open for purchases, updates, reviews, voice
+     * or image search... Android doesn't tell who opened an app, so they may open from anywhere, also
+     * with full lock (see [Kiosk]).
+     */
+    val GOOGLE_APPS = setOf("com.android.vending", "com.google.android.googlequicksearchbox")
+
     private val PICKERS = setOf(
         "com.android.documentsui",
         "com.google.android.documentsui",
@@ -33,12 +40,12 @@ object Guard {
     fun isAllowed(ctx: Context, pkg: String, prefs: Prefs, cls: String? = null): Boolean {
         // Screen saver (while charging): without this the simple screen would interrupt it.
         if (cls == DREAM_ACTIVITY) return true
-        if (pkg == ctx.packageName || pkg in ALWAYS) return true
+        if (pkg == ctx.packageName || pkg in ALWAYS || pkg in GOOGLE_APPS) return true
         if (prefs.activeApps.any { Apps.packageOf(it) == pkg }) return true
         if (pkg in Kiosk.externalPackages) return true
         // Photo/file picker: on Android 13+ it may come from another package.
         if (Kiosk.externalPackages.isNotEmpty() && pkg in PICKERS) return true
-        // Installing an update: Android's confirmation and Play Protect.
+        // Installing an update: Android's confirmation and whoever checks the app.
         if (Updates.mayOpen(pkg)) return true
         // Default dialer: incoming calls.
         if (pkg == ctx.getSystemService(TelecomManager::class.java)?.defaultDialerPackage) return true
@@ -60,7 +67,7 @@ object Guard {
      *
      * The recents screen (system launcher) is included on purpose: an outside app
      * chosen there is closed as soon as it shows up, with the simple screen notice.
-     * Settings, Play Store, Camera, Gallery etc. have an icon and stay blocked.
+     * Settings, Camera, Gallery etc. have an icon and stay blocked ([GOOGLE_APPS] are the exception).
      * A package this app can't see (Android 11+ visibility) counts as blocked.
      */
     private fun isSystemFunction(ctx: Context, pkg: String): Boolean = synchronized(systemFunctions) {

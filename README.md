@@ -163,7 +163,8 @@ Without it, the notification shade and the recent apps stay available, and the
 [protection below](#protection-without-full-lock) closes any app opened through them that isn't on
 the simple screen.
 With the app as *Device Owner*, it uses Android's Lock Task Mode: the notification shade,
-recents and launcher switching are blocked, and only the chosen apps (and the dialer) open.
+recents and launcher switching are blocked, and only the chosen apps (and the dialer,
+the Play Store and the Google app) open.
 
 ```bash
 adb shell dpm set-device-owner com.modosimples.launcher/.AdminReceiver
@@ -186,7 +187,11 @@ Allowed without being on the simple screen: the status bar, the dialer, the keyb
 prompts, the screensaver and **system functions**: system apps with no icon in the app list,
 which other apps call, such as the share sheet, the app/photo/file pickers, Quick Share, printing
 and the system recents screen. An app that isn't on the simple screen and is picked from recents
-is closed right away. Settings, Play Store, Camera, Gallery etc. have an icon and stay blocked.
+is closed right away. Settings, Camera, Gallery etc. have an icon and stay blocked.
+
+The **Play Store** and the **Google app** are also allowed, because other apps open them for purchases,
+updates, reviews or voice and image search. Android doesn't tell which app opened them, so they also
+open from recents or a notification.
 
 Why not an accessibility service: banking apps (Nubank, Inter, BB…) refuse to open while an
 unknown accessibility service is on, because Pix scams use accessibility to control the phone.

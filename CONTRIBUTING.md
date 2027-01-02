@@ -117,9 +117,9 @@ not change (see `Updates.kt`).
 - In simple mode, installing asks for the PIN.
 - With full lock (device owner) the update installs silently. Otherwise Android asks for
   confirmation, and the first time it asks to allow Simple Mode to install apps.
-- While it installs, the protection of simple mode lets Android's confirmation and Play Protect open.
-  Play Protect belongs to the Play Store, so that one can be opened too, for at most 10 minutes. The
-  install can be canceled at any time, since Android doesn't always say how it ended.
+- While it installs, the protection of simple mode lets Android's confirmation and the system apps that
+  check installs open, for at most 10 minutes. Play Protect belongs to the Play Store, which is always
+  allowed. The install can be canceled at any time, since Android doesn't always say how it ended.
 - Android only accepts the update when it's signed with the same key as the installed app, so it
   works for copies installed from release APKs, not for debug builds.
 
