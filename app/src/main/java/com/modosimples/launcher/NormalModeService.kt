@@ -120,8 +120,27 @@ class NormalModeService : Service() {
         .setContentTitle(getString(R.string.normal_mode_active))
         .setContentText(listOfNotNull(until?.let { Focus.untilText(this, it) }, getString(R.string.tap_to_return)).joinToString("  ·  "))
         .setContentIntent(openHome(0, HomeActivity.EXTRA_LOCK))
-        .countDown(until)
+        .addAction(Notification.Action.Builder(
+            Icon.createWithResource(this, R.drawable.ic_lock), getString(R.string.activate_now),
+            openHome(0, HomeActivity.EXTRA_LOCK)).build())
+        .permanent(until)
         .build()
+
+    /** What the notifications of both modes have in common: they stay, at once, until the mode ends. */
+    private fun Notification.Builder.permanent(until: Long?): Notification.Builder {
+        setVisibility(Notification.VISIBILITY_PUBLIC)
+        setCategory(Notification.CATEGORY_STATUS)
+        setOnlyAlertOnce(true)
+        // Android 14+ lets the user swipe away even ongoing notifications: puts it back.
+        setDeleteIntent(PendingIntent.getService(this@NormalModeService, 0,
+            Intent(this@NormalModeService, NormalModeService::class.java).putExtra(EXTRA_REPOST, true),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+        // Otherwise Android 12+ may wait 10 seconds before showing it.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+        }
+        return countDown(until)
+    }
 
     /** Shows the time left, if there's an end. */
     private fun Notification.Builder.countDown(until: Long?) =
@@ -129,28 +148,17 @@ class NormalModeService : Service() {
         else setWhen(until).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
 
     /** Stays while focus mode is on: tap opens the home screen, the button ends it. */
-    private fun focusNotification(focus: FocusSession): Notification {
-        val b = builder(FOCUS_CHANNEL, getString(R.string.focus_mode))
+    private fun focusNotification(focus: FocusSession): Notification =
+        builder(FOCUS_CHANNEL, getString(R.string.focus_mode))
             .setSmallIcon(R.drawable.ic_focus)
             .setContentTitle(getString(R.string.focus_active, focus.list.name))
             .setContentText(Focus.untilText(this, focus.until))
             .setContentIntent(openHome(1))
-            .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setCategory(Notification.CATEGORY_STATUS)
-            .setOnlyAlertOnce(true)
             .addAction(Notification.Action.Builder(
                 Icon.createWithResource(this, R.drawable.ic_close), getString(R.string.focus_end),
                 openHome(2, HomeActivity.EXTRA_END_FOCUS)).build())
-            // Android 14+ lets the user swipe away even ongoing notifications: puts it back.
-            .setDeleteIntent(PendingIntent.getService(this, 0,
-                Intent(this, NormalModeService::class.java).putExtra(EXTRA_REPOST, true),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
-        b.countDown(focus.until)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
-        }
-        return b.build()
-    }
+            .permanent(focus.until)
+            .build()
 
     override fun onDestroy() {
         handler.removeCallbacks(refreshLater)

@@ -103,8 +103,9 @@ During focus mode the summary is about the list in use: how long it has been on 
 the last seven days and in all of them, and how long the phone was used today while it was on. Only
 the last one needs usage access. The app counts these times since the version that added them.
 
-In normal mode there is a "Tap to return to simple mode" notification, and the app also returns
-to simple mode on its own when the screen turns off (this can be turned off in the settings).
+In normal mode a permanent notification shows the time left, if there's an end, and has a button to
+go back to simple mode (tapping the notification does the same). The app also returns to simple mode
+on its own when the screen turns off (this can be turned off in the settings).
 Leaving simple mode asks for how long, with the same options as focus mode: when the time is up,
 simple mode comes back by itself, even in the middle of an app. Until then, turning the screen off
 doesn't end normal mode; the setting above applies only to "Until I turn it off".

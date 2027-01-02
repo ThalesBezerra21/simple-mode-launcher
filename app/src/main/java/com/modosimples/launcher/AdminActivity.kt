@@ -516,6 +516,7 @@ class AdminActivity : PinOnceActivity() {
 
     /** The PIN comes last: the time may be chosen by anyone. */
     private fun exitSimpleMode() {
+        Apps.prepareNormalMode(this)
         DurationDialog.show(this, getString(R.string.normal_mode)) { until -> protectedAction { exitSimpleMode(until) } }
     }
 

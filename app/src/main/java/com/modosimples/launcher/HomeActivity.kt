@@ -117,6 +117,8 @@ class HomeActivity : Activity() {
 
     private fun showSimpleModeNow(look: ScreenLook) {
         val focus = prefs.focus
+        leavingSimpleMode = true
+        screen.showContent(true)
         if (focus != null) NormalModeService.start(this) else NormalModeService.stop(this)
         Perf.section("Kiosk.enter") { Kiosk.enter(this, prefs) }
         UsageGuardService.start(this)
@@ -161,6 +163,7 @@ class HomeActivity : Activity() {
 
     /** Leaves simple mode: first for how long, then the PIN. */
     private fun chooseNormalTime() {
+        Apps.prepareNormalMode(this)
         menu?.dismiss()
         Theme.refresh(this)
         // This screen is always dark underneath; the dialog follows the app theme, as in the settings.
@@ -357,6 +360,9 @@ class HomeActivity : Activity() {
         return Fonts.get(prefs.appFont).style?.let { ContextThemeWrapper(this, it) } ?: this
     }
 
+    /** The simple screen was the last thing shown: the launcher of normal mode fades in over it. */
+    private var leavingSimpleMode = false
+
     private fun showNormalMode() = Perf.section("Home.showNormalMode") { showNormalModeNow() }
 
     private fun showNormalModeNow() {
@@ -366,12 +372,18 @@ class HomeActivity : Activity() {
         NormalModeService.start(this)
 
         val launcher = Apps.normalLauncherIntent(this, prefs.normalLauncher)
+        val fade = leavingSimpleMode
+        leavingSimpleMode = false
         if (launcher != null) {
+            // Only the background while the launcher opens, not the simple screen that was just left.
+            screen.showContent(false)
             startActivity(launcher)
             @Suppress("DEPRECATION")
-            overridePendingTransition(0, 0)
+            if (fade) overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+            else overridePendingTransition(0, 0)
             return
         }
+        screen.showContent(true)
 
         // No alternative launcher: list of all apps.
         screen.settingsButton.visibility = View.GONE

@@ -105,6 +105,18 @@ class NormalModeTimeTest : AppTest() {
         assertTrue(homeOpened())
     }
 
+    @Test fun notificationIsPermanentAndHasAButtonBackToSimpleMode() {
+        prefs.unlock(null)
+        startService()
+        val notification = normalNotification!!
+        assertTrue(notification.flags and Notification.FLAG_ONGOING_EVENT != 0)
+        assertNotNull("comes back if swiped away", notification.deleteIntent)
+        val button = notification.actions.single()
+        assertEquals(string(R.string.activate_now), button.title)
+        launch<HomeActivity>(shadowOf(button.actionIntent).savedIntent)
+        assertFalse(prefs.unlocked)
+    }
+
     @Test fun notificationShowsTheTimeLeft() {
         prefs.unlock(Clock.now() + HOUR)
         startService()

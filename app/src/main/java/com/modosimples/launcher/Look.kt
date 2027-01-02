@@ -409,10 +409,10 @@ object Look {
 
     private val defaultBold: Typeface by lazy { Typeface.create("sans-serif-medium", Typeface.BOLD) }
 
-    /** Creates an app tile at the chosen size and style. [font] = font of the name (null = the system one). */
+    /** Creates an app tile at the chosen size and style. [font] = font of the name (null = the system one); [image] shows the icon. */
     fun tile(
         ctx: Context, app: AppEntry, icon: Drawable, size: Int, style: Int, showLabel: Boolean = true,
-        font: Typeface? = null,
+        font: Typeface? = null, image: ImageView = ImageView(ctx),
     ): View {
         val horizontal = size == SIZE_LARGE && showLabel
         val layout = LinearLayout(ctx).apply {
@@ -444,7 +444,7 @@ object Look {
             layout.setPadding(ctx.dp(4), ctx.dp(10), ctx.dp(4), ctx.dp(10))
         }
 
-        layout.addView(ImageView(ctx).apply {
+        layout.addView(image.apply {
             setImageDrawable(icon)
             elevation = ctx.dp(2).toFloat()
         }, LinearLayout.LayoutParams(iconPx, iconPx))

@@ -114,6 +114,19 @@ object Apps {
         }
     }
 
+    /**
+     * Simple mode is about to be left: while the time and the PIN are chosen, reads the full list and
+     * its icons, if normal mode shows them (no other launcher chosen).
+     */
+    fun prepareNormalMode(ctx: Context) {
+        val app = ctx.applicationContext
+        kotlin.concurrent.thread(name = "apps-normal", isDaemon = true) {
+            try {
+                if (normalLauncherIntent(app, Prefs(app).normalLauncher) == null) Icons.prefetch(app, launchable(app))
+            } catch (_: Exception) { } // read again when the list opens
+        }
+    }
+
     private fun watch(ctx: Context) {
         if (watching) return
         watching = true
