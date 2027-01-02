@@ -95,8 +95,9 @@ hour to see only its apps, or an app to see only that app in both charts. The ar
 four weeks. Android itself forgets these events after a few days, so the app saves the totals of
 each day, only on the phone.
 
-The summary highlights the total and splits it between simple mode, normal mode and, on the days it
-was on, focus mode, with the time of each list. The use during focus mode counts only as focus mode.
+The summary highlights the total and splits it between simple mode, normal mode and each focus list
+that was on. The use with a focus list on counts only for that list. The screen by day shows the same
+split for the chosen day; days saved before the version that added it don't have it.
 
 During focus mode the summary is about the list in use: how long it has been on today, in each of
 the last seven days and in all of them, and how long the phone was used today while it was on. Only
@@ -254,6 +255,7 @@ list of languages shown in Android's app language setting is generated from thes
 | `NormalModeService.kt` | Normal mode notification and automatic return to simple mode when the screen turns off; focus mode notification and timer |
 | `Stats.kt` | Daily stats (exits, time in each mode and time in each app) |
 | `UsageHistory.kt` | Saves the usage time of each finished day, for four weeks |
+| `ModeChart.kt` | Bar and legend of the usage time in each mode and focus list |
 | `UsageActivity.kt` | Usage by day, by hour and by app, opened from the summary in the settings |
 | `ChartColumn.kt`, `ChartPlot.kt` | One column of the usage charts, and the scale around them |
 | `UpdateReceiver.kt` | After an app update, restores the home screen (with full lock) |

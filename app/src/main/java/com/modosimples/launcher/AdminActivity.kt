@@ -237,7 +237,7 @@ class AdminActivity : PinOnceActivity() {
         }
         val since = DateFormat.getTimeFormat(this).format(Date(prefs.modeSince))
         val label = getString(if (locked) R.string.simple_mode_active else R.string.normal_mode_active)
-        val color = if (locked) SIMPLE_COLOR else NORMAL_COLOR
+        val color = if (locked) ModeChart.SIMPLE else ModeChart.NORMAL
         return LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -329,7 +329,7 @@ class AdminActivity : PinOnceActivity() {
             getString(R.string.last_7_days) to ChartPlot.duration(week.values.sum()),
             (getString(R.string.focus_use_today) to (use?.let { ChartPlot.duration(it) } ?: "…")).takeIf { hasAccess },
         )
-        for ((label, value) in rows) card.addView(valueRow(label, value))
+        for ((label, value) in rows) card.addView(ModeChart.valueRow(this, label, value))
         card.contentDescription = (listOf(getString(R.string.focus_active, list.name), getString(R.string.focus_active_today) + ", " + active) +
             rows.filter { it.second != "…" }.map { (label, value) -> "$label, $value" }).joinToString(". ")
         if (hasAccess) linkToUsage(card) else {
@@ -337,12 +337,6 @@ class AdminActivity : PinOnceActivity() {
             askForUsageAccess(card)
         }
         return card
-    }
-
-    private fun valueRow(label: String, value: String) = LinearLayout(this).apply {
-        setPadding(0, dp(8), 0, 0)
-        addView(Ui.text(context, label, 15f, Ui.MUTED), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        addView(Ui.text(context, value, 15f, Ui.TEXT, bold = true).apply { setPadding(dp(12), 0, 0, 0) })
     }
 
     /** Without the permission there's no way to know when the screen was in use. */
@@ -390,49 +384,19 @@ class AdminActivity : PinOnceActivity() {
         }
 
         card.addView(heading(Ui.text(this, getString(R.string.usage_header), 12f, Ui.MUTED, bold = true)))
-        fun time(ms: Long?) = ms?.takeUnless { day.loading }?.let { Stats.formatDuration(it) } ?: "…"
-        card.addView(Ui.text(this, time(day.totalMs), 34f, Ui.TEXT, bold = true).apply { setPadding(0, 0, 0, dp(8)) })
+        val times = day.modes.takeUnless { day.loading }
+        card.addView(Ui.text(this, times?.let { ChartPlot.duration(it.totalMs) } ?: "…", 34f, Ui.TEXT, bold = true)
+            .apply { setPadding(0, 0, 0, dp(8)) })
+        // A list without a time started after the last numbers.
+        val lists = Focus.lists(prefs).map { it.id }.filter { FocusHistory.on(this, it, Clock.today()).isNotEmpty() }
+        val parts = ModeChart.parts(this, palette, times, lists)
+        card.addView(ModeChart.view(this, palette, parts))
 
-        // Focus mode only on the days it was on. A list without a time started after the last numbers.
-        val lists = Focus.lists(prefs).filter { FocusHistory.on(this, it.id, Clock.today()).isNotEmpty() }
-        val modes = listOfNotNull(
-            Triple(getString(R.string.simple_mode), day.simpleMs, SIMPLE_COLOR),
-            Triple(getString(R.string.normal_mode), day.normalMs, NORMAL_COLOR),
-            Triple(getString(R.string.focus_mode), day.focusTotalMs, FOCUS_COLOR).takeIf { lists.isNotEmpty() },
-        )
-
-        // Proportion bar
-        card.addView(LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            background = GradientDrawable().apply { cornerRadius = dp(4).toFloat(); setColor(palette.line) }
-            clipToOutline = true
-            outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
-            for ((_, ms, color) in modes) if (ms > 0) addView(View(context).apply { setBackgroundColor(color) },
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, ms.toFloat() / day.totalMs))
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(8)).apply { bottomMargin = dp(6) })
-
-        // Times of each mode and, below focus mode, of each of its lists
-        for ((label, ms, color) in modes) card.addView(modeRow(label, time(ms), color))
-        for (list in lists) card.addView(valueRow(list.name, time(day.focusMs[list.id])).apply { setPadding(dp(16), dp(6), 0, 0) })
-
-        var description = resources.getQuantityString(R.plurals.stats_desc_exits, day.exits, day.exits)
-        if (!day.loading) {
-            description += " " + getString(R.string.usage_title) + ": " + time(day.totalMs) + ". " +
-                getString(R.string.stats_desc_times, time(day.simpleMs), time(day.normalMs))
-            if (lists.isNotEmpty()) description += " " + getString(R.string.focus_mode) + ": " + time(day.focusTotalMs) + ". " +
-                lists.filter { it.id in day.focusMs }.joinToString("; ") { it.name + ", " + time(day.focusMs[it.id]) } + "."
-        }
-        card.contentDescription = description
+        card.contentDescription = resources.getQuantityString(R.plurals.stats_desc_exits, day.exits, day.exits) +
+            if (times == null) "" else " " + getString(R.string.usage_title) + ": " + ChartPlot.duration(times.totalMs) + ". " +
+                ModeChart.describe(parts)
         linkToUsage(card)
         return card
-    }
-
-    /** A mode with the dot of its color in the bar. */
-    private fun modeRow(label: String, value: String, color: Int) = valueRow(label, value).apply {
-        gravity = Gravity.CENTER_VERTICAL
-        addView(View(context).apply {
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(color) }
-        }, 0, LinearLayout.LayoutParams(dp(8), dp(8)).apply { marginEnd = dp(8) })
     }
 
     private fun section(title: String) {
@@ -607,8 +571,5 @@ class AdminActivity : PinOnceActivity() {
         /** One statistics computation at a time, off the main thread. */
         private val statsExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
         private const val REQ_NEW_PIN = 2 // 1 is REQ_PIN, of PinOnceActivity
-        private val SIMPLE_COLOR = Color.rgb(76, 141, 255)
-        private val NORMAL_COLOR = Color.rgb(255, 159, 10)
-        private val FOCUS_COLOR = Color.rgb(191, 90, 242)
     }
 }

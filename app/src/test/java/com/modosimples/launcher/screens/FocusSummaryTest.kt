@@ -89,15 +89,14 @@ class FocusSummaryTest : UsagePhone() {
         assertEquals("the total", "1 h 05 min", screen.timeOf(string(R.string.usage_header)))
         assertEquals("0 min", screen.timeOf(string(R.string.simple_mode)))
         assertEquals("40 min", screen.timeOf(string(R.string.normal_mode)))
-        assertEquals("25 min", screen.timeOf(string(R.string.focus_mode)))
         assertEquals("25 min", screen.timeOf("Work"))
         assertEquals("on, but the phone wasn't used", "0 min", screen.timeOf("Rest"))
         val (normal, focus) = screen.bar().also { assertEquals(2, it.size) }
         assertEquals(40 / 65.0, normal, 0.01)
         assertEquals(25 / 65.0, focus, 0.01)
         val description = screen.root.all<LinearLayout>().mapNotNull { it.contentDescription?.toString() }.first { "Work" in it }
-        assertTrue(description, "${string(R.string.usage_title)}: 1 h 05 min." in description)
-        assertTrue(description, "${string(R.string.focus_mode)}: 25 min. Work, 25 min; Rest, 0 min." in description)
+        assertTrue(description, "${string(R.string.usage_title)}: 1 h 05 min. Simple mode, 0 min; Normal mode, 40 min; Work, 25 min; Rest, 0 min." in description)
+        assertEquals("only the names of the lists in the legend", 0, screen.root.texts().count { it == string(R.string.focus_mode) })
     }
 
     @Test fun withoutUsageAccessTheDayHasNoTimes() {
@@ -114,6 +113,6 @@ class FocusSummaryTest : UsagePhone() {
         Focus.delete(app, prefs, "work")
         val texts = settings().root.texts()
         assertTrue(string(R.string.normal_mode) in texts)
-        assertFalse(string(R.string.focus_mode) in texts)
+        assertFalse("Work" in texts)
     }
 }

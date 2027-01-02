@@ -144,7 +144,7 @@ class FocusHistoryTest : UsagePhone() {
         startAt(14, "a")
         stopAt(15)
         setTime(WEDNESDAY, 21)
-        val day = Stats.today(app, prefs)
+        val day = Stats.today(app, prefs).modes
         assertEquals(mapOf("a" to 20L, "b" to 20L), day.focusMs.mapValues { Math.round(it.value / MINUTE.toDouble()) })
         assertEquals("the use outside focus mode", 10L, Math.round((day.simpleMs + day.normalMs) / MINUTE.toDouble()))
         assertEquals(50L, Math.round(day.totalMs / MINUTE.toDouble()))
@@ -160,7 +160,7 @@ class FocusHistoryTest : UsagePhone() {
         startAt(13, "a")
         stopAt(13, 10)
         setTime(WEDNESDAY, 21)
-        val day = Stats.today(app, prefs)
-        assertEquals(listOf(30L, 20L, 10L), listOf(day.normalMs, day.simpleMs, day.focusTotalMs).map { Math.round(it / MINUTE.toDouble()) })
+        val day = Stats.today(app, prefs).modes
+        assertEquals(listOf(30L, 20L, 10L), listOf(day.normalMs, day.simpleMs, day.focusMs.values.sum()).map { Math.round(it / MINUTE.toDouble()) })
     }
 }

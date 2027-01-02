@@ -16,26 +16,30 @@ import java.util.Date
 import java.util.Locale
 
 /**
+ * Usage time of a day in each mode. The use during focus mode is only in [focusMs], by the id of
+ * each list that was on, and not in the mode it was on in.
+ */
+class ModeTimes(val simpleMs: Long, val normalMs: Long, val focusMs: Map<String, Long>) {
+    val totalMs get() = simpleMs + normalMs + focusMs.values.sum()
+
+    companion object {
+        val NONE = ModeTimes(0, 0, emptyMap())
+    }
+}
+
+/**
  * Statistics of the day: how many times simple mode was turned off and the USAGE time
  * in each mode. "Usage" = screen on and unlocked, read from the system events
  * (the same as Digital Wellbeing), which requires usage data access.
  */
 object Stats {
 
-    /**
-     * [simpleMs] and [normalMs] are the times outside focus mode.
-     * [hasAccess] = false when the permission is missing; the times then stay at zero.
-     */
+    /** [hasAccess] = false when the permission is missing; the times then stay at zero. */
     data class Day(
-        val simpleMs: Long, val normalMs: Long, val exits: Int, val hasAccess: Boolean,
+        val modes: ModeTimes, val exits: Int, val hasAccess: Boolean,
         /** true = times still being computed ([quick]); only the exits are valid. */
         val loading: Boolean = false,
-        /** Usage time while each focus list was on, by the id of the list; only of the lists that were on today. */
-        val focusMs: Map<String, Long> = emptyMap(),
-    ) {
-        val focusTotalMs get() = focusMs.values.sum()
-        val totalMs get() = simpleMs + normalMs + focusTotalMs
-    }
+    )
 
     /**
      * Instant version of [today]: exits and permission, without the times (which read the system
@@ -44,7 +48,7 @@ object Stats {
     fun quick(ctx: Context): Day {
         val exits = sp(ctx).getInt(dayKey(Clock.now()) + ":exits", 0)
         val access = hasUsageAccess(ctx)
-        return Day(0, 0, exits, hasAccess = access, loading = access)
+        return Day(ModeTimes.NONE, exits, hasAccess = access, loading = access)
     }
 
     private const val KEEP_DAYS = 30
@@ -78,8 +82,9 @@ object Stats {
         }.toMutableList()
 
     private fun writeLog(ctx: Context, log: List<Change>) {
-        // Keeps 2 days + the last change before that (which tells the mode at the start of the period).
-        val cutoff = Clock.now() - 2 * DAY_MS
+        // Keeps the days [UsageHistory] may still have to save + the last change before them (which
+        // tells the mode at the start of the period).
+        val cutoff = Clock.now() - (UsageHistory.LOOK_BACK_DAYS + 1) * DAY_MS
         val keepFrom = (log.indexOfLast { it.at < cutoff }).coerceAtLeast(0)
         val kept = log.drop(keepFrom)
         sp(ctx).edit().putString(KEY_LOG, kept.joinToString(";") { "${it.at},${if (it.normal) 1 else 0}" }).apply()
@@ -217,21 +222,22 @@ object Stats {
     private fun todayNow(ctx: Context, prefs: Prefs): Day {
         val now = Clock.now()
         val exits = sp(ctx).getInt(dayKey(now) + ":exits", 0)
-        if (!hasUsageAccess(ctx)) return Day(0, 0, exits, hasAccess = false)
+        if (!hasUsageAccess(ctx)) return Day(ModeTimes.NONE, exits, hasAccess = false)
+        val from = startOfDay(now)
+        val uses = activeIntervals(readEvents(ctx, from, now), from, now)
+        return Day(byMode(ctx, prefs, modeLog(ctx, prefs), uses, Clock.today()), exits, hasAccess = true)
+    }
 
-        var log = readLog(ctx)
-        if (log.isEmpty()) {
-            log = mutableListOf(Change(prefs.modeSince, prefs.unlocked))
-            writeLog(ctx, log)
-        }
-        val dayStart = startOfDay(now)
+    private fun modeLog(ctx: Context, prefs: Prefs): List<Change> =
+        readLog(ctx).ifEmpty { mutableListOf(Change(prefs.modeSince, prefs.unlocked)).also { writeLog(ctx, it) } }
+
+    /** Splits the usage intervals of [day] across the periods of each mode. Focus mode has its own time. */
+    private fun byMode(ctx: Context, prefs: Prefs, log: List<Change>, uses: List<LongRange>, day: LocalDate): ModeTimes {
+        val focus = Focus.lists(prefs).associate { it.id to FocusHistory.on(ctx, it.id, day) }.filterValues { it.isNotEmpty() }
+        val focusTimes = focus.values.flatten()
         var simple = 0L
         var normal = 0L
-        val uses = activeIntervals(readEvents(ctx, dayStart, now), dayStart, now)
-        val focus = Focus.lists(prefs).associate { it.id to FocusHistory.on(ctx, it.id, Clock.today()) }.filterValues { it.isNotEmpty() }
-        val focusTimes = focus.values.flatten()
         for (r in uses) {
-            // Splits the usage interval across the periods of each mode. Focus mode has its own time.
             var t = r.first
             while (t <= r.last) {
                 val idx = log.indexOfLast { it.at <= t }
@@ -243,7 +249,7 @@ object Stats {
                 t = end
             }
         }
-        return Day(simple, normal, exits, hasAccess = true, focusMs = focus.mapValues { (_, times) -> overlap(uses, times) })
+        return ModeTimes(simple, normal, focus.mapValues { (_, times) -> overlap(uses, times) })
     }
 
     /** How much of [uses] is within [times]. */
@@ -298,13 +304,18 @@ object Stats {
         byApp(readEvents(ctx, from, now), from, now)
     }
 
-    /** The same for a day that is over, or null if Android no longer has the events of the whole day. */
+    /** A day that is over; [modes] null = the mode of that time isn't known anymore. */
+    class Finished(val byApp: DayUsage, val modes: ModeTimes?)
+
+    /** The times of a day that is over, or null if Android no longer has the events of the whole day. */
     @BackgroundThread
-    fun finishedDay(ctx: Context, day: LocalDate): DayUsage? {
+    fun finishedDay(ctx: Context, prefs: Prefs, day: LocalDate): Finished? {
         val from = startOf(day)
         val to = startOf(day.plusDays(1))
         val events = readEvents(ctx, from, to)
-        return if ((events.times.firstOrNull() ?: to) < from) byApp(events, from, to) else null
+        if ((events.times.firstOrNull() ?: to) >= from) return null
+        val log = modeLog(ctx, prefs).takeIf { it.first().at <= from }
+        return Finished(byApp(events, from, to), log?.let { byMode(ctx, prefs, it, activeIntervals(events, from, to), day) })
     }
 
     fun startOf(day: LocalDate): Long = day.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
