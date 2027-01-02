@@ -36,15 +36,11 @@ import java.util.Date
  * Settings. They open in any mode. With simple mode on, the important changes
  * (apps, PIN, launcher, leaving simple mode…) ask for the PIN; the appearance doesn't.
  */
-class AdminActivity : ThemedActivity() {
+class AdminActivity : PinOnceActivity() {
 
     private lateinit var prefs: Prefs
     private lateinit var scroll: ScrollView
     private lateinit var content: LinearLayout
-
-    /** PIN already entered during this visit to the settings. */
-    private var pinOk = false
-    private var pendingAction: (() -> Unit)? = null
 
     private val handler = Handler(Looper.getMainLooper())
     private val refreshStats = object : Runnable {
@@ -125,38 +121,16 @@ class AdminActivity : ThemedActivity() {
     }
 
     private val locked get() = !prefs.unlocked
-    private val pinLocked get() = prefs.pinLocked
 
     /** An update check finished: shows or removes the new version notice. */
     private val updatesListener: () -> Unit = { if (builtState != screenState()) build() }
-
-    /** Runs the action; in simple mode it asks for the PIN first (once per visit). */
-    private fun protectedAction(action: () -> Unit) {
-        if (!pinLocked || pinOk) {
-            action()
-        } else {
-            pendingAction = action
-            @Suppress("DEPRECATION")
-            startActivityForResult(PinActivity.verify(this), REQ_PIN)
-        }
-    }
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
-        when (requestCode) {
-            REQ_PIN -> {
-                val action = pendingAction
-                pendingAction = null
-                if (resultCode == RESULT_OK) {
-                    pinOk = true
-                    action?.invoke()
-                }
-            }
-            REQ_NEW_PIN -> if (resultCode == RESULT_OK)
-                Toast.makeText(this, getString(R.string.pin_changed), Toast.LENGTH_SHORT).show()
-        }
+        if (requestCode == REQ_NEW_PIN && resultCode == RESULT_OK)
+            Toast.makeText(this, getString(R.string.pin_changed), Toast.LENGTH_SHORT).show()
     }
 
     // ---------- Screen ----------
@@ -237,7 +211,7 @@ class AdminActivity : ThemedActivity() {
         )
         if (!isDefault) note(getString(R.string.not_default_launcher), Ui.DANGER)
 
-        if (pinLocked && !pinOk) {
+        if (asksPin) {
             content.addView(Ui.text(this, "", 13f, Ui.MUTED).apply {
                 text = Ui.withInlineLock(this@AdminActivity, getString(R.string.lock_legend))
                 gravity = Gravity.CENTER
@@ -252,18 +226,19 @@ class AdminActivity : ThemedActivity() {
 
     /** Marks the button with the small lock when it's going to ask for the PIN. */
     private fun Button.withLock(): Button {
-        if (pinLocked && !pinOk) Ui.markLocked(this)
+        if (asksPin) Ui.markLocked(this)
         return this
     }
 
     private fun statusLine(): View {
         prefs.focus?.let {
-            return Ui.text(this, getString(R.string.focus_active, it.list.name) + "  ·  " + Focus.untilText(this, it), 15f, Ui.MUTED)
+            return Ui.text(this, getString(R.string.focus_active, it.list.name) + "  ·  " + Focus.untilText(this, it.until), 15f, Ui.MUTED)
                 .apply { setPadding(0, dp(4), 0, 0) }
         }
         val since = DateFormat.getTimeFormat(this).format(Date(prefs.modeSince))
         val label = getString(if (locked) R.string.simple_mode_active else R.string.normal_mode_active)
-        val color = if (locked) SIMPLE_COLOR else NORMAL_COLOR
+        val until = prefs.normalUntil?.let { "  ·  " + Focus.untilText(this, it) }.orEmpty()
+        val color = if (locked) ModeChart.SIMPLE else ModeChart.NORMAL
         return LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -271,7 +246,7 @@ class AdminActivity : ThemedActivity() {
             addView(View(context).apply {
                 background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(color) }
             }, LinearLayout.LayoutParams(dp(8), dp(8)).apply { marginEnd = dp(8) })
-            addView(Ui.text(context, getString(R.string.status_since, label, since), 15f, Ui.MUTED))
+            addView(Ui.text(context, getString(R.string.status_since, label, since) + until, 15f, Ui.MUTED))
         }
     }
 
@@ -355,11 +330,7 @@ class AdminActivity : ThemedActivity() {
             getString(R.string.last_7_days) to ChartPlot.duration(week.values.sum()),
             (getString(R.string.focus_use_today) to (use?.let { ChartPlot.duration(it) } ?: "…")).takeIf { hasAccess },
         )
-        for ((label, value) in rows) card.addView(LinearLayout(this).apply {
-            setPadding(0, dp(8), 0, 0)
-            addView(Ui.text(context, label, 15f, Ui.MUTED), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(Ui.text(context, value, 15f, Ui.TEXT, bold = true).apply { setPadding(dp(12), 0, 0, 0) })
-        })
+        for ((label, value) in rows) card.addView(ModeChart.valueRow(this, label, value))
         card.contentDescription = (listOf(getString(R.string.focus_active, list.name), getString(R.string.focus_active_today) + ", " + active) +
             rows.filter { it.second != "…" }.map { (label, value) -> "$label, $value" }).joinToString(". ")
         if (hasAccess) linkToUsage(card) else {
@@ -413,52 +384,20 @@ class AdminActivity : ThemedActivity() {
             return card
         }
 
-        card.addView(heading(Ui.text(this, getString(R.string.usage_header), 12f, Ui.MUTED, bold = true))
+        card.addView(heading(Ui.text(this, getString(R.string.usage_header), 12f, Ui.MUTED, bold = true)))
+        val times = day.modes.takeUnless { day.loading }
+        card.addView(Ui.text(this, times?.let { ChartPlot.duration(it.totalMs) } ?: "…", 34f, Ui.TEXT, bold = true)
             .apply { setPadding(0, 0, 0, dp(8)) })
+        // A list without a time started after the last numbers.
+        val lists = Focus.lists(prefs).map { it.id }.filter { FocusHistory.on(this, it, Clock.today()).isNotEmpty() }
+        val parts = ModeChart.parts(this, palette, times, lists)
+        card.addView(ModeChart.view(this, palette, parts))
 
-        // Proportion bar
-        val total = (day.simpleMs + day.normalMs).coerceAtLeast(1)
-        card.addView(LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            background = GradientDrawable().apply { cornerRadius = dp(4).toFloat(); setColor(palette.line) }
-            clipToOutline = true
-            outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
-            if (day.simpleMs > 0) addView(View(context).apply { setBackgroundColor(SIMPLE_COLOR) },
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, day.simpleMs.toFloat() / total))
-            if (day.normalMs > 0) addView(View(context).apply { setBackgroundColor(NORMAL_COLOR) },
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, day.normalMs.toFloat() / total))
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(8)))
-
-        // Times
-        card.addView(LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(0, dp(12), 0, 0)
-            addView(timeColumn(getString(R.string.simple_mode), day.simpleMs.takeUnless { day.loading }, SIMPLE_COLOR),
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(timeColumn(getString(R.string.normal_mode), day.normalMs.takeUnless { day.loading }, NORMAL_COLOR),
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        })
         card.contentDescription = resources.getQuantityString(R.plurals.stats_desc_exits, day.exits, day.exits) +
-            if (day.loading) "" else " " +
-                getString(R.string.stats_desc_times, Stats.formatDuration(day.simpleMs), Stats.formatDuration(day.normalMs))
+            if (times == null) "" else " " + getString(R.string.usage_title) + ": " + ChartPlot.duration(times.totalMs) + ". " +
+                ModeChart.describe(parts)
         linkToUsage(card)
         return card
-    }
-
-    /** [ms] null = still computing (shows "…" instead, with the same height). */
-    private fun timeColumn(label: String, ms: Long?, color: Int) = LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL
-        addView(LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            addView(View(context).apply {
-                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(color) }
-            }, LinearLayout.LayoutParams(dp(8), dp(8)).apply { marginEnd = dp(8) })
-            addView(Ui.text(context, label, 14f, Ui.MUTED))
-        })
-        addView(Ui.text(context, ms?.let { Stats.formatDuration(it) } ?: "…", 20f, Ui.TEXT, bold = true).apply {
-            setPadding(0, dp(2), 0, 0)
-        })
     }
 
     private fun section(title: String) {
@@ -511,7 +450,7 @@ class AdminActivity : ThemedActivity() {
             maxWidth = dp(150)
             setPadding(dp(12), 0, 0, 0)
         })
-        if (needsPin && pinLocked && !pinOk) addView(ImageView(context).apply {
+        if (needsPin && asksPin) addView(ImageView(context).apply {
             setImageDrawable(Ui.lockIcon(context, 14, Ui.MUTED))
         }, LinearLayout.LayoutParams(dp(14), dp(14)).apply { marginStart = dp(10) })
         addView(Ui.text(context, "›", 22f, Palette.withAlpha(Ui.MUTED, 160)).apply {
@@ -521,7 +460,7 @@ class AdminActivity : ThemedActivity() {
 
     /** Row with a switch; the tap goes through [onToggle] (which may ask for the PIN first). */
     private fun switchRow(title: String, checked: Boolean, onToggle: () -> Unit): View = rowBase(title, onToggle).apply {
-        if (pinLocked && !pinOk) addView(ImageView(context).apply {
+        if (asksPin) addView(ImageView(context).apply {
             setImageDrawable(Ui.lockIcon(context, 14, Ui.MUTED))
         }, LinearLayout.LayoutParams(dp(14), dp(14)).apply { marginEnd = dp(10) })
         addView(Switch(context).apply {
@@ -575,10 +514,16 @@ class AdminActivity : ThemedActivity() {
         finish()
     }
 
-    private fun exitSimpleMode() = protectedAction {
+    /** The PIN comes last: the time may be chosen by anyone. */
+    private fun exitSimpleMode() {
+        Apps.prepareNormalMode(this)
+        DurationDialog.show(this, getString(R.string.normal_mode)) { until -> protectedAction { exitSimpleMode(until) } }
+    }
+
+    private fun exitSimpleMode(until: Long?) {
         Stats.countExit(this)
         Focus.stop(this, prefs, all = true)
-        prefs.unlocked = true
+        prefs.unlock(until)
         // HomeActivity ends the full lock and opens normal mode.
         startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         finish()
@@ -632,9 +577,6 @@ class AdminActivity : ThemedActivity() {
     companion object {
         /** One statistics computation at a time, off the main thread. */
         private val statsExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
-        private const val REQ_PIN = 1
-        private const val REQ_NEW_PIN = 2
-        private val SIMPLE_COLOR = Color.rgb(76, 141, 255)
-        private val NORMAL_COLOR = Color.rgb(255, 159, 10)
+        private const val REQ_NEW_PIN = 2 // 1 is REQ_PIN, of PinOnceActivity
     }
 }

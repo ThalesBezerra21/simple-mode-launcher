@@ -1,7 +1,7 @@
 # Simple Mode — an "Assistive Access"-style Android launcher
 
 A home screen with a few large apps that you choose. To leave, touch and hold the
-lock 🔒 in the corner and enter the PIN. That takes you back to the regular phone.
+lock 🔒 in the corner, choose for how long and enter the PIN. That takes you back to the regular phone.
 
 The app is available in 11 languages (English, Portuguese, Spanish, French, German, Italian, Russian,
 Japanese, Simplified Chinese, Hindi and Indonesian) and follows the device language. On Android 13 or
@@ -95,12 +95,20 @@ hour to see only its apps, or an app to see only that app in both charts. The ar
 four weeks. Android itself forgets these events after a few days, so the app saves the totals of
 each day, only on the phone.
 
+The summary highlights the total and splits it between simple mode, normal mode and each focus list
+that was on. The use with a focus list on counts only for that list. The screen by day shows the same
+split for the chosen day; days saved before the version that added it don't have it.
+
 During focus mode the summary is about the list in use: how long it has been on today, in each of
 the last seven days and in all of them, and how long the phone was used today while it was on. Only
 the last one needs usage access. The app counts these times since the version that added them.
 
-In normal mode there is a "Tap to return to simple mode" notification, and the app also returns
-to simple mode on its own when the screen turns off (this can be turned off in the settings).
+In normal mode a permanent notification shows the time left, if there's an end, and has a button to
+go back to simple mode (tapping the notification does the same). The app also returns to simple mode
+on its own when the screen turns off (this can be turned off in the settings).
+Leaving simple mode asks for how long, with the same options as focus mode: when the time is up,
+simple mode comes back by itself, even in the middle of an app. Until then, turning the screen off
+doesn't end normal mode; the setting above applies only to "Until I turn it off".
 If no launcher is chosen for normal mode, the app shows a list of all apps with a search bar at
 the top (accent-insensitive; "Go" on the keyboard opens the first result).
 The "Simple Mode" icon in the app drawer opens the settings.
@@ -163,7 +171,8 @@ Without it, the notification shade and the recent apps stay available, and the
 [protection below](#protection-without-full-lock) closes any app opened through them that isn't on
 the simple screen.
 With the app as *Device Owner*, it uses Android's Lock Task Mode: the notification shade,
-recents and launcher switching are blocked, and only the chosen apps (and the dialer) open.
+recents and launcher switching are blocked, and only the chosen apps (and the dialer,
+the Play Store and the Google app) open.
 
 ```bash
 adb shell dpm set-device-owner com.modosimples.launcher/.AdminReceiver
@@ -186,7 +195,11 @@ Allowed without being on the simple screen: the status bar, the dialer, the keyb
 prompts, the screensaver and **system functions**: system apps with no icon in the app list,
 which other apps call, such as the share sheet, the app/photo/file pickers, Quick Share, printing
 and the system recents screen. An app that isn't on the simple screen and is picked from recents
-is closed right away. Settings, Play Store, Camera, Gallery etc. have an icon and stay blocked.
+is closed right away. Settings, Camera, Gallery etc. have an icon and stay blocked.
+
+The **Play Store** and the **Google app** are also allowed, because other apps open them for purchases,
+updates, reviews or voice and image search. Android doesn't tell which app opened them, so they also
+open from recents or a notification.
 
 Why not an accessibility service: banking apps (Nubank, Inter, BB…) refuse to open while an
 unknown accessibility service is on, because Pix scams use accessibility to control the phone.
@@ -230,11 +243,12 @@ list of languages shown in Android's app language setting is generated from thes
 | `Focus.kt` | Focus mode: lists, the current session and the scheduled ones |
 | `FocusHistory.kt` | When each focus list was on, for four weeks |
 | `FocusSchedule.kt` | One scheduled time of a focus list |
-| `FocusReceiver.kt` | Alarm that starts and ends the scheduled focus times |
+| `FocusReceiver.kt` | Alarm that starts and ends the scheduled focus times, and ends normal mode when its time is up |
 | `FocusListActivity.kt` | Creating and editing a focus list |
 | `FocusScheduleDialog.kt` | Popup to add or change a scheduled time |
 | `Dnd.kt` | Do Not Disturb during focus mode |
 | `FocusActivity.kt` | Focus lists and starting focus mode |
+| `DurationDialog.kt` | Popup that asks for how long focus mode or normal mode stays on |
 | `FocusDemoView.kt` | Animation in the popup that explains focus mode |
 | `SimpleScreenView.kt` | The simple screen (used on the home screen and in the preview) |
 | `Pager.kt` | Horizontal home screen pages (swipe sideways) |
@@ -248,9 +262,10 @@ list of languages shown in Android's app language setting is generated from thes
 | `Guard.kt` | Which apps and system screens may stay open in simple mode |
 | `UsageGuardService.kt` | Protection through usage access: closes apps that aren't on the simple screen |
 | `UsageAccessDemoView.kt` | Animation in the popup that asks for usage access |
-| `NormalModeService.kt` | Normal mode notification and automatic return to simple mode when the screen turns off; focus mode notification and timer |
+| `NormalModeService.kt` | Normal mode notification and automatic return to simple mode when the screen turns off or the chosen time is up; focus mode notification and timer |
 | `Stats.kt` | Daily stats (exits, time in each mode and time in each app) |
 | `UsageHistory.kt` | Saves the usage time of each finished day, for four weeks |
+| `ModeChart.kt` | Bar and legend of the usage time in each mode and focus list |
 | `UsageActivity.kt` | Usage by day, by hour and by app, opened from the summary in the settings |
 | `ChartColumn.kt`, `ChartPlot.kt` | One column of the usage charts, and the scale around them |
 | `UpdateReceiver.kt` | After an app update, restores the home screen (with full lock) |

@@ -3,6 +3,7 @@ package com.modosimples.launcher
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.text.InputType
@@ -33,6 +34,7 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
 
     private val wallpaper = ImageView(ctx).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
     private val scrim = View(ctx)
+    private val content = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
     private val pager = Pager(ctx)
     private val dots = LinearLayout(ctx).apply { gravity = Gravity.CENTER }
     /** Icon of each app, along with the entry it came from (updated app = new entry = new icon). */
@@ -72,7 +74,6 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
         addView(wallpaper, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         addView(scrim, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
-        val content = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         if (interactive) content.padForSystemBars(dp(20), dp(20), dp(20), dp(8), ime = true)
         else content.setPadding(dp(20), dp(56), dp(20), dp(8))
 
@@ -158,6 +159,11 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
     /** In the preview, nothing is clickable. */
     override fun onInterceptTouchEvent(ev: MotionEvent) = !interactive || super.onInterceptTouchEvent(ev)
 
+    /** Shows everything, or only the background. */
+    fun showContent(show: Boolean) {
+        content.visibility = if (show) View.VISIBLE else View.INVISIBLE
+    }
+
     private var wallpaperKey: String? = null
     private var fontId: String? = null
 
@@ -221,12 +227,17 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
 
     private fun buildPages() = Perf.section("SimpleScreen.buildPages") { buildPagesNow() }
 
+    /** Builds the next page of the list of all apps, one at a time so the screen doesn't freeze. */
+    private var nextPage: Runnable? = null
+
     private fun buildPagesNow() {
         val req = request ?: return
         val w = pager.width
         val h = pager.height
         if (w == 0 || h == 0) return // no size yet: onResize calls again
         builtGeneration = IconPacks.generation
+        nextPage?.let { removeCallbacks(it) }
+        nextPage = null
 
         val keep = pager.currentPage
         pager.removeAllViews()
@@ -237,40 +248,55 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
         // Builds the rows and measures each one; fills each page until nothing else fits.
         val widthSpec = MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY)
         val heightSpec = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-        var page: LinearLayout? = null
-        var used = 0
-        for (row in rows(req)) {
-            row.measure(widthSpec, heightSpec)
-            val rh = row.measuredHeight
-            if (page == null || (page.childCount > 0 && used + rh > available)) {
-                page = LinearLayout(context).apply {
-                    orientation = LinearLayout.VERTICAL
-                    setPadding(0, padTop, 0, padBottom)
-                }
-                pager.addView(page)
-                used = 0
+        val rows = rows(req).iterator()
+        var row = if (rows.hasNext()) rows.next() else null
+        fun addPage() {
+            val page = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(0, padTop, 0, padBottom)
             }
-            page.addView(row)
-            used += rh
+            var used = 0
+            while (true) {
+                val r = row ?: break
+                r.measure(widthSpec, heightSpec)
+                if (page.childCount > 0 && used + r.measuredHeight > available) break
+                page.addView(r)
+                used += r.measuredHeight
+                row = if (rows.hasNext()) rows.next() else null
+            }
+            pager.addView(page)
         }
+        // The list of all apps may have dozens of rows: first only up to the page on screen.
+        while (row != null && (req.size != Look.SIZE_MINI || pager.pageCount <= keep)) addPage()
         pager.setPage(keep, animate = false)
         updateDots()
+        if (row == null) return
+        nextPage = object : Runnable {
+            override fun run() {
+                Perf.section("SimpleScreen.nextPage") { addPage() }
+                updateDots()
+                if (row != null) post(this) else nextPage = null
+            }
+        }.also { post(it) }
     }
 
-    private fun rows(req: Request): List<View> {
+    /** The rows are created as they are read. */
+    private fun rows(req: Request): Sequence<View> {
         if (iconGeneration != IconPacks.generation) { icons.clear(); iconGeneration = IconPacks.generation }
         val cols = Look.columns(req.size)
         val gap = if (req.size == Look.SIZE_MINI) 0 else context.dp(if (req.size == Look.SIZE_SMALL) 6 else 8)
         val font = Fonts.typeface(context, req.font) // once per build, not once per tile
-        Perf.section("SimpleScreen.icons") { loadIcons(req.apps) }
+        // The list of all apps doesn't wait for the icons: the ones not read yet show up later.
+        if (req.size != Look.SIZE_MINI) Perf.section("SimpleScreen.icons") { loadIcons(req.apps) }
         if (Look.usesAppColor(req.size, req.style)) Perf.section("SimpleScreen.colors") {
             for (app in req.apps) Look.appColorFor(app, icons.getValue(app.key).second)
         }
-        return Perf.section("SimpleScreen.tiles") { req.apps.chunked(cols).map { rowApps ->
+        return req.apps.chunked(cols).asSequence().map { rowApps ->
             val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
             for (app in rowApps) {
-                val icon = icons.getValue(app.key).second
-                val tile = Look.tile(context, app, icon, req.size, req.style, req.showLabels, font)
+                val image = ImageView(context)
+                val icon = iconOrLater(app, image)
+                val tile = Look.tile(context, app, icon, req.size, req.style, req.showLabels, font, image)
                 // Reads the current request: the grid can be reused with new callbacks.
                 tile.setOnClickListener { request?.onClick?.invoke(app) }
                 if (req.onLongClick != null) tile.setOnLongClickListener { request?.onLongClick?.invoke(app); true }
@@ -287,7 +313,19 @@ class SimpleScreenView(ctx: Context, private val interactive: Boolean = true) : 
                 })
             }
             row
-        } }
+        }
+    }
+
+    /** Icon of [app], or an empty one while it's read; [image] gets it then. */
+    private fun iconOrLater(app: AppEntry, image: ImageView): Drawable {
+        icons[app.key]?.takeIf { it.first === app }?.let { return it.second }
+        val generation = iconGeneration
+        val now = Icons.getOrLater(context, app) { late ->
+            image.setImageDrawable(late)
+            if (iconGeneration == generation) icons[app.key] = app to late
+        } ?: return ColorDrawable(Color.TRANSPARENT)
+        icons[app.key] = app to now
+        return now
     }
 
     /** Makes sure [icons] has each app's icon (reuses the loaded ones; the new ones in parallel). */

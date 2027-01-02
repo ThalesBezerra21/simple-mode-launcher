@@ -26,7 +26,7 @@ import kotlin.concurrent.thread
  * Usage time by day, by hour and by app, opened by the summary at the top of the settings.
  *
  * From top to bottom: seven days with one column each (arrows go to other weeks), the chosen day
- * with one column per hour, and its apps. Tapping a day shows it below; tapping an hour shows only
+ * with one column per hour, its time in each mode, and its apps. Tapping a day shows it below; tapping an hour shows only
  * its apps; tapping an app shows only that app in both charts.
  */
 class UsageActivity : ThemedActivity() {
@@ -42,6 +42,8 @@ class UsageActivity : ThemedActivity() {
 
     /** Days with data, today included; null = still reading. */
     private var days: Map<LocalDate, DayUsage>? = null
+    /** Time in each mode, of the days that have it. */
+    private var modes: Map<LocalDate, ModeTimes> = emptyMap()
     private var today: LocalDate = Clock.today()
     private var day: LocalDate = today
     /** Name and icon of the packages already looked up (null = no longer installed). */
@@ -77,11 +79,15 @@ class UsageActivity : ThemedActivity() {
             } catch (_: Exception) { emptyMap() }
             val current = try { Stats.todayByApp(ctx) } catch (_: Exception) { emptyMap() }
             val all = loaded + (now to current)
+            val split = try {
+                UsageHistory.loadModes(ctx) + (now to Stats.today(ctx, Prefs(ctx)).modes)
+            } catch (_: Exception) { emptyMap() }
             val found = lookUp(ctx, packages(all, now, target))
             runOnUiThread {
                 if (isDestroyed) return@runOnUiThread
                 names += found
                 days = all
+                modes = split
                 today = now
                 if (target != day) hour = null
                 day = target
@@ -165,6 +171,7 @@ class UsageActivity : ThemedActivity() {
         content.addView(weekCard(all, week, colors))
         val rows = rows(all[day].orEmpty())
         content.addView(dayCard(rows, colors))
+        modes[day]?.takeIf { it.totalMs > 0 }?.let { content.addView(modesCard(it)) }
         val h = hour
         fun time(r: Row) = if (h == null) r.total else r.hours[h]
         val shown = if (h == null) rows else rows.filter { it.hours[h] > 0 }.sortedWith(compareBy({ it.pkg == null }, { -it.hours[h] }))
@@ -275,6 +282,15 @@ class UsageActivity : ThemedActivity() {
         if (chosen == null) card.addView(legend(rows, colors))
         card.addView(Ui.text(this, getString(R.string.usage_hint), 13f, Ui.MUTED).apply { setPadding(0, dp(12), 0, 0) })
         return card
+    }
+
+    /** The whole chosen day by mode, also while an hour or an app is chosen (the apps below don't move). */
+    private fun modesCard(times: ModeTimes): View {
+        val parts = ModeChart.parts(this, palette, times, times.focusMs.keys)
+        val title = getString(R.string.usage_by_mode) + " · " + dayName(day)
+        return card(oneLine(title, 14f, Ui.MUTED).apply { setPadding(0, 0, 0, dp(12)) }, ModeChart.view(this, palette, parts)).apply {
+            contentDescription = "$title. " + ModeChart.describe(parts)
+        }
     }
 
     /** What each color of the day's chart means. */

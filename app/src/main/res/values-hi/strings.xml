@@ -166,9 +166,9 @@
         <item quantity="other">आज: सरल मोड %d बार बंद किया गया।</item>
     </plurals>
     <string name="stats_desc_no_access">इस्तेमाल का समय उपलब्ध नहीं है: इस्तेमाल के डेटा का ऐक्सेस नहीं दिया गया है।</string>
-    <string name="stats_desc_times">सरल मोड में इस्तेमाल का समय: %1$s। सामान्य मोड में इस्तेमाल का समय: %2$s।</string>
     <string name="usage_header">इस्तेमाल का समय</string>
     <string name="usage_by_app">दिन और ऐप के हिसाब से देखें</string>
+    <string name="usage_by_mode">मोड के अनुसार</string>
     <string name="usage_title">इस्तेमाल का समय</string>
     <string name="usage_empty">इस दिन कोई इस्तेमाल नहीं।</string>
     <string name="usage_hint">सिर्फ़ वही देखने के लिए किसी दिन, घंटे या ऐप पर टैप करें।</string>

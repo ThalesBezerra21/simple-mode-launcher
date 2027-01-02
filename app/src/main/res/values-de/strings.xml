@@ -166,9 +166,9 @@
         <item quantity="other">Heute: Der einfache Modus wurde %d Mal ausgeschaltet.</item>
     </plurals>
     <string name="stats_desc_no_access">Nutzungszeit nicht verfügbar: Der Zugriff auf Nutzungsdaten wurde nicht erlaubt.</string>
-    <string name="stats_desc_times">Nutzungszeit im einfachen Modus: %1$s. Nutzungszeit im normalen Modus: %2$s.</string>
     <string name="usage_header">NUTZUNGSZEIT</string>
     <string name="usage_by_app">Nach Tag und App ansehen</string>
+    <string name="usage_by_mode">Nach Modus</string>
     <string name="usage_title">Nutzungszeit</string>
     <string name="usage_empty">Keine Nutzung an diesem Tag.</string>
     <string name="usage_hint">Tippe auf einen Tag, eine Stunde oder eine App, um nur das zu sehen.</string>

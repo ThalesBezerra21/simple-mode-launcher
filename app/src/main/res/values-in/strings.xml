@@ -163,9 +163,9 @@
         <item quantity="other">Hari ini: mode sederhana dinonaktifkan %d kali.</item>
     </plurals>
     <string name="stats_desc_no_access">Waktu penggunaan tidak tersedia: akses ke data penggunaan belum diizinkan.</string>
-    <string name="stats_desc_times">Waktu penggunaan di mode sederhana: %1$s. Waktu penggunaan di mode normal: %2$s.</string>
     <string name="usage_header">WAKTU PENGGUNAAN</string>
     <string name="usage_by_app">Lihat per hari dan aplikasi</string>
+    <string name="usage_by_mode">Per mode</string>
     <string name="usage_title">Waktu penggunaan</string>
     <string name="usage_empty">Tidak ada penggunaan pada hari tersebut.</string>
     <string name="usage_hint">Ketuk hari, jam, atau aplikasi untuk melihat itu saja.</string>

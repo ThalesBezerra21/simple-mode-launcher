@@ -398,8 +398,6 @@ object Updates {
 
     // ---------- Screens that Android opens while installing ----------
 
-    /** Google Play Protect, which checks apps from outside the store, belongs to the Play Store. */
-    private const val PLAY_STORE = "com.android.vending"
     private const val SCREENS_MS = 10 * 60_000L
 
     private var screens: Set<String> = emptySet()
@@ -412,12 +410,12 @@ object Updates {
     fun mayOpen(pkg: String): Boolean =
         state is State.Installing && pkg in screens && SystemClock.elapsedRealtime() < screensUntil
 
-    /** The Play Store and any other system app that checks installs. */
+    /** System apps that check installs. Play Protect belongs to the Play Store, which [Guard] always allows. */
     private fun installScreens(ctx: Context): Set<String> {
         val check = Intent(Intent.ACTION_PACKAGE_NEEDS_VERIFICATION).setType("application/vnd.android.package-archive")
         val system = ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP
         return ctx.packageManager.queryBroadcastReceivers(check, 0).map { it.activityInfo.applicationInfo }
-            .filter { it.flags and system != 0 }.mapTo(mutableSetOf(PLAY_STORE)) { it.packageName }
+            .filter { it.flags and system != 0 }.mapTo(mutableSetOf()) { it.packageName }
     }
 
     /** Install result. On success the process is ended by Android itself. */

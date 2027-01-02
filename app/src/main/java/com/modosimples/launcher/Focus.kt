@@ -211,11 +211,13 @@ object Focus {
     }
 
     /**
-     * Notices that a session started or ended by itself: Do Not Disturb follows, the user is told and
+     * Notices that a session started or ended by itself, or that the time chosen for normal mode is
+     * up: Do Not Disturb follows, the user is told and
      * the next alarm is set. Returns true when that happened: the home screen must show the new mode.
      */
     fun sync(ctx: Context, prefs: Prefs): Boolean {
         val applied = prefs.focusApplied
+        val normalEnded = prefs.endNormalIfOver()
         if (prefs.focusListId != null && manual(prefs) == null) prefs.setFocus(null, 0)
         val now = Clock.now()
         val lists = lists(prefs)
@@ -226,7 +228,12 @@ object Focus {
         FocusHistory.track(ctx, session)
         Dnd.sync(ctx, prefs)
         setAlarm(ctx, prefs)
-        if (list?.id == applied) return false
+        if (list?.id == applied) {
+            // During focus mode nothing changes on the screen: simple mode shows up when it ends.
+            if (!normalEnded || list != null) return false
+            Toast.makeText(ctx, ctx.getString(R.string.simple_mode_active), Toast.LENGTH_LONG).show()
+            return true
+        }
         prefs.focusApplied = list?.id
         val text = if (list != null) ctx.getString(R.string.focus_active, list.name) else ctx.getString(R.string.focus_ended)
         Toast.makeText(ctx, text, Toast.LENGTH_LONG).show()
@@ -273,8 +280,9 @@ object Focus {
         return Plan(current, changes.firstOrNull(), key, now).also { lastPlan = it }
     }
 
-    /** When focus mode may start, change or end by itself next, or null. */
-    fun nextChange(prefs: Prefs): Long? = listOfNotNull(manual(prefs)?.until, plan(prefs).next).minOrNull()
+    /** When focus mode may start, change or end by itself next, or normal mode may end, or null. */
+    fun nextChange(prefs: Prefs): Long? =
+        listOfNotNull(manual(prefs)?.until, plan(prefs).next, prefs.normalUntil).minOrNull()
 
     /** Schedules of other lists at the same time as [schedule], from the list [listId]. */
     fun overlaps(prefs: Prefs, listId: String, schedule: FocusSchedule): List<Pair<FocusList, FocusSchedule>> =
@@ -299,7 +307,7 @@ object Focus {
     }
 
     /** "Until 3:30 PM" or "Until I turn it off". */
-    fun untilText(ctx: Context, session: FocusSession): String =
-        if (session.until == null) ctx.getString(R.string.focus_until_off)
-        else ctx.getString(R.string.focus_until, DateFormat.getTimeFormat(ctx).format(Date(session.until)))
+    fun untilText(ctx: Context, until: Long?): String =
+        if (until == null) ctx.getString(R.string.focus_until_off)
+        else ctx.getString(R.string.focus_until, DateFormat.getTimeFormat(ctx).format(Date(until)))
 }
